@@ -28,7 +28,8 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compilar APK Debug
-        run: ./gradlew assembleStbetaDebug -x lint
+        run: ./gradlew :smarttubetv:assembleStbetaDebug -x lint -x lintStbetaDebug -x lintVitalStbetaDebug
+
 
       - name: Subir APK generado
         uses: actions/upload-artifact@v4
