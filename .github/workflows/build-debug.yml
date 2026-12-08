@@ -1,0 +1,38 @@
+name: Compilar APK Manual
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código con submódulos
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Obtener versión del proyecto
+        id: get_version
+        run: |
+          VER=$(grep -Eo "versionName\s*=?\s*['\"][^'\"]+['\"]" smarttubetv/build.gradle | head -n 1 | sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/")
+          echo "version=${VER:-custom}" >> $GITHUB_OUTPUT
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Dar permisos a Gradle
+        run: chmod +x gradlew
+
+      - name: Compilar APK Debug
+        run: ./gradlew assembleStbetaDebug -x lint
+
+      - name: Subir APK generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: ElectricEel-${{ steps.get_version.outputs.version }}-Custom
+          path: "**/*.apk"
+
