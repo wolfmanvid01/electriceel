@@ -390,7 +390,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         for (Video item : mSidebarService.getPinnedItems()) {
             String title = getSectionTitle(item);
 
-            if (title != null && item.sectionId != MediaGroup.TYPE_SETTINGS) {
+              if (title != null)  {
                 options.add(UiOptionItem.from(title, null, false, item));
             }
         }

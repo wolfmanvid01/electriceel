@@ -186,7 +186,8 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
      * Settings is always last (see SidebarService.keepSettingsLast)
      */
     private boolean canMoveSection() {
-        return mSection != null && mSection.getId() != MediaGroup.TYPE_SETTINGS;
+      //  return mSection != null && mSection.getId() != MediaGroup.TYPE_SETTINGS;
+          return mSection != null;
     }
 
     private void appendRenameSectionButton() {
