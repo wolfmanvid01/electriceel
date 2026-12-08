@@ -424,7 +424,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         for (BrowseSection section : mErrorSections) {
             getView().addSection(index++, section);
         }
-
+/**
         // The top of the sidebar, past the error sections: First section, or the boot section isn't in the sidebar
         mBootSectionIndex = index;
 
@@ -442,6 +442,34 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 getView().removeSection(section);
             }
         }
+*/
+
+        // Poner Configuracion siempre arriba del todo en la barra lateral
+        BrowseSection settingsSection = Helpers.findFirst(mSections, s -> s.getId() == MediaGroup.TYPE_SETTINGS);
+        if (settingsSection != null) {
+            settingsSection.setEnabled(true);
+            getView().addSection(index++, settingsSection);
+        }
+
+        // The top of the sidebar, past the error sections: First section, or the boot section isn't in the sidebar
+        mBootSectionIndex = index;
+
+        for (BrowseSection section : mSections) { // contains sections and pinned items!
+            if (section.getId() == MediaGroup.TYPE_SETTINGS) {
+                continue;
+            }
+
+            if (section.isEnabled()) {
+                if (section.getId() == bootSectionId) {
+                    mBootSectionIndex = index;
+                }
+                getView().addSection(index++, section);
+            } else {
+                getView().removeSection(section);
+            }
+        }
+
+
 
         // Refresh and restore last focus
         int selectedSectionIndex = findSectionIndex(mCurrentSection != null ? mCurrentSection.getId() : -1);
