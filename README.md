@@ -1,3 +1,11 @@
+> [MODIFICATIONS OF THIS FORK]
+> ### Custom Fork Modifications
+> * **PR #140 integrated:** Added "Show quality info" and "Show clock in controls bar" options.
+> * **Unlocked Settings in the sidebar:** Settings can now be freely moved up, down, or placed at the very top without having to scroll through hundreds of pinned playlists.
+
+
+
+
 # Electric Eel
 
 <p align="center" style="margin-top: -2em;">
