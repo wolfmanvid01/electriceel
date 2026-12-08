@@ -424,7 +424,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         for (BrowseSection section : mErrorSections) {
             getView().addSection(index++, section);
         }
-/**
+
         // The top of the sidebar, past the error sections: First section, or the boot section isn't in the sidebar
         mBootSectionIndex = index;
 
@@ -441,14 +441,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             } else {
                 getView().removeSection(section);
             }
-        }
-*/
-
-        // Poner Configuracion siempre arriba del todo en la barra lateral
-        BrowseSection settingsSection = Helpers.findFirst(mSections, s -> s.getId() == MediaGroup.TYPE_SETTINGS);
-        if (settingsSection != null) {
-            settingsSection.setEnabled(true);
-            getView().addSection(index++, settingsSection);
         }
 
         // The top of the sidebar, past the error sections: First section, or the boot section isn't in the sidebar
