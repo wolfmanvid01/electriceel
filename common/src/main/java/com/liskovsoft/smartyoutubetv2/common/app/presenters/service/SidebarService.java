@@ -444,11 +444,16 @@ public class SidebarService implements ProfileChangeListener {
      * Child mode is turned off, and a sidebar saved before kept it first.
      */
     private void keepSettingsLast() {
-        int index = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
 
-        if (index != -1 && index != mPinnedItems.size() - 1) {
-            mPinnedItems.add(mPinnedItems.remove(index));
-        }
+       // THIS "FEATURE" IS ANNOYING ASF
+
+
+       /**
+       * int index = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
+       * if (index != -1 && index != mPinnedItems.size() - 1) {
+       *    mPinnedItems.add(mPinnedItems.remove(index));
+       * }
+       */
     }
 
     public void persistState() {
