@@ -443,26 +443,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             }
         }
 
-        // The top of the sidebar, past the error sections: First section, or the boot section isn't in the sidebar
-        mBootSectionIndex = index;
-
-        for (BrowseSection section : mSections) { // contains sections and pinned items!
-            if (section.getId() == MediaGroup.TYPE_SETTINGS) {
-                continue;
-            }
-
-            if (section.isEnabled()) {
-                if (section.getId() == bootSectionId) {
-                    mBootSectionIndex = index;
-                }
-                getView().addSection(index++, section);
-            } else {
-                getView().removeSection(section);
-            }
-        }
-
-
-
         // Refresh and restore last focus
         int selectedSectionIndex = findSectionIndex(mCurrentSection != null ? mCurrentSection.getId() : -1);
         getView().selectSection(selectedSectionIndex != -1 ? selectedSectionIndex : mBootSectionIndex, false);
