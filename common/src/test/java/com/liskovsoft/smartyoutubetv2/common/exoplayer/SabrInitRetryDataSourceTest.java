@@ -17,6 +17,7 @@ import com.google.android.exoplayer2.source.sabr.SabrNextHost;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.TransferListener;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
 import org.junit.After;
 import org.junit.Before;
@@ -66,6 +67,7 @@ public class SabrInitRetryDataSourceTest {
     public void setUp() {
         SabrInitRetryDataSource.resetCutsOff();
         GoogleVideoHosts.clearFailedNetworks();
+        InitResends.resetForTesting();
     }
 
     @After
@@ -75,6 +77,8 @@ public class SabrInitRetryDataSourceTest {
         }
 
         GoogleVideoHosts.clearFailedNetworks();
+        // The re-sends told to the start's record (see InitResends): a VideoStarts test reads them
+        InitResends.resetForTesting();
     }
 
     @Test
@@ -139,14 +143,15 @@ public class SabrInitRetryDataSourceTest {
     }
 
     /**
-     * Sent again where it was: a first try whose headers came, its body held (its host answers), without the next host asked; and one
-     * with no headers whose stream didn't move (offline, no other host, see DefaultSabrChunkSource#moveToNextHost) or couldn't
+     * A first try whose headers came, its body held, is sent again on the next host too: the same host held the try after it as well
+     * (ZDE2XT95 wHkQTZDTu3A, BPK85E69 phSAiVI8BNY). Sent again where it was: one with no headers whose stream didn't move (offline, no
+     * other host, see DefaultSabrChunkSource#moveToNextHost) or couldn't.
      */
     @Test
-    public void aTryIsSentAgainWhereItWasWhenItHadHeadersOrTheStreamDidntMove() throws Exception {
+    public void aTryWithItsBodyHeldIsSentAgainOnTheNextHostAndWhereItWasWhenTheStreamDidntMove() throws Exception {
         FakeSource held = new FakeSource(true);
-        FakeSource sameHost = new FakeSource(false);
-        DataSource source = SabrInitRetryDataSource.create(factory(held, sameHost), 200);
+        FakeSource nextHost = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(held, nextHost), 200);
         List<String> moves = new ArrayList<>();
         ((SabrNextHost.Receiver) source).setNextHost(url -> {
             moves.add(url);
@@ -155,8 +160,8 @@ public class SabrInitRetryDataSourceTest {
 
         source.open(INIT);
 
-        assertTrue(moves.isEmpty());
-        assertEquals(INIT.uri, sameHost.mOpenedSpec.uri);
+        assertEquals(Collections.singletonList(INIT.uri.toString()), moves);
+        assertEquals(Uri.parse(NEXT_URL), nextHost.mOpenedSpec.uri);
         source.close();
         held.release();
 
@@ -314,6 +319,36 @@ public class SabrInitRetryDataSourceTest {
     }
 
     /**
+     * OkHttp's open interrupted by the cancel throws InterruptedException, though no Java open declares it (its Kotlin declares
+     * none): the first try ends as an interrupted open, closed as abandoned, and the pool's thread lives. 9M7RCJD9 #1: it escaped
+     * Attempt#run and ended the app.
+     */
+    @Test
+    public void anUndeclaredInterruptOfTheFirstTryDoesntEscapeItsThread() throws Exception {
+        List<Throwable> uncaught = Collections.synchronizedList(new ArrayList<>());
+        Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, e) -> uncaught.add(e));
+
+        try {
+            HungSource unanswered = hung(true);
+            unanswered.mIsUndeclaredInterrupt = true;
+            DataSource source = SabrInitRetryDataSource.create(factory(unanswered, new FakeSource(false)), 10_000);
+            Load load = new Load(source, INIT);
+            load.start();
+            assertTrue(unanswered.mOpening.await(WAIT_S, TimeUnit.SECONDS));
+
+            load.interrupt();
+
+            assertTrue(load.end() instanceof InterruptedIOException);
+            assertTrue(unanswered.mInterrupted.await(WAIT_S, TimeUnit.SECONDS));
+            assertTrue("Closed as abandoned", unanswered.mClosed.await(WAIT_S, TimeUnit.SECONDS));
+            assertEquals(Collections.emptyList(), uncaught);
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before);
+        }
+    }
+
+    /**
      * Its sources, one for each the data source makes, in order
      */
     private static DataSource.Factory factory(DataSource... sources) {
@@ -429,6 +464,10 @@ public class SabrInitRetryDataSourceTest {
         @Nullable
         private volatile DataSpec mOpenedSpec;
         private int mPosition;
+        /**
+         * Its open interrupted throws the InterruptedException, undeclared, as OkHttp's Kotlin does
+         */
+        private volatile boolean mIsUndeclaredInterrupt;
 
         HungSource(boolean isAnswering) {
             mIsAnswering = isAnswering;
@@ -453,6 +492,12 @@ public class SabrInitRetryDataSourceTest {
                 }
             } catch (InterruptedException e) {
                 mInterrupted.countDown();
+
+                if (mIsUndeclaredInterrupt) {
+                    // As OkHttp's FastFallbackExchangeFinder#awaitTcpConnect: the InterruptedException itself
+                    SabrInitRetryDataSourceTest.<RuntimeException>throwUndeclared(e);
+                }
+
                 Thread.currentThread().interrupt();
                 throw new InterruptedIOException("Interrupted while opening");
             }
@@ -495,6 +540,14 @@ public class SabrInitRetryDataSourceTest {
             mCloses.incrementAndGet();
             mClosed.countDown();
         }
+    }
+
+    /**
+     * Throws a checked exception the method doesn't declare, as Kotlin code may
+     */
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> void throwUndeclared(Throwable e) throws T {
+        throw (T) e;
     }
 
     /**

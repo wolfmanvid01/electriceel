@@ -70,6 +70,11 @@ public final class VideoStart {
      * (e.g. an error ended it)
      */
     public static final String REASON_REPEAT = "repeat";
+    /**
+     * Of a reload: its client's answer had no captions, and another client's had subtitles, which the player opened it with (see
+     * SubtitlesLookupController)
+     */
+    public static final String REASON_SUBTITLES_FOUND = "subtitles_found";
 
     /**
      * It played: a frame was shown and the playback ran
@@ -629,6 +634,10 @@ public final class VideoStart {
             case VideoStarts.STAGE_FIRST_FRAME:
             case VideoStarts.STAGE_PROTECTION:
             case VideoStarts.STAGE_SEEK:
+            case VideoStarts.STAGE_PAUSE:
+            case VideoStarts.STAGE_PLAY:
+            case VideoStarts.STAGE_LIVE_STATE:
+            case VideoStarts.STAGE_CLIENT_REASON:
             case VideoStarts.STAGE_POSITION_MOVED:
             case VideoStarts.STAGE_REUSED:
             case VideoStarts.STAGE_RECOVERY:

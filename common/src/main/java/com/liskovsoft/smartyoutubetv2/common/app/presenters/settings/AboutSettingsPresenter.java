@@ -87,15 +87,13 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendUpdateCheckButton(SettingsRows settingsPresenter) {
-        OptionItem updateCheckOption = UiOptionItem.from(
-                getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true));
-
-        settingsPresenter.appendSingleButton(updateCheckOption);
+        settingsPresenter.appendSingleButton(AppUpdatePresenter.createCheckButton(getContext()));
     }
 
     private void appendUpdateChangelogButton(SettingsRows settingsPresenter) {
-        List<String> changes = GeneralData.instance(getContext()).getChangelog();
+        String versionName = AppInfoHelpers.getAppVersionName(getContext());
+        // Only the one of the version installed: shown under its name
+        List<String> changes = GeneralData.instance(getContext()).getChangelog(versionName);
 
         if (changes == null || changes.isEmpty()) {
             return;
@@ -109,7 +107,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
 
         String title = String.format("%s %s",
                 getContext().getString(R.string.update_changelog),
-                AppInfoHelpers.getAppVersionName(getContext()));
+                versionName);
 
         settingsPresenter.appendStringsCategory(title, changelog);
     }

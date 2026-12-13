@@ -328,7 +328,12 @@ public final class DiagnosticsReport {
         video.put("sonyFrameDropFix", tweaksData.isSonyFrameDropFixEnabled());
         video.put("highBitrateFormats", tweaksData.isHighBitrateFormatsEnabled());
         video.put("altPresets", tweaksData.isAltPresetsEnabled());
+        // On, the formats the device's decoders don't declare are shown and picked too (see Utils#isFormatSupported). HYWXH932's AV1
+        // preset on a box with no AV1 decoder could only be told unlocked from the preset itself.
+        video.put("allFormatsUnlocked", tweaksData.isAllFormatsUnlocked());
         video.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()));
+        // The lowest quality the app's lowerings go to, e.g. 720 (see PlayerData#getMinVideoHeight)
+        video.put("minResolution", playerData.getMinVideoHeight());
         // On, a live stream plays from the end of its window, not 15 s behind it (see LiveEdge): the live starts of 2M1DY5CD and
         // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it
         video.put("bufferOnStreamsDisabled", tweaksData.isBufferOnStreamsDisabled());
@@ -366,6 +371,9 @@ public final class DiagnosticsReport {
 
         settings.put("subtitles", buildSubtitleSettings(playerData));
         settings.put("playbackMode", getPlaybackModeName(playerData.getPlaybackMode()));
+        // What the player does when it goes behind another screen: picture-in-picture's state changes reached a destroyed activity in
+        // Android 14's framework crashes (MZX5291X #94, #128, #143, #145), and the settings didn't say whether it was set
+        settings.put("backgroundMode", getBackgroundModeName(playerData.getBackgroundMode()));
         // The player has an active media session (off with Disable playback notifications): what tells it to pause from outside
         // the app, e.g. HDMI-CEC or a Bluetooth device (QYZPW0FN: six pauses came through it)
         settings.put("mediaSession", !tweaksData.isPlaybackNotificationsDisabled());
@@ -453,6 +461,8 @@ public final class DiagnosticsReport {
         result.put("avcOverVp9", tweaksData.isAvcOverVp9Preferred());
         result.put("highBitrateFormats", tweaksData.isHighBitrateFormatsEnabled());
         result.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()));
+        // The lowest quality a lower_quality of the failure could go to (see PlayerData#getMinVideoHeight)
+        result.put("minResolution", playerData.getMinVideoHeight());
         result.put("autoFrameRate", playerData.isAfrEnabled());
         result.put("audioDelayMs", playerData.isAudioDelayEnabled() ? playerData.getAudioDelayMs() : 0);
         result.put("audioTimeStretching", tweaksData.isAudioTimeStretchingEnabled());
@@ -462,6 +472,24 @@ public final class DiagnosticsReport {
         result.put("speed", Double.parseDouble(Float.toString(PlaybackSpeed.get())));
 
         return result;
+    }
+
+    /**
+     * E.g. pip (see PlayerConstants#BACKGROUND_MODE_PIP)
+     */
+    private static String getBackgroundModeName(int mode) {
+        switch (mode) {
+            case PlayerConstants.BACKGROUND_MODE_SOUND:
+                return "sound";
+            case PlayerConstants.BACKGROUND_MODE_PIP:
+                return "pip";
+            case PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND:
+                return "play_behind";
+            case PlayerConstants.BACKGROUND_MODE_DEFAULT:
+                return "off";
+            default:
+                return "mode_" + mode;
+        }
     }
 
     /**

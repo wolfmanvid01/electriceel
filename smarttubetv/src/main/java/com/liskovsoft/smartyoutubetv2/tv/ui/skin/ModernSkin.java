@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque;
 import com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.ModernSettingsCardsActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.keytester.KeyTesterActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.qrcode.QrCodeActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.releasenotes.ReleaseNotesActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernBrowseActivity;
@@ -58,6 +59,7 @@ public class ModernSkin implements Skin {
         CLASSIC_SCREENS.add(QrCodeActivity.class);
         CLASSIC_SCREENS.add(ReleaseNotesActivity.class);
         CLASSIC_SCREENS.add(KeywordWordsActivity.class);
+        CLASSIC_SCREENS.add(KeyTesterActivity.class);
     }
 
     @Override
@@ -126,6 +128,12 @@ public class ModernSkin implements Skin {
         // The measure it waited for (SKINS-PLAN.md, Phase 5): a start's formats stage took 0.6-0.75 s at its median, against about
         // 0.1 s cached (4A6ZHHRE, X1VT1GQG, AX3FKJJ1). Only once the focus rests on a card, one at a time (see
         // VideoLoaderController#prefetchFocused).
+        return true;
+    }
+
+    @Override
+    public boolean hasModernPlayer() {
+        // ModernPlaybackActivity (see ACTIVITIES)
         return true;
     }
 

@@ -158,6 +158,10 @@ public final class VideoStarts {
      */
     static final String STAGE_SERVER_HOLD = "server hold";
     /**
+     * A SABR request whose first try didn't answer in time, from it to the one sent again, its detail why and where (see InitResends)
+     */
+    static final String STAGE_SENT_AGAIN = "sent again";
+    /**
      * A live stream at its head: its request for the next segment got none, and the next one waits, from then for as long (see
      * LiveHeadWaits)
      */
@@ -247,6 +251,10 @@ public final class VideoStarts {
      * Before a decision made again once the audio came in (see KEYFRAME_AUDIO_LOADING)
      */
     static final String KEYFRAME_AFTER_AUDIO = "after the audio";
+    /**
+     * Before a decision made again once the time told left was up (see #describeKeyframeRecheck)
+     */
+    static final String KEYFRAME_RECHECKED = "re-checked";
     static final String STAGE_MODE_SWITCH = "display mode switch";
     /**
      * The playback held by auto frame rate's pause setting (see AutoFrameRateController#savePlayback), till it was let go: starts with
@@ -273,6 +281,23 @@ public final class VideoStarts {
      * A moment: the playback was sent elsewhere while it started, its detail where to (see #onSeek)
      */
     static final String STAGE_SEEK = "seek";
+    /**
+     * A moment of the formats: a live stream's, "live" or "ended" (see #onLiveState)
+     */
+    static final String STAGE_LIVE_STATE = "live state";
+    /**
+     * A moment of the formats: why they came from another client than the order's first (see #onClientReason)
+     */
+    static final String STAGE_CLIENT_REASON = "client reason";
+    /**
+     * Moments: the user paused or played while it started, "not ready" when the player wasn't (see #onPlayerState)
+     */
+    static final String STAGE_PAUSE = "pause";
+    static final String STAGE_PLAY = "play";
+    /**
+     * Of a start: a user pausing and playing again and again isn't a row each
+     */
+    static final int MAX_PLAY_PAUSES = 10;
     /**
      * Of a start: a user scrubbing past it isn't a row each
      */
@@ -364,6 +389,8 @@ public final class VideoStarts {
     static LoadHoldSource sBackoffs = ServerBackoffs::take;
     @VisibleForTesting
     static LoadHoldSource sLiveHeadWaits = LiveHeadWaits::take;
+    @VisibleForTesting
+    static LoadHoldSource sInitResends = InitResends::take;
     @VisibleForTesting
     static ProtectionSource sProtection = ProtectionStatuses::take;
     @VisibleForTesting
@@ -633,6 +660,11 @@ public final class VideoStarts {
         @Nullable
         String fetchLoad;
         int fetches;
+        /**
+         * When the player screen's engine was up (see #onEngineInitialized), -1 for none: formats there before it reach the player after
+         * the main thread's messages since (see MainThreadHolds#takeFormatsWait)
+         */
+        long engineUpMs = -1;
         long prepareMs = -1;
         long firstFrameMs = -1;
         long playingMs = -1;
@@ -640,6 +672,12 @@ public final class VideoStarts {
          * Since it's been ready and paused (see #onPlayerState), -1 when it isn't
          */
         long pausedMs = -1;
+        /**
+         * As the player was last told (see #onPlayerState), null before; the pauses and plays told as rows
+         */
+        @Nullable
+        Boolean playWhenReady;
+        int playPauses;
         /**
          * Since its screen has been behind another (see #onViewPaused), -1 when it isn't
          */
@@ -650,6 +688,11 @@ public final class VideoStarts {
          */
         @Nullable
         String modeSwitchMode;
+        /**
+         * The display's mode it switched from, null when not known
+         */
+        @Nullable
+        String modeSwitchFrom;
         final List<String> modeReports = new ArrayList<>(2);
         /**
          * Since the playback has been held by auto frame rate's pause (see #onAfrPauseStart), -1 when it isn't, and the row's detail
@@ -698,6 +741,10 @@ public final class VideoStarts {
         final long[] initAgainBytes = new long[INIT_AGAIN_STAGES.length];
         final long[] initAgainStartMs = new long[INIT_AGAIN_STAGES.length];
         final long[] initAgainEndMs = new long[INIT_AGAIN_STAGES.length];
+        /**
+         * Of each track's first init segment load, what its SABR response held (see #onInitParts), null for not known
+         */
+        final String[] initFirstParts = new String[INIT_AGAIN_STAGES.length];
         /**
          * Of the media segments' loads after the first one, by track (see MORE_CHUNK_STAGES): how many, their bytes, and from the
          * start of the first to the end of the last
@@ -830,6 +877,8 @@ public final class VideoStarts {
         RendererReadiness.setListener(RendererWaits::onReadiness);
         // Where a Cronet opening's time went
         CronetManager.setRequestFinishedListener(Connections::onRequestFinished);
+        // Each /next as it went, kept with its play
+        NextRequests.init();
         Plays.init(context);
     }
 
@@ -998,6 +1047,9 @@ public final class VideoStarts {
             // E.g. "held 4.6 s by Handler (android.app.ActivityThread$H) null: 159": 35T6R91C's screen took 5.1 s and 7.7 s+ at a run's
             // first video, and nothing told what held it
             screen.detail = MainThreadHolds.takeScreenHold();
+            // What runs from here till the formats reach the player (see #onFormats)
+            timer.engineUpMs = now;
+            MainThreadHolds.onFormatsWaiting();
         }
 
         timer.close(STAGE_PLAYER_SCREEN, now);
@@ -1072,8 +1124,14 @@ public final class VideoStarts {
         long now = sClock.now();
         long lastFetchEndMs = closeFormats(timer, videoId, now, null);
 
+        // There before the player's engine was up (e.g. cached): what the main thread ran from then till they were brought, e.g. "4
+        // messages before, the longest 85 ms by …"
+        String formatsWait = MainThreadHolds.takeFormatsWait();
+        boolean isBeforeEngine = timer.engineUpMs >= 0 && lastFetchEndMs >= 0 && lastFetchEndMs <= timer.engineUpMs;
+
         if (lastFetchEndMs >= 0 && now > lastFetchEndMs) {
-            timer.findLast(STAGE_FORMATS).children.add(new VideoStart.Stage(STAGE_TO_PLAYER, null, 1, lastFetchEndMs, now));
+            timer.findLast(STAGE_FORMATS).children.add(new VideoStart.Stage(STAGE_TO_PLAYER, isBeforeEngine ? formatsWait : null, 1,
+                    lastFetchEndMs, now));
         }
 
         // Made before the fetch began: how old they are. A reload 11.5 h after a pause got formats in 13 ms with no row to say where
@@ -1087,6 +1145,60 @@ public final class VideoStarts {
 
         timer.client = client;
         timer.open(STAGE_OPEN, null, now);
+    }
+
+    /**
+     * Of a live stream's formats, or ones of a stream that was live: "live", or "ended" (see #describeLiveState). A moment of the
+     * formats' stage, after #onFormats. KZQW70NM: a DVR resume 32 min behind the end waited on "live head" rows, and nothing said whether
+     * the formats were still live's.
+     */
+    public static void onLiveState(String videoId, @Nullable String liveState) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null || liveState == null) {
+            return;
+        }
+
+        Group formats = timer.findLast(STAGE_FORMATS);
+
+        if (formats != null) {
+            long now = sClock.now();
+            formats.children.add(new VideoStart.Stage(STAGE_LIVE_STATE, liveState, 1, now, now));
+        }
+    }
+
+    /**
+     * Why the formats came from another client than the order's first, e.g. "moved for the video", "after TV http_403": a moment of the
+     * formats' stage. Y82PWJXE's videos started on TV_SAMSUNG, whose DASH refused them, and nothing said why not on TV.
+     */
+    public static void onClientReason(String videoId, @Nullable String reason) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null || reason == null) {
+            return;
+        }
+
+        Group formats = timer.findLast(STAGE_FORMATS);
+
+        if (formats != null) {
+            long now = sClock.now();
+            formats.children.add(new VideoStart.Stage(STAGE_CLIENT_REASON, reason, 1, now, now));
+        }
+    }
+
+    /**
+     * @param isLive the formats are a live stream's
+     * @param isLiveContent they're of a stream that is or was live
+     * @param wasListedLive the video was listed as live (e.g. its card)
+     * @return "live", "ended" (listed live or live content, its formats not live), null for a video that was never live
+     */
+    @Nullable
+    public static String describeLiveState(boolean isLive, boolean isLiveContent, boolean wasListedLive) {
+        if (isLive) {
+            return "live";
+        }
+
+        return isLiveContent || wasListedLive ? "ended" : null;
     }
 
     /**
@@ -1307,6 +1419,7 @@ public final class VideoStarts {
         Arrays.fill(timer.chunkMediaMs, -1);
         Arrays.fill(timer.initAgainLoads, 0);
         Arrays.fill(timer.initAgainBytes, 0);
+        Arrays.fill(timer.initFirstParts, null);
         Arrays.fill(timer.moreChunkLoads, 0);
         Arrays.fill(timer.moreChunkBytes, 0);
         timer.hasVideoDecoder = false;
@@ -1333,6 +1446,15 @@ public final class VideoStarts {
         int chunk = chunkOf(isInit, isVideo, isAudio);
 
         if (chunk >= 0 && startMs >= sPreparedMs) {
+            // An init asked for again before its track's first segment came isn't loaded, whatever the load before it said: SABR's
+            // server answered that one with no init segment, only its other parts (and often a wait), and the chunk source asks
+            // again. V6Q9HA5D #3: the audio's init was "done" in 37 ms with under 500 bytes and asked again for 11 s more while the
+            // video's first chunk had loaded at 100 Mbps, so the track wasn't seen as stuck (see #isOneTrackStuck), and the start
+            // waited for a network that was there, 2m33s. Not one asked again later (e.g. another format's): the track had loaded.
+            if (isInit && sIsChunkStarted[chunk] && !sIsChunkDone[chunkOf(false, isVideo, isAudio)]) {
+                sIsChunkDone[chunk] = false;
+            }
+
             sIsChunkStarted[chunk] = true;
         }
 
@@ -1413,6 +1535,23 @@ public final class VideoStarts {
      */
     private static String withMediaStart(String detail, long mediaMs) {
         return mediaMs >= 0 ? detail + ", from " + formatPositionTenths(mediaMs) : detail;
+    }
+
+    /**
+     * What a SABR init request's response held (see SabrInitParts), told with its load before #onLoad: kept for the track's first one,
+     * shown when its init is asked for again (PB228QS1: six starts asked each init 2-3 times after 1 KB answers, and nothing said what
+     * those held)
+     */
+    public static void onInitParts(boolean isVideo, boolean isAudio, @Nullable String parts) {
+        Timer timer = getTimer();
+        int chunk = chunkOf(true, isVideo, isAudio);
+
+        if (timer == null || chunk < 0 || parts == null || timer.prepareMs < 0 || timer.isChunkLoaded[chunk]
+                || timer.initFirstParts[chunk] != null) {
+            return;
+        }
+
+        timer.initFirstParts[chunk] = parts;
     }
 
     /**
@@ -1556,6 +1695,7 @@ public final class VideoStarts {
         if (timer != null && timer.modeSwitchMs < 0) {
             timer.modeSwitchMs = sClock.now();
             timer.modeSwitchMode = null;
+            timer.modeSwitchFrom = null;
             timer.modeReports.clear();
         }
     }
@@ -1564,10 +1704,20 @@ public final class VideoStarts {
      * The mode the display is asked for, e.g. "3840x2160@48.0"
      */
     public static void onModeSwitchRequested(@Nullable String mode) {
+        onModeSwitchRequested(mode, null);
+    }
+
+    /**
+     * @param fromMode the display's mode before it, e.g. "3840x2160@60.00": a 60.00 to 59.94 frame rate correction is told from a
+     *                 resolution's switch (FBBFGHVH: three "to 3840x2160@59.94" rows of 1.65-1.81 s, from what not said). Null when not
+     *                 known.
+     */
+    public static void onModeSwitchRequested(@Nullable String mode, @Nullable String fromMode) {
         Timer timer = getTimer();
 
         if (timer != null && timer.modeSwitchMs >= 0) {
             timer.modeSwitchMode = mode;
+            timer.modeSwitchFrom = fromMode;
         }
     }
 
@@ -1634,6 +1784,10 @@ public final class VideoStarts {
     @Nullable
     private static String describeModeSwitch(Timer timer, @Nullable String how) {
         List<String> parts = new ArrayList<>(timer.modeReports.size() + 2);
+
+        if (timer.modeSwitchFrom != null) {
+            parts.add("from " + timer.modeSwitchFrom);
+        }
 
         if (timer.modeSwitchMode != null) {
             parts.add("to " + timer.modeSwitchMode);
@@ -1712,24 +1866,36 @@ public final class VideoStarts {
     }
 
     /**
-     * E.g. "to 0:30", "to 9:11, from 9:10, 850 ms before the live end", "to 9:11, live end 9:12"
+     * E.g. "to 0:30", "to 9:11, from 9:10, 850 ms before the live end", "to 9:11, live end 9:12". From 0:00, where a player that hasn't
+     * gone anywhere in the window is (a start's restore), the distance is the place it's sent's: "to 23:59:45, 15000 ms before the live
+     * end, from 0:00". The from's was the window's length (KpUfCFic_XY in NBFFQG45: "86400054 ms before the live end").
      */
     @VisibleForTesting
     static String describeSeek(long positionMs, long fromMs, long liveEndMs) {
         StringBuilder result = new StringBuilder("to ").append(VideoStart.formatPosition(positionMs));
+
+        if (liveEndMs >= 0 && fromMs == 0 && positionMs > 0) {
+            appendToLiveEnd(result, liveEndMs - positionMs);
+            result.append(", from ").append(VideoStart.formatPosition(fromMs));
+
+            return result.toString();
+        }
 
         if (fromMs >= 0) {
             result.append(", from ").append(VideoStart.formatPosition(fromMs));
         }
 
         if (liveEndMs >= 0 && fromMs >= 0) {
-            long toEndMs = liveEndMs - fromMs;
-            result.append(", ").append(Math.abs(toEndMs)).append(toEndMs >= 0 ? " ms before the live end" : " ms past the live end");
+            appendToLiveEnd(result, liveEndMs - fromMs);
         } else if (liveEndMs >= 0) {
             result.append(", live end ").append(VideoStart.formatPosition(liveEndMs));
         }
 
         return result.toString();
+    }
+
+    private static void appendToLiveEnd(StringBuilder result, long toEndMs) {
+        result.append(", ").append(Math.abs(toEndMs)).append(toEndMs >= 0 ? " ms before the live end" : " ms past the live end");
     }
 
     /**
@@ -1761,6 +1927,19 @@ public final class VideoStarts {
      */
     public static String describeKeyframeDecision(String decision, boolean isAfterAudio) {
         return isAfterAudio ? KEYFRAME_AFTER_AUDIO + ", " + decision : decision;
+    }
+
+    /**
+     * A resume not gone back to, decided again once the time it was told left was up (see KeyframeResume#getRecheckDelayMs): the
+     * decision before, then the new one, e.g. "not worth going back, 408 ms to go; re-checked: gone back to the keyframe". An Amlogic
+     * box's AV1 decoder took 1.3 s where 408 ms was told (NBFFQG45 G1hi8wvhDjk).
+     *
+     * @param before the decision it was made after, null for none
+     */
+    public static String describeKeyframeRecheck(@Nullable String before, String decision) {
+        String recheck = KEYFRAME_RECHECKED + ": " + decision;
+
+        return before != null ? before + "; " + recheck : recheck;
     }
 
     /**
@@ -1913,6 +2092,16 @@ public final class VideoStarts {
         if (timer == null || timer.prepareMs < 0) {
             return;
         }
+
+        // The user's pause or play while it starts, ready or not: a start held by a pause is told from one no timer saw (6Z4EERJW: ~27 s
+        // not ready after a scrub, no stall recorded, and nothing said whether it was paused)
+        if (timer.playWhenReady != null && timer.playWhenReady != playWhenReady && timer.playPauses < MAX_PLAY_PAUSES) {
+            long now = sClock.now();
+            timer.playPauses++;
+            addToBuffering(timer, playWhenReady ? STAGE_PLAY : STAGE_PAUSE, isReady ? null : "not ready", now, now);
+        }
+
+        timer.playWhenReady = playWhenReady;
 
         if (!isReady || playWhenReady) {
             // A late one's pause is over: given up at its minute again, not at the pause's end (see below)
@@ -2122,11 +2311,11 @@ public final class VideoStarts {
             return;
         }
 
-        // Late, ready and paused when it was left: paused, timed till it was ready, as it would have been then (see #onPlayerState).
-        // Not finished as a play: the player is closing.
-        boolean isLatePaused = timer.isLate && timer.pausedMs >= 0
-                && Helpers.equalsAny(outcome, VideoStart.OUTCOME_LEFT, VideoStart.OUTCOME_REPLACED);
-        record(isLatePaused ? build(timer, Math.max(timer.pausedMs, timer.firstFrameMs), VideoStart.OUTCOME_PAUSED)
+        // Ready and paused when it was left: paused, timed till it was ready, as it would have been then (see #onPlayerState). Not
+        // finished as a play: the player is closing. Before its 15 s too: ZDE2XT95's two Shorts opened by "next" showed their first frame
+        // at 1.4 s with 32-36 s buffered and were left at 4.7 s and 9.7 s, recorded as never played, as if they were stuck.
+        boolean isPaused = timer.pausedMs >= 0 && Helpers.equalsAny(outcome, VideoStart.OUTCOME_LEFT, VideoStart.OUTCOME_REPLACED);
+        record(isPaused ? build(timer, Math.max(timer.pausedMs, timer.firstFrameMs), VideoStart.OUTCOME_PAUSED)
                 : build(timer, now, outcome));
 
         if (VideoStart.OUTCOME_GAVE_UP.equals(outcome)) {
@@ -2464,6 +2653,12 @@ public final class VideoStarts {
             if (timer.initAgainLoads[chunk] > 0) {
                 String detail = String.format(Locale.US, "%d more, %s", timer.initAgainLoads[chunk],
                         formatBytes(timer.initAgainBytes[chunk]));
+
+                // What the first answer held instead of the init segment (see SabrInitParts), e.g. "the first held 35:120 42:60"
+                if (timer.initFirstParts[chunk] != null) {
+                    detail += ", the first held " + timer.initFirstParts[chunk];
+                }
+
                 result.add(new VideoStart.Stage(INIT_AGAIN_STAGES[chunk], detail, 1, timer.initAgainStartMs[chunk],
                         Math.min(timer.initAgainEndMs[chunk], endMs)));
             }
@@ -2487,6 +2682,8 @@ public final class VideoStarts {
             result.addAll(sBackoffs.take(timer.prepareMs, endMs));
             // A live stream at its head: the next segment wasn't there yet, and its request waits
             result.addAll(sLiveHeadWaits.take(timer.prepareMs, endMs));
+            // An init or a request after a seek sent again: its first try's wait, and where the second went
+            result.addAll(sInitResends.take(timer.prepareMs, endMs));
             // Whether the server took the poToken: past its grace period, it sends no media with one it hasn't
             result.addAll(sProtection.take(timer.videoId, timer.prepareMs, endMs));
             // A load that failed: the player waits before it tries again, a gap with no row of its own
@@ -2761,6 +2958,7 @@ public final class VideoStarts {
         sConnections = Connections::take;
         sBackoffs = ServerBackoffs::take;
         sLiveHeadWaits = LiveHeadWaits::take;
+        sInitResends = InitResends::take;
         sProtection = ProtectionStatuses::take;
         sLoadErrors = LoadErrors::take;
         sRendererWaits = RendererWaits::take;

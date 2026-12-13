@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
 import android.os.Build.VERSION;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
@@ -30,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionP
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -138,7 +141,9 @@ public class VideoLoaderController extends BasePlayerController {
     private ErrorFixerController mErrorFixerController;
     private CensoredWordsController mCensoredWordsController;
     private EndScreenController mEndScreenController;
+    private SubtitlesLookupController mSubtitlesLookupController;
     private VideoStateController mVideoStateController;
+    private SponsorBlockController mSponsorBlockController;
     private Disposable mFormatInfoAction;
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
@@ -211,6 +216,12 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private String mKnownPickVideoId;
     /**
+     * The client remembered for the video in mKnownPickVideoId from a run or an opening before, asked first at this opening (see
+     * applyKnownClientPick): null when it had none, or was moved since (see pickNextClientForVideo)
+     */
+    @Nullable
+    private String mKnownPickClient;
+    /**
      * The client the video was moved to (see pickNextClientForVideo), remembered for it once it plays there (see confirmClientPick)
      */
     private String mPendingPick;
@@ -282,9 +293,13 @@ public class VideoLoaderController extends BasePlayerController {
     private final Runnable mLoadNext = () -> loadNext(VideoStart.TRIGGER_AUTOPLAY);
     private final Runnable mMetadataSync = () -> {
         if (getPlayer() != null) {
-            waitMetadataSync(getVideo(), false, VideoStart.TRIGGER_AUTOPLAY);
+            pollNextVideo();
         }
     };
+    /**
+     * Of the start of the next video, while the end of the video or the Next button waits for it (see waitMetadataSync)
+     */
+    private String mNextWaitTrigger = VideoStart.TRIGGER_AUTOPLAY;
     private final Runnable mRestartEngine = () -> {
         mRestartDueMs = -1;
         // Put off by the user's keys (see deferRestartForKeys): its start says how long
@@ -340,6 +355,8 @@ public class VideoLoaderController extends BasePlayerController {
         mCensoredWordsController = getController(CensoredWordsController.class);
         mEndScreenController = getController(EndScreenController.class);
         mVideoStateController = getController(VideoStateController.class);
+        mSubtitlesLookupController = getController(SubtitlesLookupController.class);
+        mSponsorBlockController = getController(SponsorBlockController.class);
     }
 
     @Override
@@ -365,6 +382,11 @@ public class VideoLoaderController extends BasePlayerController {
             mPlaylist.add(item);
         } else {
             item.fromQueue = false;
+        }
+
+        // A card's preview isn't a play of it
+        if (!isEmbedPlayer()) {
+            unqueue(item);
         }
 
         if (getPlayer() != null && getPlayer().isEngineInitialized()) { // player is initialized
@@ -458,7 +480,7 @@ public class VideoLoaderController extends BasePlayerController {
             // The last of its group's cards: the group's next page has the next Short, never YouTube's next video (SmartTube #6490)
             mSuggestionsController.loadNextShort(() -> loadNext(trigger));
         } else {
-            waitMetadataSync(getVideo(), true, trigger);
+            waitMetadataSync(getVideo(), trigger);
         }
 
         if (getPlayerTweaksData().isPlayerUiOnNextEnabled()) {
@@ -727,25 +749,88 @@ public class VideoLoaderController extends BasePlayerController {
         }
     }
 
-    private void waitMetadataSync(Video current, boolean showLoadingMsg, String trigger) {
+    /**
+     * What plays next isn't known yet: the video's metadata says it. Its load is waited for, asked now when none goes on: its one load
+     * failing on a proxy (an HTTP error, a refused connection) left the last frame up for good, with "Please wait while data is
+     * loading…" and Next doing nothing (YFYMBQ6A, electriceel#157). The user is told why once asking again didn't help (see
+     * pollNextVideo).
+     *
+     * @param trigger of the start of the next video: the Next button's (VideoStart#TRIGGER_NEXT), else the end of the video's
+     */
+    private void waitMetadataSync(Video current, String trigger) {
         if (current == null) {
             return;
         }
 
-        if (current.nextMediaItem != null) {
-            // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos)
-            openVideoInt(mSuggestionsController.getNext(), trigger);
+        // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos). None
+        // when YouTube's next one is the video playing (see SuggestionsController#isSameVideo): as when none is known.
+        Video next = current.nextMediaItem != null ? mSuggestionsController.getNext() : null;
+
+        if (next != null) {
+            openVideoInt(next, trigger);
         } else if (!current.isSynced) { // Maybe there's nothing left. E.g. when casting from phone
-            // Wait in a loop while suggestions have been loaded...
-            if (showLoadingMsg) {
-                MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            boolean isNextButton = VideoStart.TRIGGER_NEXT.equals(trigger);
+            String by = isNextButton ? Plays.METADATA_NEXT : Plays.METADATA_END;
+            // Of the load before this one, if it failed
+            String error = mSuggestionsController.getMetadataError();
+
+            mSuggestionsController.requestMetadata(current, by);
+            Plays.onNextWait(by);
+            Context context = getContext();
+
+            if (context != null) {
+                MessageHelpers.showMessage(context, error != null ? context.getString(R.string.msg_next_video_retry, error)
+                        : context.getString(R.string.wait_data_loading));
             }
-            // Short videos next fix (suggestions aren't loaded yet)
-            boolean isEnded = getPlayer() != null && Math.abs(getPlayer().getDurationMs() - getPlayer().getPositionMs()) < 100;
-            if (isEnded) {
+
+            // Short videos next fix (suggestions aren't loaded yet). The Next button's opens it too, once known.
+            Utils.removeCallbacks(mMetadataSync);
+
+            if (isNextButton || isAtEnd()) {
+                mNextWaitTrigger = trigger;
                 Utils.postDelayed(mMetadataSync, 1_000);
             }
         }
+    }
+
+    /**
+     * Waiting for the next video (see waitMetadataSync): opened once its metadata says what it is, waited for while a load of it goes on
+     * or is due, the user told why when none is (asked again till it gave up, see SuggestionsController#METADATA_RETRY_MS)
+     */
+    private void pollNextVideo() {
+        Video current = getVideo();
+
+        if (current == null) {
+            return;
+        }
+
+        Video next = mSuggestionsController.getNext();
+
+        if (next != null) {
+            Plays.onNextWaitEnd(Plays.NEXT_WAIT_OPENED);
+            openVideoInt(next, mNextWaitTrigger);
+        } else if (current.isSynced) {
+            // Nothing plays next (e.g. its suggestions are hidden): it stays, as with its metadata loaded before the end
+            Plays.onNextWaitEnd(Plays.NEXT_WAIT_NONE);
+        } else if (mSuggestionsController.isMetadataPending()) {
+            Utils.postDelayed(mMetadataSync, 1_000);
+        } else {
+            String error = mSuggestionsController.getMetadataError();
+            Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP);
+            Context context = getContext();
+
+            if (context != null) {
+                MessageHelpers.showLongMessage(context, context.getString(R.string.msg_next_video_failed,
+                        error != null ? error : context.getString(R.string.msg_next_video_unknown_error)));
+            }
+        }
+    }
+
+    /**
+     * At the end of the video, or about: the end of a short video can come before its metadata does
+     */
+    private boolean isAtEnd() {
+        return getPlayer() != null && (isEnded() || Math.abs(getPlayer().getDurationMs() - getPlayer().getPositionMs()) < 100);
     }
 
     private void loadFormatInfo(Video video) {
@@ -837,6 +922,10 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         VideoStarts.onFormats(getVideo().videoId, getClientName(formatInfo), formatInfo.getCreatedTimeMs());
+        // Before the video takes its formats' live state (see Video#sync): whether it was listed live
+        VideoStarts.onLiveState(getVideo().videoId,
+                VideoStarts.describeLiveState(formatInfo.isLive(), formatInfo.isLiveContent(), getVideo().isLive));
+        VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
         getVideo().sync(formatInfo);
 
         // Of the formats before, the same video's (e.g. a reload's) or another's
@@ -852,6 +941,8 @@ public class VideoLoaderController extends BasePlayerController {
         boolean isRefetched = false;
 
         Video video = getVideo();
+        // Before the others read the subtitles: the ones another client was asked for when the client's answer had none
+        mSubtitlesLookupController.onFormatInfo(video, formatInfo, mFormatClient);
         VideoStarts.timeOpenStep(VideoStarts.STAGE_CENSORED_WORDS, null, () -> mCensoredWordsController.onFormatInfo(video, formatInfo));
         VideoStarts.timeOpenStep(VideoStarts.STAGE_END_SCREEN, null, () -> mEndScreenController.onFormatInfo(video, formatInfo));
 
@@ -890,7 +981,7 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
-            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats()) {
+            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed()) {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS;
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
@@ -969,6 +1060,55 @@ public class VideoLoaderController extends BasePlayerController {
         FormatAttempts.onSource(mFormatClient, mFormatProtocol);
         FormatAttempts.onFormatsMade(formatInfo.getCreatedTimeMs(), mFormatsAskedMs);
         player.showBackground(bgImageUrl); // remove bg (if video playing) or set another bg
+    }
+
+    /**
+     * Why the video's formats came from another client than the order's first (see VideoStarts#onClientReason), null when they came from
+     * it
+     */
+    @Nullable
+    private String describeClientReason(@Nullable String videoId, @Nullable String client) {
+        List<String> order = MediaServiceData.instance().getClientOrder();
+
+        if (videoId == null || client == null || order.isEmpty() || client.equals(order.get(0))) {
+            return null;
+        }
+
+        if (client.equals(getPickedClient())) {
+            return "picked in the player";
+        }
+
+        if (videoId.equals(mPendingPickVideoId) && client.equals(mPendingPick)) {
+            return "moved for the video";
+        }
+
+        if (client.equals(VideoClientPicks.get(getContext(), videoId))) {
+            return "remembered for the video";
+        }
+
+        // Tried after others: why those gave nothing
+        List<String> failed = new ArrayList<>();
+
+        for (ClientAttempts.Attempt attempt : ClientAttempts.get(videoId)) {
+            if (!client.equals(attempt.client) && !ClientAttempts.RESULT_OK.equals(attempt.result) && failed.size() < 4) {
+                failed.add(attempt.client + " " + attempt.result);
+            }
+        }
+
+        return failed.isEmpty() ? "the run's client" : "after " + TextUtils.join(", ", failed);
+    }
+
+    /**
+     * The high-bitrate HLS formats are merged into the DASH ones (dash+hls) on a client the order or the user chose, not on one a fault
+     * moved the video or the run to (see ErrorFixerController): TV_SAMSUNG's dash+hls played 0 of 6 starts on 20TP218P and 2M97DBJ5,
+     * reached by a client switch each time, where its plain DASH played. 20TP218P's were held by the load control (see
+     * TimedLoadControl#shouldContinueLoading), 2M97DBJ5's had a load that never opened.
+     */
+    private boolean isHlsMergeAllowed() {
+        String client = mFormatClient;
+        List<String> order = MediaServiceData.instance().getClientOrder();
+
+        return client == null || order.isEmpty() || client.equals(order.get(0)) || client.equals(getPickedClient());
     }
 
     /**
@@ -1125,8 +1265,65 @@ public class VideoLoaderController extends BasePlayerController {
         mPendingPickVideoId = video.videoId;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
         mKnownPickVideoId = video.videoId;
+        mKnownPickClient = null;
 
         return next;
+    }
+
+    /**
+     * The client the video's formats came from is one a fix moved it to in this opening (see pickNextClientForVideo), not yet played
+     * there: the error fixer goes on from it for this video (see ErrorFixerController#applyAttestationWallSwitch)
+     */
+    boolean isMovedForVideo() {
+        Video video = getVideo();
+        String client = getFormatClient();
+
+        return video != null && client != null && client.equals(mPendingPick) && Helpers.equals(video.videoId, mPendingPickVideoId);
+    }
+
+    /**
+     * The client the video's formats came from is the video's own, not the order's first: picked for it in the player (see pickClient),
+     * or remembered from a run or an opening before and asked first at this one (see applyKnownClientPick). It failed the video (see
+     * ErrorFixerController#applyClientPickDrop): the pick is dropped, and its next formats are asked of the order's clients, from the
+     * run's first. One picked in the player stays the one picked, so the user is told which client played it instead (see
+     * showPickedClientFallback). Not one a fix moved it to in this opening (see isMovedForVideo): the error fixer goes on from that.
+     * The caller reloads it.
+     *
+     * @return the client dropped, null when the formats' client isn't such a pick
+     */
+    @Nullable
+    String dropClientPick() {
+        Video video = getVideo();
+        String client = getFormatClient();
+
+        if (video == null || video.videoId == null || client == null) {
+            return null;
+        }
+
+        List<String> order = MediaServiceData.instance().getClientOrder();
+
+        // The order's first is the run's as much as the video's
+        if (!order.isEmpty() && client.equals(order.get(0))) {
+            return null;
+        }
+
+        boolean isPickedInPlayer = client.equals(getPickedClient());
+        boolean isRemembered = client.equals(mKnownPickClient) && video.videoId.equals(mKnownPickVideoId);
+
+        if (!isPickedInPlayer && !isRemembered) {
+            return null;
+        }
+
+        Log.d(TAG, "%s failed on %s, the video's own client: asked of the order's clients again", video.videoId, client);
+        mKnownPickClient = null;
+        VideoClientPicks.forget(getContext(), video.videoId);
+        YouTubeServiceManager.instance().clearPickedClient();
+        // The formats kept are the dropped client's, and the reload would take them again (the service drops them when a client is
+        // picked, see FormatInfoWrapper#pickClient, not when the pick is cleared): the same client, the same failure, and its fix the
+        // run's
+        YouTubeServiceManager.instance().invalidateFormatCache();
+
+        return client;
     }
 
     /**
@@ -1249,6 +1446,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         mKnownPickVideoId = video.videoId;
+        mKnownPickClient = null;
 
         if (video.videoId.equals(mPickedClientVideoId)) {
             return;
@@ -1259,6 +1457,7 @@ public class VideoLoaderController extends BasePlayerController {
         if (client != null && MediaServiceData.instance().getClientOrder().contains(client)) {
             Log.d(TAG, "%s was moved to %s before: asked of it first", video.videoId, client);
             YouTubeServiceManager.instance().pickClient(video.videoId, client);
+            mKnownPickClient = client;
         }
     }
 
@@ -1691,12 +1890,36 @@ public class VideoLoaderController extends BasePlayerController {
             case PlayerConstants.PLAYBACK_MODE_CLOSE:
             case PlayerConstants.PLAYBACK_MODE_PAUSE:
                 // Except when playing from queue
-                return mPlaylist.getNext() != null && !getPlayerTweaksData().isQueueRespectsPlaybackMode() ? END_NEXT : END_STAY;
+                return hasQueuedNext() && !getPlayerTweaksData().isQueueRespectsPlaybackMode() ? END_NEXT : END_STAY;
             case PlayerConstants.PLAYBACK_MODE_LIST:
                 // if video has a playlist load next
                 return video.hasNextPlaylist() || mPlaylist.getNext() != null ? END_NEXT : END_STAY;
             default:
                 return END_STAY;
+        }
+    }
+
+    /**
+     * The video played next (the queue's first, see SuggestionsController#getNext) is of the queue after this one, added to it and not
+     * played yet (see Video#isQueued). The queue keeps the videos played too: after Previous, its next one is the video played after it,
+     * and Close and Pause after each video played it on.
+     */
+    private boolean hasQueuedNext() {
+        Video next = mSuggestionsController != null ? mSuggestionsController.getNext() : null;
+        return next != null && next.isQueued && mPlaylist.containsAfterCurrent(next);
+    }
+
+    /**
+     * The video is played: of the videos played before now, no longer one waiting in the queue (see Video#isQueued). The queue's own
+     * object too, when another of the same video was opened (e.g. its card in the suggestions).
+     */
+    private void unqueue(Video item) {
+        item.isQueued = false;
+
+        for (Video video : mPlaylist.getAll()) {
+            if (video.isQueued && video.equals(item)) {
+                video.isQueued = false;
+            }
         }
     }
 
@@ -1794,7 +2017,18 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         float speed = player.getSpeed() > 0 ? player.getSpeed() : 1.0f;
-        long untilMs = (long) ((durationMs - player.getPositionMs() - PREFETCH_BEFORE_END_MS) / speed);
+        long positionMs = player.getPositionMs();
+        long endMs = durationMs;
+        // A skip that runs to the end ends the video where it begins (SponsorBlock's outro, its credits): the lead is of that. BPK85E69
+        // _WGVY3EIX2M: the video before skipped from 27:45 to 28:05.5 of 28:05.6, past the point 20 s before its end, so the prefetch
+        // began 0.1 s before it ended, and the autoplay waited 1.1 s for it.
+        long skipFromMs = mSponsorBlockController != null ? mSponsorBlockController.getSkipToEndStartMs() : -1;
+
+        if (skipFromMs >= 0) {
+            endMs = Math.min(endMs, Math.max(skipFromMs, positionMs));
+        }
+
+        long untilMs = (long) ((endMs - positionMs - PREFETCH_BEFORE_END_MS) / speed);
 
         if (untilMs > 0) {
             Utils.postDelayed(mPrefetchNext, untilMs);
@@ -1802,6 +2036,14 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         prefetchNext(getVideoAtEnd());
+    }
+
+    /**
+     * Where the video ends changed (e.g. SponsorBlock's segments came, see SponsorBlockController#getSkipToEndStartMs): when to fetch the
+     * next video's formats is looked at again
+     */
+    public void onVideoEndChanged() {
+        prefetchNextIfNeeded();
     }
 
     /**
@@ -1892,7 +2134,9 @@ public class VideoLoaderController extends BasePlayerController {
 
         Log.d(TAG, "Fetching the formats of the focused video: %s", videoId);
         sFocusPrefetchVideoId = videoId;
-        sFocusPrefetchAction = RxHelper.execute(YouTubeServiceManager.instance().getMediaItemService().prefetchFormatInfoObserve(videoId),
+        // Named as the focused card's in a start's lock wait (see FormatInfoWrapper#LOCK_FOCUS_PREFETCH in MediaServiceCore)
+        Observable<Void> prefetch = YouTubeServiceManager.instance().getMediaItemService().prefetchFocusedFormatInfoObserve(videoId);
+        sFocusPrefetchAction = RxHelper.execute(prefetch,
                 error -> {
                     Log.e(TAG, "Can't fetch the formats of the focused video: %s", error.getMessage());
                     onFocusPrefetchEnded();

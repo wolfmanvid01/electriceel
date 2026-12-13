@@ -4,6 +4,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
 
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
@@ -24,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -55,12 +59,14 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class PlayerUIController extends BasePlayerController {
@@ -69,7 +75,21 @@ public class PlayerUIController extends BasePlayerController {
     private final Handler mHandler;
     private final MediaItemService mMediaItemService;
     private SuggestionsController mSuggestionsController;
+    private SubtitlesLookupController mSubtitlesLookupController;
+    /**
+     * The subtitle list shown last (see showSubtitleList), and whether it's of the automatic ones: shown again when subtitles
+     * come while it's shown (see onSubtitlesFound)
+     */
+    private OptionCategory mShownSubtitleList;
+    private boolean mIsShownSubtitleListAuto;
+    /**
+     * Of the subtitle list shown: its rows' titles, and the one it shows checked (see refreshSubtitleList)
+     */
+    private List<String> mShownSubtitleTitles;
+    @Nullable
+    private String mShownSubtitleChecked;
     private List<PlaylistInfo> mPlaylistInfos;
+    private Disposable mPlaylistInfosAction;
     private boolean mEngineReady;
     private boolean mDebugViewEnabled;
     private boolean mIsMetadataLoaded;
@@ -113,6 +133,7 @@ public class PlayerUIController extends BasePlayerController {
     @Override
     public void onInit() {
         mSuggestionsController = getController(SuggestionsController.class);
+        mSubtitlesLookupController = getController(SubtitlesLookupController.class);
 
         if (getPlayer() != null) {
             // Could be set once per activity creation (view layout stuff)
@@ -140,6 +161,19 @@ public class PlayerUIController extends BasePlayerController {
         if (shown) {
             enableUiAutoHideTimeout();
         }
+    }
+
+    /**
+     * The seek bar and its preview hide the time picked for them after the seek ends, not after the key that started it, and the
+     * controls they turn back into get their own time again
+     */
+    @Override
+    public void onSeekUiChanged() {
+        if (getPlayer() == null || !getPlayer().isOverlayShown()) {
+            return;
+        }
+
+        enableUiAutoHideTimeout();
     }
 
     @Override
@@ -180,6 +214,11 @@ public class PlayerUIController extends BasePlayerController {
 
         // Only default in the list
         if (getPlayer().getSubtitleFormats() == null || getPlayer().getSubtitleFormats().size() == 1) {
+            // Not known yet whether there are others (see SubtitlesLookupController): the lists show it
+            if (mSubtitlesLookupController.getBusyState().isBusy()) {
+                onSubtitleLongClicked();
+            }
+
             return;
         }
 
@@ -232,41 +271,8 @@ public class PlayerUIController extends BasePlayerController {
 
         AppDialogPresenter settingsPresenter = getAppDialogPresenter();
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> {
-            List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
-            List<FormatItem> subtitleOrigFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || !SubtitleTrack.isAuto(value.getLanguage()));
-            reorderSubtitles(subtitleOrigFormats);
-            settingsPresenter.appendRadioCategory(subtitlesOrigCategoryTitle,
-                    UiOptionItem.from(subtitleOrigFormats,
-                            option -> {
-                                FormatItem format = UiOptionItem.toFormat(option);
-                                onSubtitlesPicked(format);
-                                enableSubtitleForChannel(!format.isDefault());
-                                getPlayer().setFormat(format);
-                                getPlayerData().setFormat(format);
-                            },
-                            getContext().getString(R.string.subtitles_disabled)));
-            settingsPresenter.showDialog();
-        }));
-
-        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> {
-            List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
-            List<FormatItem> subtitleAutoFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()));
-            reorderSubtitles(subtitleAutoFormats);
-            settingsPresenter.appendRadioCategory(subtitlesAutoCategoryTitle,
-                    UiOptionItem.from(subtitleAutoFormats,
-                            option -> {
-                                FormatItem format = UiOptionItem.toFormat(option);
-                                onSubtitlesPicked(format);
-                                enableSubtitleForChannel(!format.isDefault());
-                                getPlayer().setFormat(format);
-                                getPlayerData().setFormat(format);
-                            },
-                            getContext().getString(R.string.subtitles_disabled)));
-            settingsPresenter.showDialog();
-        }));
+        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> showSubtitleList(false)));
+        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> showSubtitleList(true)));
 
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()));
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(getContext()));
@@ -284,6 +290,152 @@ public class PlayerUIController extends BasePlayerController {
         settingsPresenter.appendRadioCategory(positionCategory.title, positionCategory.options);
 
         settingsPresenter.showDialog(subtitlesOrigCategoryTitle, mSetSubtitleButtonState);
+    }
+
+    /**
+     * The video's own subtitles, or the automatic ones and their translations. "Subtitles disabled" is tentative while another
+     * client is asked for subtitles the client's answer left out: its row shows a spinner till it's known (see
+     * SubtitlesLookupController).
+     */
+    private void showSubtitleList(boolean isAuto) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        String origTitle = getContext().getString(R.string.subtitle_category_title);
+        String title = isAuto ? origTitle + " (" + getContext().getString(R.string.autogenerated) + ")" : origTitle;
+        List<OptionItem> options = createSubtitleOptions(isAuto);
+        OptionCategory list = OptionCategory.radioList(title, options);
+        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
+        settingsPresenter.appendCategory(list);
+        settingsPresenter.showDialog();
+        mShownSubtitleList = list;
+        mIsShownSubtitleListAuto = isAuto;
+        mShownSubtitleTitles = getTitles(options);
+        mShownSubtitleChecked = getCheckedTitle(options);
+    }
+
+    /**
+     * The rows of a subtitle list, as the player has the tracks now
+     */
+    private List<OptionItem> createSubtitleOptions(boolean isAuto) {
+        List<FormatItem> formats = Helpers.filter(getPlayer().getSubtitleFormats(),
+                value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()) == isAuto);
+        reorderSubtitles(formats);
+        List<OptionItem> options = UiOptionItem.from(formats,
+                option -> {
+                    FormatItem format = UiOptionItem.toFormat(option);
+                    onSubtitlesPicked(format);
+                    enableSubtitleForChannel(!format.isDefault());
+
+                    // The player's view gone meanwhile (the list is an activity of its own, see PlaybackPresenter#getPlayer): the pick is
+                    // still saved, for the next video
+                    if (getPlayer() != null) {
+                        getPlayer().setFormat(format);
+                    }
+
+                    getPlayerData().setFormat(format);
+                    // Checked in the list shown already: the player taking it isn't a change to show again (see refreshSubtitleList)
+                    mShownSubtitleChecked = String.valueOf(option.getTitle());
+                },
+                getContext().getString(R.string.subtitles_disabled));
+        markTentative(options, mSubtitlesLookupController.getBusyState());
+
+        return options;
+    }
+
+    /**
+     * "Subtitles disabled" (the default) shows the spinner of the lookup (see SubtitlesLookupController#getBusyState). Every time,
+     * not only while it runs: the row keeps the spinner's room in both states, so nothing moves when it ends.
+     */
+    @VisibleForTesting
+    static void markTentative(@Nullable List<OptionItem> options, BusyState lookup) {
+        if (options == null) {
+            return;
+        }
+
+        for (OptionItem option : options) {
+            FormatItem format = UiOptionItem.toFormat(option);
+
+            if (format != null && format.isDefault()) {
+                option.setBusyState(lookup);
+            }
+        }
+    }
+
+    /**
+     * Subtitles the client's answer left out were found, and the player has them now (see SubtitlesLookupController): a subtitle
+     * list shown, which had only "Subtitles disabled", is shown again with them
+     */
+    void onSubtitlesFound() {
+        refreshSubtitleList();
+    }
+
+    @Override
+    public void onTrackChanged(FormatItem track) {
+        // The player took another subtitle track after the list was built: e.g. the saved one, restored once the tracks are in the
+        // player (see VideoStateController#restoreSubtitleFormat). The list built when the subtitles found came checked "Subtitles
+        // disabled" while English showed.
+        if (track != null && track.getType() == FormatItem.TYPE_SUBTITLE) {
+            refreshSubtitleList();
+        }
+    }
+
+    /**
+     * The subtitle list shown (see showSubtitleList) is shown again when the player's tracks now differ from its rows: other titles,
+     * or another checked than the one it shows (the one it was built with, or the user's pick in it). The titles in any order: a pick
+     * puts its language first (see reorderSubtitles), and the list it was picked in isn't built again for that.
+     */
+    private void refreshSubtitleList() {
+        OptionCategory shown = mShownSubtitleList;
+
+        if (shown == null || getPlayer() == null || !getAppDialogPresenter().isListShown(shown)) {
+            return;
+        }
+
+        List<OptionItem> fresh = createSubtitleOptions(mIsShownSubtitleListAuto);
+
+        if (getTitles(fresh).equals(mShownSubtitleTitles) && Helpers.equals(getCheckedTitle(fresh), mShownSubtitleChecked)) {
+            return;
+        }
+
+        getAppDialogPresenter().goBack();
+        showSubtitleList(mIsShownSubtitleListAuto);
+    }
+
+    /**
+     * Sorted
+     */
+    @VisibleForTesting
+    static List<String> getTitles(@Nullable List<OptionItem> options) {
+        List<String> titles = new ArrayList<>();
+
+        if (options != null) {
+            for (OptionItem option : options) {
+                titles.add(String.valueOf(option.getTitle()));
+            }
+        }
+
+        Collections.sort(titles);
+
+        return titles;
+    }
+
+    /**
+     * Null for none
+     */
+    @VisibleForTesting
+    @Nullable
+    static String getCheckedTitle(@Nullable List<OptionItem> options) {
+        if (options != null) {
+            for (OptionItem option : options) {
+                if (option.isSelected()) {
+                    return String.valueOf(option.getTitle());
+                }
+            }
+        }
+
+        return null;
     }
 
     private void onPlaylistAddClicked() {
@@ -512,18 +664,18 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean dislike = buttonState == PlayerUI.BUTTON_ON;
 
-        getPlayer().setButtonState(R.id.action_thumbs_down, !dislike ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-
+        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
         if (!mIsMetadataLoaded) {
             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
             return;
         }
 
         if (!YouTubeSignInService.instance().isSigned()) {
-            getPlayer().setButtonState(R.id.action_thumbs_down, PlayerUI.BUTTON_OFF);
             MessageHelpers.showMessage(getContext(), R.string.msg_signed_users_only);
             return;
         }
+
+        getPlayer().setButtonState(R.id.action_thumbs_down, !dislike ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
 
         if (!dislike) {
             rate(mMediaItemService::setDislikeObserve, MediaItemMetadata.LIKE_STATUS_DISLIKE);
@@ -539,18 +691,18 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean like = buttonState == PlayerUI.BUTTON_ON;
 
-        getPlayer().setButtonState(R.id.action_thumbs_up, !like ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-
+        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
         if (!mIsMetadataLoaded) {
             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
             return;
         }
 
         if (!YouTubeSignInService.instance().isSigned()) {
-            getPlayer().setButtonState(R.id.action_thumbs_up, PlayerUI.BUTTON_OFF);
             MessageHelpers.showMessage(getContext(), R.string.msg_signed_users_only);
             return;
         }
+
+        getPlayer().setButtonState(R.id.action_thumbs_up, !like ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
 
         if (!like) {
             rate(mMediaItemService::setLikeObserve, MediaItemMetadata.LIKE_STATUS_LIKE);
@@ -585,7 +737,7 @@ public class PlayerUIController extends BasePlayerController {
                 }
             }
 
-            MessageHelpers.showLongMessage(getContext(), error.getMessage());
+            MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
         }, () -> {
             if (!isPlayerVideo(videoId)) {
                 return;
@@ -904,9 +1056,24 @@ public class PlayerUIController extends BasePlayerController {
     private void enableUiAutoHideTimeout() {
         Log.d(TAG, "Starting auto hide ui timer...");
         disableUiAutoHideTimeout();
-        if (mEngineReady && getPlayerData().getUiHideTimeoutSec() > 0) {
-            mHandler.postDelayed(mUiAutoHideHandler, getPlayerData().getUiHideTimeoutSec() * 1_000L);
+        long timeoutMs = getUiHideTimeoutMs();
+        if (mEngineReady && timeoutMs > 0) {
+            mHandler.postDelayed(mUiAutoHideHandler, timeoutMs);
         }
+    }
+
+    /**
+     * The seek bar and its preview alone may have a timeout of their own (#177), the rest of the controls have the main one
+     * @return 0 never
+     */
+    private long getUiHideTimeoutMs() {
+        int seekUiTimeoutMs = getPlayerData().getSeekUiHideTimeoutMs();
+
+        if (seekUiTimeoutMs != PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS && getPlayer() != null && getPlayer().isSeekUiShown()) {
+            return seekUiTimeoutMs;
+        }
+
+        return getPlayerData().getUiHideTimeoutSec() * 1_000L;
     }
 
     private void disableSuggestionsResetTimeout() {
@@ -1024,6 +1191,11 @@ public class PlayerUIController extends BasePlayerController {
             if (getPlayer() != null && getPlayer().getDurationMs() > 0) {
                 float seekPercent = (keyCode - KeyEvent.KEYCODE_0) / 10f;
                 long positionMs = (long) (getPlayer().getDurationMs() * seekPercent);
+
+                if (refuseRewind(positionMs)) {
+                    return false;
+                }
+
                 getPlayer().setPositionMs(positionMs);
                 getController(VideoStateController.class).onSeekPositionChanged(positionMs); // disable live window
                 MessageHelpers.showMessage(getContext(), ServiceHelper.millisToTimeText(positionMs));
@@ -1122,10 +1294,16 @@ public class PlayerUIController extends BasePlayerController {
 
         String videoId = getVideo().videoId;
         mPlaylistInfos = null;
-        Disposable playlistsInfoAction =
+        // The answer for the previous video, when it comes late, isn't this one's
+        RxHelper.disposeActions(mPlaylistInfosAction);
+        mPlaylistInfosAction =
                 YouTubeServiceManager.instance().getMediaItemService().getPlaylistsInfoObserve(videoId)
                         .subscribe(
                                 videoPlaylistInfos -> {
+                                    if (getVideo() == null || !Helpers.equals(getVideo().videoId, videoId)) {
+                                        return;
+                                    }
+
                                     mPlaylistInfos = videoPlaylistInfos;
                                     setPlaylistAddButtonState();
                                 },
@@ -1133,18 +1311,16 @@ public class PlayerUIController extends BasePlayerController {
                         );
     }
 
+    /**
+     * On while the video is in a playlist as Add/Remove from playlist shows it (see AppDialogUtil.isInAnyPlaylist): it's
+     * in the playlist it's played from, in Watch later, or put in one in the app that YouTube doesn't tell about yet
+     */
     private void setPlaylistAddButtonState() {
         if (mPlaylistInfos == null || getPlayer() == null) {
             return;
         }
 
-        boolean isSelected = false;
-        for (PlaylistInfo playlistInfo : mPlaylistInfos) {
-            if (playlistInfo.isSelected()) {
-                isSelected = true;
-                break;
-            }
-        }
+        boolean isSelected = AppDialogUtil.isInAnyPlaylist(getContext(), getVideo(), mPlaylistInfos);
 
         getPlayer().setButtonState(R.id.action_playlist_add, isSelected ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
@@ -1476,7 +1652,7 @@ public class PlayerUIController extends BasePlayerController {
         for (NotificationState item : getVideo().notificationStates) {
             items.add(UiOptionItem.from(item.getTitle(), optionItem -> {
                 if (optionItem.isSelected()) {
-                    MediaServiceManager.instance().setNotificationState(item, error -> MessageHelpers.showMessage(getContext(), error.getLocalizedMessage()));
+                    MediaServiceManager.instance().setNotificationState(item, error -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error)));
                     // The player may be gone by the time a row is picked (the video is held weakly, see PlaybackPresenter.getVideo)
                     Video video = getVideo();
                     if (video != null) {

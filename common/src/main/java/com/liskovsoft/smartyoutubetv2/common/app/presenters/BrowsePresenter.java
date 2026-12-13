@@ -9,8 +9,10 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -40,13 +42,16 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.GroupReferences;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.DuplicateFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
+import com.liskovsoft.smartyoutubetv2.common.misc.HistorySearch;
 import com.liskovsoft.smartyoutubetv2.common.misc.HomeRowOrderer;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
@@ -60,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -107,7 +113,21 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private boolean mIsChannelContent;
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
+    // The cards of the Blocked channels section last shown: the ids, avatars and statuses found are filled into them
+    // (see onBlockedChannelsFound)
+    private List<Video> mBlockedChannels;
     private long mLastUpdateTimeMs = -1;
+    // The search of History (see searchHistory): the query whose results are shown in place of its cards, null while History is
+    private String mHistoryQuery;
+    // The card of History selected before the results took its place
+    private Video mHistoryVideo;
+    // Apart from the loads of the section: a search that finds nothing leaves History as it is
+    private Disposable mHistorySearchAction;
+    // The pages of History read by its searches, while it's shown (see HistorySearch)
+    private HistorySearch mHistorySearch;
+    // The last search of History, and whether its reading of History waits for the screen (see onViewPaused)
+    private HistoryResults mHistoryResults;
+    private boolean mIsHistorySearchPaused;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
     private Locale mSectionsLocale;
@@ -126,6 +146,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         mBrowseProcessor = new BrowseProcessorManager(getContext(), this::syncItem);
         mActions = new ArrayList<>();
+        BlockedChannelResolver.instance(context).addListener(this::onBlockedChannelsFound);
         initSectionMappings();
         // Read above: the Home rows and the pinned items refer to the groups by the ids they have now, before the sections are made
         GroupReferences.instance(context).update();
@@ -175,11 +196,25 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         super.onViewPaused();
 
         saveSelectedItems();
+
+        // E.g. a video it found is played: History's pages aren't read behind it, the rest is read when the screen is back
+        if (RxHelper.isAnyActionRunning(mHistorySearchAction)) {
+            RxHelper.disposeActions(mHistorySearchAction);
+            mIsHistorySearchPaused = true;
+        }
     }
 
     @Override
     public void onViewResumed() {
         super.onViewResumed();
+
+        if (mIsHistorySearchPaused) {
+            mIsHistorySearchPaused = false;
+
+            if (mHistoryResults != null) {
+                readHistory(mHistoryResults);
+            }
+        }
 
         refreshIfNeeded();
         MediaServiceManager.instance().warmUpPlaybackIfExpired();
@@ -380,18 +415,92 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mLocalGridMappings.put(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, () -> AiSListManager.instance(getContext()).getBlockedChannels());
     }
 
+    /**
+     * A channel's card each, round, with the avatar once it's found. One blocked by its name alone has no id to open: it opens a search
+     * for the name, and says when no channel or several have that name now (see BlockedChannelResolver).
+     */
     private List<Video> getBlockedChannels() {
         BlockedChannelData blockedChannelData = BlockedChannelData.instance(getContext());
         List<Video> videos = new ArrayList<>();
 
         for (Pair<String, String> entry : blockedChannelData.getChannelIdsWithNames()) {
             Video video = new Video();
-            video.channelId = entry.first;
-            video.title = entry.second;
+            video.itemType = MediaItem.TYPE_CHANNEL;
+            applyBlockedChannel(video, entry.first, entry.second);
             videos.add(video);
         }
 
+        mBlockedChannels = videos;
+        // The ones without an id or an avatar yet: the cards are filled in once they're found
+        BlockedChannelResolver.instance(getContext()).onSectionShown();
+
         return videos;
+    }
+
+    private void applyBlockedChannel(Video video, String channelId, String channelName) {
+        BlockedChannelResolver resolver = BlockedChannelResolver.instance(getContext());
+        // Not a playlist page's "VL..." id (blocked from a playlist's card by the name): it would open the playlist
+        boolean hasId = BlockedChannelData.isChannelId(channelId);
+
+        video.channelId = hasId ? channelId : null;
+        video.title = channelName;
+        // Unblocked from its menu by the name, also without the id
+        video.author = channelName;
+        video.cardImageUrl = hasId ? resolver.getAvatarUrl(channelId) : null;
+        video.secondTitle = hasId ? null : getBlockedChannelStatus(resolver.getStatus(channelName));
+        video.searchQuery = hasId ? null : channelName;
+    }
+
+    @Nullable
+    private String getBlockedChannelStatus(int status) {
+        switch (status) {
+            case BlockedChannelResolver.STATUS_NOT_FOUND:
+                return getContext().getString(R.string.blocked_channel_not_found);
+            case BlockedChannelResolver.STATUS_SEVERAL:
+                return getContext().getString(R.string.blocked_channel_several);
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Ids, avatars or statuses found for the blocked channels: filled into the cards shown, in place (the focus stays on its card).
+     * The section is loaded again when the list changed meanwhile.
+     */
+    private void onBlockedChannelsFound() {
+        List<Video> shown = mBlockedChannels;
+
+        if (getView() == null || getContext() == null || shown == null || mCurrentSection == null
+                || mCurrentSection.getId() != MediaGroup.TYPE_BLOCKED_CHANNELS) {
+            return;
+        }
+
+        List<Pair<String, String>> channels = BlockedChannelData.instance(getContext()).getChannelIdsWithNames();
+
+        if (!isSameChannelNames(shown, channels)) {
+            refresh(false);
+            return;
+        }
+
+        for (int i = 0; i < shown.size(); i++) {
+            applyBlockedChannel(shown.get(i), channels.get(i).first, channels.get(i).second);
+        }
+
+        syncItem(shown);
+    }
+
+    private static boolean isSameChannelNames(List<Video> videos, List<Pair<String, String>> channels) {
+        if (videos.size() != channels.size()) {
+            return false;
+        }
+
+        for (int i = 0; i < videos.size(); i++) {
+            if (!Helpers.equals(videos.get(i).title, channels.get(i).second)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public void updateSections() {
@@ -549,6 +658,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onViewDestroyed() {
         super.onViewDestroyed();
         disposeActions();
+        RxHelper.disposeActions(mHistorySearchAction);
         saveSelectedItems();
     }
 
@@ -626,6 +736,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        // The results of a search of History come as it's read (see readHistory), not from next pages of their own
+        if (mHistoryQuery != null && isHistorySection()) {
+            return;
+        }
+
         VideoGroup group = item.getGroup();
 
         continueGroup(group);
@@ -635,6 +750,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onScrollNearEnd(Video item) {
         if (item == null) {
             Log.e(TAG, "Can't scroll. Video is null.");
+            return;
+        }
+
+        // The results of a search of History come as it's read (see readHistory), not from next pages of their own
+        if (mHistoryQuery != null && isHistorySection()) {
             return;
         }
 
@@ -737,11 +857,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         updateSections();
     }
 
+    /**
+     * Saved also without the Browse screen (e.g. pinned from Search opened by a link or the voice search): the sidebar is made from
+     * the saved items when it opens (see initPinnedSections)
+     */
     public void pinItem(Video item) {
-        if (getView() == null) {
-            return;
-        }
-
         int idx = getSidebarService().addPinnedItem(item);
 
         createPinnedMapping(item);
@@ -755,8 +875,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 mSections.add(newSection);
             }
         }
-        // The error sections are shown first (see refreshSections)
-        getView().addSection(idx != -1 ? idx + mErrorSections.size() : -1, newSection);
+
+        if (getView() != null) {
+            // The error sections are shown first (see refreshSections)
+            getView().addSection(idx != -1 ? idx + mErrorSections.size() : -1, newSection);
+        }
     }
 
     public void pinItem(String title, int resId, ErrorFragmentData data) {
@@ -826,12 +949,260 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
+    /**
+     * History is shown and can be searched (see searchHistory): YouTube's History of the account signed in, not the videos watched
+     * here that take its place signed out
+     */
+    public boolean canSearchHistory() {
+        return isHistorySection() && isHistorySearchable();
+    }
+
+    /**
+     * History can be searched when it's shown (see canSearchHistory), whichever section is focused here: a view shows its section before
+     * it's focused here (e.g. the search box of the modern skins, named after it at once)
+     */
+    public boolean isHistorySearchable() {
+        return getSignInService().isSigned();
+    }
+
+    /**
+     * The query whose results take the place of History's cards, null while History's are shown
+     */
+    @Nullable
+    public String getHistorySearchQuery() {
+        return mHistoryQuery;
+    }
+
+    /**
+     * Search inside History (#187): its videos and shorts whose title or channel has each word of the query (see HistorySearch), in
+     * place of its cards, as History shows them (its rows, or its grid without the shorts). History is read a page at a time and the ones
+     * found show as their pages come, the first of them in place of History's cards. History all read without one stays as it is and says
+     * so, as Search in playlist does (see ChannelUploadsPresenter.onSearchSubmit). Back brings History back (see onBack).
+     */
+    public void searchHistory(@Nullable String query) {
+        List<String> queryWords = PlaylistSearch.getQueryWords(query);
+
+        if (getView() == null || !canSearchHistory() || queryWords.isEmpty()) {
+            return;
+        }
+
+        RxHelper.disposeActions(mHistorySearchAction);
+
+        if (mHistorySearch == null) {
+            mHistorySearch = new HistorySearch(MediaServiceData.instance().isLegacyUIEnabled());
+        }
+
+        HistoryResults results = new HistoryResults(mCurrentSection, query.trim(), queryWords);
+        mHistoryResults = results;
+        mIsHistorySearchPaused = false;
+        getView().showProgressBar(true);
+
+        // The pages read before at once, then the rest of History
+        showHistoryResults(results, mHistorySearch.find(queryWords, 0));
+        readHistory(results);
+    }
+
+    /**
+     * Reads the next page of History and shows what the search finds in it, then the one after, till History is all read. A search that
+     * found nothing in all of it says so.
+     */
+    private void readHistory(HistoryResults results) {
+        HistorySearch history = mHistorySearch;
+
+        if (history == null || getView() == null) {
+            return;
+        }
+
+        if (history.isComplete()) {
+            getView().showProgressBar(false);
+
+            if (!results.isShown) {
+                MessageHelpers.showMessage(getContext(), R.string.nothing_found);
+            }
+
+            return;
+        }
+
+        MediaGroup lastPage = history.getLastPage();
+        Observable<MediaGroup> page = lastPage == null ? getContentService().getHistoryObserve() :
+                getContentService().continueGroupObserve(lastPage);
+
+        // As History's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
+        mHistorySearchAction = HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(page),
+                        results.section)
+                .subscribe(
+                        mediaGroup -> {
+                            int from = history.size();
+                            history.addPage(mediaGroup);
+                            showHistoryResults(results, history.find(results.queryWords, from));
+                        },
+                        error -> {
+                            Log.e(TAG, "searchHistory error: %s", error.getMessage());
+
+                            // No page after the last one read (e.g. the next one came back empty)
+                            if (ErrorMessages.isEmptyResult(error)) {
+                                history.setComplete();
+                                readHistory(results);
+                                return;
+                            }
+
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
+
+                            // A request that failed says why and the server's host (e.g. "HTTP 429 (www.youtube.com)"). The next search
+                            // reads on from the page before it.
+                            MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
+                        },
+                        () -> readHistory(results));
+    }
+
+    /**
+     * The videos found in a page, in their rows (or the grid) after the ones found before. The first of them take the place of History's
+     * cards, and are selected.
+     */
+    private void showHistoryResults(HistoryResults results, List<Video> found) {
+        if (getView() == null || found.isEmpty() || !isSection(results.section.getId())) {
+            return;
+        }
+
+        int videoCount = results.videos.getSize();
+        int shortCount = results.shorts != null ? results.shorts.getSize() : 0;
+
+        for (Video video : found) {
+            if (!video.isShorts) {
+                results.videos.add(video);
+            } else if (results.shorts != null) {
+                results.shorts.add(video);
+            }
+        }
+
+        // Left out when hidden (see VideoGroup.add), as on History's cards
+        boolean isVideosAdded = results.videos.getSize() > videoCount;
+        boolean isShortsAdded = results.shorts != null && results.shorts.getSize() > shortCount;
+
+        if (!isVideosAdded && !isShortsAdded) {
+            return;
+        }
+
+        if (!results.isShown) {
+            if (mHistoryQuery == null) {
+                mHistoryVideo = mCurrentVideo;
+            }
+
+            mHistoryQuery = results.query;
+            results.isShown = true;
+            // History's loads and next pages: their cards would go among the results
+            disposeActions();
+            getView().showProgressBar(false);
+
+            VideoGroup clear = VideoGroup.from(results.section);
+            clear.setAction(VideoGroup.ACTION_REPLACE);
+            getView().updateSection(clear);
+        }
+
+        // The same groups each time: only the videos not shown yet are added (see VideoGroupObjectAdapter)
+        if (isVideosAdded) {
+            getView().updateSection(results.videos);
+            mBrowseProcessor.process(results.videos);
+        }
+
+        if (isShortsAdded) {
+            getView().updateSection(results.shorts);
+            mBrowseProcessor.process(results.shorts);
+        }
+
+        if (videoCount == 0 && shortCount == 0) {
+            getView().setHistorySearchQuery(results.query);
+            getView().focusOnContent();
+        }
+    }
+
+    /**
+     * The results of one search of History: the row of its videos and the row of its shorts, as History's rows are (see createRowGroups),
+     * or the grid of its videos alone, as History's grid with Hide Shorts History
+     */
+    private final class HistoryResults {
+        final BrowseSection section;
+        final String query;
+        final List<String> queryWords;
+        final VideoGroup videos;
+        @Nullable
+        final VideoGroup shorts;
+        // Shown in place of History's cards
+        boolean isShown;
+
+        HistoryResults(BrowseSection section, String query, List<String> queryWords) {
+            this.section = section;
+            this.query = query;
+            this.queryWords = queryWords;
+            boolean isRows = section.getType() == BrowseSection.TYPE_ROW;
+            videos = VideoGroup.from(section, isRows ? 0 : -1);
+
+            if (isRows) {
+                videos.setTitle(getContext().getString(R.string.history_videos));
+                shorts = VideoGroup.from(section, 1);
+                shorts.setTitle(getContext().getString(R.string.history_shorts));
+            } else {
+                shorts = null;
+            }
+        }
+    }
+
+    /**
+     * Back while the results of a search of History are shown: History again. Its grid selects the card selected before when it's among
+     * the ones shown; its rows start on their first card, as they always do (their selectItem is a NOP in both skins).
+     * @return true when they were
+     */
+    public boolean onBack() {
+        if (mHistoryQuery == null) {
+            // A search still running ends with the screen or the section
+            if (RxHelper.isAnyActionRunning(mHistorySearchAction)) {
+                RxHelper.disposeActions(mHistorySearchAction);
+
+                if (getView() != null) {
+                    getView().showProgressBar(false);
+                }
+            }
+
+            return false;
+        }
+
+        Video selected = mHistoryVideo;
+
+        // Loaded again: a result watched meanwhile is on top now
+        refresh(true);
+
+        if (getView() != null) {
+            getView().selectSectionItem(selected);
+        }
+
+        return true;
+    }
+
+    private void resetHistorySearch() {
+        RxHelper.disposeActions(mHistorySearchAction);
+        boolean isShown = mHistoryQuery != null;
+        mHistoryQuery = null;
+        mHistoryVideo = null;
+        // History loaded again can have more videos on top: the next search reads it again
+        mHistorySearch = null;
+        mHistoryResults = null;
+        mIsHistorySearchPaused = false;
+
+        if (isShown && getView() != null) {
+            getView().setHistorySearchQuery(null);
+        }
+    }
+
     private void updateRefreshTime() {
         mLastUpdateTimeMs = System.currentTimeMillis();
     }
 
     private void updateCurrentSection() {
         disposeActions();
+        // The section loaded again (shown again, refreshed, another account): History, not the results of a search of it
+        resetHistorySearch();
 
         if (getView() == null || mCurrentSection == null) {
             return;
@@ -1660,10 +2031,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         if (getView().isEmpty() || error != null) {
             ErrorFragmentData errorFragmentData;
-            if (error != null && !Helpers.containsAny(error.getMessage(), "fromNullable result is null")) {
+            // A source that gave nothing (see RxHelper#NULL_RESULT): empty, or its request failed, which says why and the server's host
+            // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
+            boolean isNullResult = ErrorMessages.isNullResult(error);
+
+            if (error != null && !isNullResult) {
                 errorFragmentData = new CategoryEmptyError(getContext(), error);
             } else if (getSignInService().isSigned()) {
-                errorFragmentData = new CategoryEmptyError(getContext(), null);
+                errorFragmentData = new CategoryEmptyError(getContext(), isNullResult && !ErrorMessages.isEmptyResult(error) ? error : null);
             } else {
                 errorFragmentData = new SignInError(getContext());
             }

@@ -503,6 +503,24 @@ public class VideoStartsTest {
     }
 
     /**
+     * V6Q9HA5D #3: the video's first chunk came, the audio's init ended in 37 ms with no init segment in it (under 500 bytes of the
+     * answer's other parts: the server asked it to wait): asked again, it hasn't loaded
+     */
+    @Test
+    public void anInitThatLoadedNothingIsntLoaded() {
+        VideoStarts.onPrepare();
+        VideoStarts.onLoadStarted(true, true, false, T0);
+        VideoStarts.onLoad(true, true, false, T0, T0 + 100, 2_000);
+        VideoStarts.onLoadStarted(false, true, false, T0 + 100);
+        VideoStarts.onLoad(false, true, false, T0 + 100, T0 + 400, 2_200_000);
+        VideoStarts.onLoadStarted(true, false, true, T0);
+        VideoStarts.onLoad(true, false, true, T0, T0 + 37, 185);
+        VideoStarts.onLoadStarted(true, false, true, T0 + 37);
+
+        assertTrue(VideoStarts.isOneTrackStuck());
+    }
+
+    /**
      * No audio track loaded at all (e.g. a muxed URL list's): nothing waits on it
      */
     @Test
@@ -1702,6 +1720,64 @@ public class VideoStartsTest {
     }
 
     /**
+     * FBBFGHVH: three "to 3840x2160@59.94" switches of 1.65-1.81 s, from what not said. It names the mode it left.
+     */
+    @Test
+    public void aModeSwitchNamesTheModeItLeft() {
+        start(VIDEO_ID);
+        mFixture.at(200);
+        VideoStarts.onModeSwitchStart();
+        VideoStarts.onModeSwitchRequested("3840x2160@59.94", "3840x2160@60.00");
+        mFixture.at(1_900);
+        VideoStarts.onModeSwitchEnd(VideoStarts.MODE_SWITCH_TIMED_OUT);
+        playOn(2_000);
+
+        assertEquals("from 3840x2160@60.00, to 3840x2160@59.94, timed out", find(last(), VideoStarts.STAGE_MODE_SWITCH).detail);
+    }
+
+    /**
+     * 6Z4EERJW: ~27 s not ready after a scrub, no stall, and nothing said whether it was paused. The user's pause and play are moments.
+     */
+    @Test
+    public void aPauseAndAPlayWhileItStartsAreRows() {
+        start(VIDEO_ID);
+        VideoStarts.onPlayerState(false, true);
+        mFixture.at(1_000);
+        VideoStarts.onPlayerState(false, false);
+        mFixture.at(4_000);
+        VideoStarts.onPlayerState(false, true);
+        playOn(5_000);
+
+        VideoStart.Stage pause = find(last(), VideoStarts.STAGE_PAUSE);
+        VideoStart.Stage play = find(last(), VideoStarts.STAGE_PLAY);
+        assertEquals("not ready", pause.detail);
+        assertEquals(VideoStart.Category.MARK, pause.getCategory());
+        assertEquals("not ready", play.detail);
+    }
+
+    /**
+     * KZQW70NM: nothing said whether a DVR start's formats were still a live stream's. Of a stream that was live, its formats say.
+     */
+    @Test
+    public void theFormatsOfALiveStreamSayWhetherItsLive() {
+        assertEquals("live", VideoStarts.describeLiveState(true, true, true));
+        assertEquals("ended", VideoStarts.describeLiveState(false, true, false));
+        assertEquals("ended", VideoStarts.describeLiveState(false, false, true));
+        assertNull(VideoStarts.describeLiveState(false, false, false));
+
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        VideoStarts.onFormats(VIDEO_ID, "TV_SAMSUNG");
+        VideoStarts.onLiveState(VIDEO_ID, "ended");
+        VideoStarts.onClientReason(VIDEO_ID, "after TV http_403");
+        finish();
+
+        assertEquals("ended", find(last(), VideoStarts.STAGE_LIVE_STATE).detail);
+        assertEquals("after TV http_403", find(last(), VideoStarts.STAGE_CLIENT_REASON).detail);
+    }
+
+    /**
      * A start's seek names the app's code that made it, past the methods that pass it on (0J159Z0Z: the freezes were the resumes with
      * one seek, what made the second one in the others wasn't known)
      */
@@ -1840,6 +1916,12 @@ public class VideoStartsTest {
         assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1));
         assertEquals("to 9:11, live end 9:12", VideoStarts.describeSeek(551_000, -1, 552_000));
         assertEquals("to 9:11, from 9:12, 300 ms past the live end", VideoStarts.describeSeek(551_000, 552_300, 552_000));
+        // NBFFQG45 KpUfCFic_XY: a start's restore, the player at 0:00 of a day-long window. The from's distance was the window's length.
+        assertEquals("to 23:59:45, 15054 ms before the live end, from 0:00", VideoStarts.describeSeek(86_385_000, 0, 86_400_054));
+        // A resume's re-check says the decision before it
+        assertEquals("not worth going back, 408 ms to go; re-checked: gone back to the keyframe",
+                VideoStarts.describeKeyframeRecheck(VideoStarts.describeKeyframeNotWorthIt(408, false), VideoStarts.KEYFRAME_GONE_BACK));
+        assertEquals("re-checked: decoder there already", VideoStarts.describeKeyframeRecheck(null, VideoStarts.KEYFRAME_DECODER_THERE));
         // DPR56WAW #2: a window made of formats fetched 19m48s before
         assertEquals("to 26:25, live end 4:00:00, window end 19m48s ago", VideoStarts.describeSeek(1_585_000, -1, 14_400_000,
                 (19 * 60 + 48) * 1_000));

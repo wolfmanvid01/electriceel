@@ -166,8 +166,21 @@ public class ExoMediaSourceFactory {
             return () -> LoadsInFlight.track(factory.createDataSource());
         }
 
+        // The default engine tells nothing of a request's DNS and connect: its lookup is timed apart (see Connections#timeOpeningsWithLookup)
+        if (httpFactory instanceof DefaultHttpDataSourceFactory) {
+            return () -> LoadsInFlight.track(Connections.timeOpeningsWithLookup(factory.createDataSource()));
+        }
+
         // The video starts' timing of the other engines' requests
         return () -> LoadsInFlight.track(Connections.timeOpenings(factory.createDataSource()));
+    }
+
+    /**
+     * The media's requests with the short read timeout, or the long one on a slow path (see AdaptiveReadTimeout)
+     */
+    private DataSource.Factory buildAdaptiveDataSourceFactory(int readTimeoutMs) {
+        return AdaptiveReadTimeout.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER, readTimeoutMs),
+                buildDataSourceFactory(USE_BANDWIDTH_METER, AdaptiveReadTimeout.STRETCHED_MS), readTimeoutMs);
     }
 
     /**
@@ -514,13 +527,16 @@ public class ExoMediaSourceFactory {
      * SABR answers within milliseconds when healthy. A media network that doesn't answer
      * (e.g. an ISP cache node hanging on cache misses) must fail fast, so the chunk source
      * switches to the alternate network before the buffer runs dry. An init request whose first
-     * try hasn't answered in a while is sent again at once (see SabrInitRetryDataSource).
+     * try hasn't answered in a while is sent again at once (see SabrInitRetryDataSource). A video's
+     * media response that crawls is ended where it got to, for the rest to be asked for again (see
+     * CrawlCutDataSource).
      */
     private DataSource.Factory getSabrMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mSabrMediaDataSourceFactory == null) {
-            mSabrMediaDataSourceFactory = SabrInitRetryDataSource.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER, SABR_READ_TIMEOUT_MS));
+            mSabrMediaDataSourceFactory = CrawlCutDataSource.wrap(
+                    SabrInitRetryDataSource.wrap(buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS)));
         }
 
         return mSabrMediaDataSourceFactory;
@@ -554,14 +570,15 @@ public class ExoMediaSourceFactory {
 
     /**
      * A host that doesn't answer is left for the ones the YouTube app falls back to (see GoogleVideoFallback). An init chunk that hasn't
-     * answered in a while is asked for again on another connection (see HedgedDataSource).
+     * answered in a while is asked for again on another connection (see HedgedDataSource). A segment that crawls is ended where it got
+     * to and tried again from there, under the fallback, which takes its cut for its host's failure (see CrawlCutDataSource).
      */
     private DataSource.Factory getDashMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mDashMediaDataSourceFactory == null) {
-            mDashMediaDataSourceFactory = HedgedDataSource.wrap(
-                    GoogleVideoFallbackDataSource.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER, DASH_READ_TIMEOUT_MS)));
+            mDashMediaDataSourceFactory = HedgedDataSource.wrap(GoogleVideoFallbackDataSource.wrap(
+                    CrawlCutDataSource.wrap(buildAdaptiveDataSourceFactory(DASH_READ_TIMEOUT_MS))));
         }
 
         return mDashMediaDataSourceFactory;

@@ -14,10 +14,12 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeyTesterPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.JsonHighlighter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.text.DateFormat;
 import java.util.Date;
@@ -138,6 +140,8 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                 option -> mDebuggingData.setStartGraphShown(option.isSelected()),
                 mDebuggingData.isStartGraphShown()));
 
+        KeyTesterPresenter.appendRows(context, settingsPresenter);
+
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.submit_data_on_startup),
                 context.getString(R.string.submit_data_on_startup_desc),
                 option -> {
@@ -170,8 +174,8 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                     Context current = getContext();
 
                     if (current != null) {
-                        // E.g. a timeout's message is null
-                        String reason = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
+                        // Why, and the server's host, e.g. "timed out (api.github.com)" (see ErrorMessages#describe)
+                        String reason = ErrorMessages.describe(error);
                         MessageHelpers.showLongMessage(current, current.getString(R.string.submit_data_failed, reason));
                     }
                 },

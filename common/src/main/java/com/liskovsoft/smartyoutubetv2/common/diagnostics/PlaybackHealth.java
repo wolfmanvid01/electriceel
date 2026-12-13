@@ -67,6 +67,18 @@ public final class PlaybackHealth {
     @VisibleForTesting
     static final long START_MS = 10_000;
     /**
+     * Times frame drops let go for a hold are counted again, of a format tried (see #onDropsAtHold)
+     */
+    private static final int MAX_DROPS_AT_HOLD_RETRIES = 1;
+    /**
+     * Times frame drops that got no fix are counted again, of a format tried (see #onDropsUnfixed)
+     */
+    private static final int MAX_DROPS_UNFIXED_RETRIES = 1;
+    /**
+     * This near the video's end, its picture may stay on its last frame (see #onSample)
+     */
+    private static final long END_SLACK_MS = 500;
+    /**
      * A freeze of the start this long is reported when it ends
      */
     @VisibleForTesting
@@ -107,6 +119,13 @@ public final class PlaybackHealth {
      */
     @VisibleForTesting
     static final long MAX_TICK_GAP_MS = 3 * TICK_MS;
+    /**
+     * A sample later than this wasn't held up by the main thread: the process didn't run (the device slept, e.g. a TV in standby with the
+     * playback left on for its sound), and the time to it isn't time played. F4C1JC2P #1: a sample 650 s late, the position 2.3 s on with
+     * no surface for 11 min, was told as a clock that crawled 652.6 s.
+     */
+    @VisibleForTesting
+    static final long MAX_LATE_TICK_MS = 60_000;
     /**
      * Pausing again and again doesn't add to the ticks of the start's playing time
      */
@@ -220,6 +239,37 @@ public final class PlaybackHealth {
     private long mClockBackMs;
     private boolean mIsStartClockStill;
     /**
+     * Frame drops let go for a hold and counted again (see #onDropsAtHold), of the format tried
+     */
+    private int mDropsAtHoldRetries;
+    /**
+     * Frame drops that got no fix and counted again (see #onDropsUnfixed), of the format tried
+     */
+    private int mDropsUnfixedRetries;
+    /**
+     * Played with a video format and no surface, the player's screen in front (see #onSample)
+     */
+    private long mNoSurfaceMs;
+    /**
+     * A format was switched in the player: its catch-up starts at the next sample (see #onFormatSwitched)
+     */
+    private boolean mIsSwitchCatchUpDue;
+    /**
+     * A format was switched in the player (see #onFormatSwitched): told at the next sample, when (elapsed realtime, -1 for none)
+     */
+    private boolean mIsSwitchDue;
+    private long mSwitchedAtMs = -1;
+    /**
+     * The video it was switched in: another one's start isn't the switch's wait
+     */
+    @Nullable
+    private String mSwitchedVideoId;
+    /**
+     * A format was switched in the player and the attempt hasn't changed for it yet (see #onSample): a later change within the switch's
+     * wait (e.g. a reload's) is an attempt of its own
+     */
+    private boolean mIsSwitchAttemptDue;
+    /**
      * The position stands still with the picture, and an AudioTrack had played something while it did (see Sample#audioPlayheadMs). Not
      * a playhead at 0: a track made that hasn't played yet. ZZ56RGVF #5 stood 2.66 s after a format pick, the playhead unknown for 2.1 s,
      * then 0, then on: a wait for its audio to start, read as an audio clock that stopped.
@@ -332,6 +382,24 @@ public final class PlaybackHealth {
         public boolean isPaused;
         public long positionMs;
         /**
+         * Of the video, -1 when not known (e.g. live)
+         */
+        public long durationMs = -1;
+        /**
+         * In how long the next frame, decoded and held, is due (see DebugInfoMediaCodecVideoRenderer#getNextFrameDueInMs): -1 when none
+         * is, or not known
+         */
+        public long nextFrameDueInMs = -1;
+        /**
+         * A video format is played, and the player has a surface to show it on (hasVideo is both)
+         */
+        public boolean hasVideoFormat;
+        public boolean hasSurface;
+        /**
+         * The player's screen is in front, not behind another one or the app in the background (see Plays#isViewInFront)
+         */
+        public boolean isViewInFront;
+        /**
          * A live stream: its window moves, and the position in it with it
          */
         public boolean isLive;
@@ -396,6 +464,11 @@ public final class PlaybackHealth {
          */
         public long soundBuffers;
         /**
+         * A buffer with sound was decoded since the format tried began (soundBuffers went up): its stream has a sound, a silence after a
+         * seek is the video's (see #isSilentFromStart)
+         */
+        public boolean isSoundInAttempt;
+        /**
          * Of the format tried (see FormatAttempts)
          */
         public int stalls;
@@ -432,6 +505,14 @@ public final class PlaybackHealth {
          */
         @Nullable
         public final StartAudioClock audioClock;
+
+        /**
+         * Of all of START_MS: not ended sooner by the next video or a format switched in the player (see #endStart), when they're of
+         * the format that played then
+         */
+        public boolean isWhole() {
+            return playedMs >= START_MS;
+        }
 
         StartFrames(@Nullable String videoId, long playedMs, long renderedFrames, long droppedFrames, long droppedToKeyframes,
                     long longestFrozenMs) {
@@ -532,10 +613,23 @@ public final class PlaybackHealth {
     }
 
     /**
-     * Silent for all it played: the stream, not a quiet part of the video
+     * Silent for all it played: the stream, not a quiet part of the video. Not once a sound came in the format tried: the silence measured
+     * starts over at a seek (see SilenceDetector#flush), and a seek to a silent outro read as silent from the start within the slack.
+     * MQF426T1 #1: 1.6 s with sound, a skip to the last 16.6 s, silent, and its Opus was marked failed.
      */
     public static boolean isSilentFromStart(Sample sample) {
-        return sample.silentMs >= SILENT_MS && sample.playedMs - sample.silentMs <= SILENT_START_SLACK_MS;
+        return sample.silentMs >= SILENT_MS && sample.playedMs - sample.silentMs <= SILENT_START_SLACK_MS && !sample.isSoundInAttempt;
+    }
+
+    /**
+     * Silent for LONG_SILENT_MS that didn't start with the playback, not in the video's last LONG_SILENT_MS: there, the video's own outro
+     * or end screen. M9VD87Y0 #1: the last 60.5 s of a 26:15 video were silent, reported 10 s before its end, and it ended and autoplayed
+     * as usual.
+     */
+    private static boolean isLongSilenceOfVideo(Sample sample) {
+        boolean isNearEnd = sample.durationMs > 0 && sample.durationMs - sample.positionMs <= LONG_SILENT_MS;
+
+        return sample.silentMs >= LONG_SILENT_MS && !isNearEnd;
     }
 
     /**
@@ -543,12 +637,22 @@ public final class PlaybackHealth {
      */
     public List<String> onSample(Sample sample) {
         if (sample.attempt != mAttempt) {
-            // The video before ended in its start (e.g. the next one started): what it played of it. Another format of the same video
-            // is measured on its own.
+            // The video before ended in its start (e.g. the next one started): what it played of it. So did the start's format when
+            // the app switched another in the player (see #onFormatSwitched): its start was of the format it opened with, and the next
+            // one's first seconds aren't. HQ5FT4V7 SSWq1bVH_OQ: 1080p60 dropped 109 of 422 frames in its 7 s on a 720p TV and was lowered
+            // to 720p60, and the start's record had the 720p's first 10 s instead, 616 rendered and 14 dropped. Another format of the
+            // same video by a reload is measured on its own: it's a start of its own.
             boolean isSameVideo = Helpers.equals(sample.videoId, mVideoId);
-            StartFrames early = isSameVideo ? null : endStart();
+            // The switch is told before its tracks change the attempt, maybe a sample sooner (see #isSwitchWait)
+            boolean isSwitched = mIsSwitchAttemptDue && (mIsSwitchDue || isSwitchWait(sample));
+            mIsSwitchAttemptDue = false;
+            StartFrames early = !isSameVideo || isSwitched ? endStart() : null;
+            // The start played some of the format before, or all of it: the switched-to one's first seconds aren't a start, its catch-up
+            // drops among them (see ExoPlayerController#maybeAddSpeedDrops). One switched before anything played is the start's.
+            boolean isStartOver = isSameVideo && isSwitched && mIsStartMeasured;
             reset(sample.attempt);
             mStartFrames = early;
+            mIsStartMeasured = isStartOver;
 
             // A prepare's resume was the format's before (see onStarted): this one never played
             if (!isSameVideo || RESUMED_BY_PREPARE.equals(mResumedBy)) {
@@ -558,6 +662,19 @@ public final class PlaybackHealth {
 
         mVideoId = sample.videoId;
         mPauseFrozenMs = -1;
+
+        // A format switched in the player: its catch-up, the frames counted from its end (see #onFormatSwitched)
+        if (mIsSwitchCatchUpDue) {
+            mIsSwitchCatchUpDue = false;
+            mFrames.clear();
+            startCatchUp(sample.nowMs);
+        }
+
+        if (mIsSwitchDue) {
+            mIsSwitchDue = false;
+            mSwitchedAtMs = sample.nowMs;
+            mSwitchedVideoId = sample.videoId;
+        }
         boolean isHoldReleased = isHoldReleased(sample);
         addLateSample(sample);
 
@@ -639,15 +756,34 @@ public final class PlaybackHealth {
             }
         }
 
-        if (sample.hasVideo && sample.isVideoRendered && sample.renderedFrames >= 0 && wasPlaying) {
+        // A video format played with no surface, the player's screen in front: nothing shows it, and the rules above, which need a
+        // surface, see nothing. 7ZBXTZ05: 6XaouLDdijk played 2m28s with sound and no picture (and in MGVXCBXR before), unrecorded.
+        if (sample.hasVideoFormat && !sample.hasSurface && sample.isViewInFront && wasPlaying) {
+            mNoSurfaceMs += elapsedMs;
+
+            if (mNoSurfaceMs >= NO_VIDEO_MS) {
+                report(result, KIND_NO_VIDEO);
+            }
+        } else {
+            mNoSurfaceMs = 0;
+        }
+
+        // At or past the video's end: its picture stays on its last frame while the audio, longer, plays on. MZX5291X #150: 0:28.5 of a
+        // 0:21.7 video, reported frozen, its AVC 720p24 marked failed.
+        boolean isPastEnd = sample.durationMs > 0 && sample.positionMs >= sample.durationMs - END_SLACK_MS;
+
+        if (sample.hasVideo && sample.isVideoRendered && sample.renderedFrames >= 0 && wasPlaying && !isPastEnd) {
             boolean hasMoved = sample.positionMs - mLastPositionMs >= elapsedMs / 2;
             boolean isStill = sample.renderedFrames == mLastRendered;
+            // Its next frame held for its time while the position moves (see Sample#nextFrameDueInMs): the stream's frame spacing, not
+            // a picture that stands still. Not for a clock that stands still: the renderer holds its next frame at the same lead then.
+            boolean isFrameDue = sample.nextFrameDueInMs <= 0;
             long frozenMs = mFrozenMs;
             long clockStillMs = mClockStillMs;
             boolean clockStillHadAudio = mClockStillHadAudio;
             boolean isClockStill = !hasMoved && isStill;
             mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs > 0);
-            mFrozenMs = hasMoved && isStill ? mFrozenMs + elapsedMs : 0;
+            mFrozenMs = hasMoved && isStill && isFrameDue ? mFrozenMs + elapsedMs : 0;
             mClockStillMs = isClockStill ? mClockStillMs + elapsedMs : 0;
             mPictureStillMs = isStill ? mPictureStillMs + elapsedMs : 0;
 
@@ -668,6 +804,10 @@ public final class PlaybackHealth {
                 report(result, KIND_START_FROZEN);
                 // What it dropped to catch up is this freeze, not frames dropped on top of it
                 mFrames.clear();
+            } else if (hasMoved && clockStillMs >= START_FROZEN_MS && !clockStillHadAudio && isSwitchWait(sample)) {
+                // The clock waited for the audio to start after a format switched in the player, no AudioTrack position yet: the
+                // switch's wait, not a freeze. 7FNNYDMQ #1, HYWXH932 #4, 94PWHG3P #1: 2.1 s each, right after the user's pick.
+                startCatchUp(sample.nowMs);
             } else if (hasMoved && clockStillMs >= START_FROZEN_MS && isFreezeOfStart(clockStillMs) && !mReported.contains(KIND_VIDEO_FROZEN)) {
                 // The clock stood still with the picture, then went on: what it's now late for is dropped from here on
                 mStartFrozenMs = clockStillMs;
@@ -695,7 +835,7 @@ public final class PlaybackHealth {
             checkDrops(sample, result);
         }
 
-        if (sample.hasAudio && !sample.isMuted && (isSilentFromStart(sample) || sample.silentMs >= LONG_SILENT_MS)) {
+        if (sample.hasAudio && !sample.isMuted && (isSilentFromStart(sample) || isLongSilenceOfVideo(sample))) {
             if (mSoundBuffersSilent < 0) {
                 mSoundBuffersSilent = sample.soundBuffers;
             }
@@ -877,7 +1017,7 @@ public final class PlaybackHealth {
      * which isn't late.
      */
     private static boolean isLateTick(Sample sample, long elapsedMs) {
-        return sample.tickLateMs >= 0 && elapsedMs - sample.tickLateMs <= MAX_TICK_GAP_MS;
+        return sample.tickLateMs >= 0 && sample.tickLateMs <= MAX_LATE_TICK_MS && elapsedMs - sample.tickLateMs <= MAX_TICK_GAP_MS;
     }
 
     private static long[] toFramesRow(Sample sample) {
@@ -942,6 +1082,7 @@ public final class PlaybackHealth {
         mLastPositionMs = -1;
         mLastRendered = -1;
         mNoFrameMs = 0;
+        mNoSurfaceMs = 0;
         mFrozenMs = 0;
         mClockStillMs = 0;
         mPictureStillMs = 0;
@@ -1137,6 +1278,95 @@ public final class PlaybackHealth {
     }
 
     /**
+     * Frame drops reported were let go for a hold of the device in their window (see ExoPlayerController#isDropsAtHold): counted again
+     * from now, the hold behind, and reported again if they go on, once for the format tried. 6XHEW4RN #1: a 2.56 s hold, then AVC
+     * 1080p50 at 1.5x dropped 50 frames in 2 s; let go as the hold's, no drops of that format would have been reported again.
+     */
+    public void onDropsAtHold() {
+        if (mDropsAtHoldRetries >= MAX_DROPS_AT_HOLD_RETRIES) {
+            return;
+        }
+
+        mDropsAtHoldRetries++;
+        mReported.remove(KIND_FRAME_DROPS);
+        mFrames.clear();
+    }
+
+    /**
+     * Frame drops reported got no fix (e.g. the first video of its kind, see ErrorFixerController#onHealthFailure): counted again
+     * from now, once for the format tried, and reported again if they go on (see #isDropsReportedAgain). A kind is reported once a
+     * format, so drops left alone went on to the video's end with nothing more said or done: VW3JXSR4 #1 (160 more in 7.7 s),
+     * 28DKREDG #1 (3067 in 48 s), 0MN3HFCF #1 (205 of 761 in 10 s till the user changed the format by hand).
+     */
+    public void onDropsUnfixed() {
+        if (mDropsUnfixedRetries >= MAX_DROPS_UNFIXED_RETRIES) {
+            return;
+        }
+
+        mDropsUnfixedRetries++;
+        mReported.remove(KIND_FRAME_DROPS);
+        mFrames.clear();
+    }
+
+    /**
+     * The frame drops are reported again after a report that got no fix (see #onDropsUnfixed): they went on in the same play
+     */
+    public boolean isDropsReportedAgain() {
+        return mDropsUnfixedRetries > 0;
+    }
+
+    /**
+     * The app switched a format in the player that plays (e.g. a lowering, or the user's pick in the player). A video one's decoder
+     * catches up to the position, as after a seek (see #startCatchUp), from the next sample: MRPMC1GV #3 dropped 54 of 80 frames in the
+     * 1.1 s after a switch to 720p60, reported as frame drops. Either one's audio clock waits for its track to start (see isSwitchWait).
+     *
+     * @param isVideo a video format's
+     */
+    public void onFormatSwitched(boolean isVideo) {
+        mIsSwitchCatchUpDue |= isVideo;
+        mIsSwitchDue = true;
+        mIsSwitchAttemptDue = true;
+    }
+
+    /**
+     * A format was switched in the player within START_MS (see #onFormatSwitched): its audio clock starts over
+     */
+    private boolean isSwitchWait(Sample sample) {
+        return mSwitchedAtMs >= 0 && sample.nowMs - mSwitchedAtMs <= START_MS && Helpers.equals(sample.videoId, mSwitchedVideoId);
+    }
+
+    /**
+     * The drops reported are of the start: the window of the drops covers about all it played (see #getDropsWindowMs), from its first
+     * frames on
+     */
+    public boolean isDropsOfStart(long nowMs) {
+        // Less the time the window's first sample ran late: the main thread held before it, and the window began that much later into
+        // the play. M9VD87Y0 #2: a 527 ms hold made the first sample 710 ms late, 1201 ms into the play, and the drops after it weren't
+        // the start's.
+        return mPlayedMs - getDropsWindowMs(nowMs) - getDropsWindowLateMs() <= START_TICK_MS * 2;
+    }
+
+    /**
+     * How late the first sample of the drops' window ran (see #getDropsWindow), the main thread held before it: the hold ended in the
+     * time before the window, which its drops may be the catch-up of. 0 when it ran in time, or it isn't known.
+     */
+    public long getDropsWindowLateMs() {
+        long[] first = mFrames.peekFirst();
+
+        if (first == null) {
+            return 0;
+        }
+
+        for (long[] late : mLateSamples) {
+            if (late[0] == first[0]) {
+                return Math.max(0, late[1]);
+            }
+        }
+
+        return 0;
+    }
+
+    /**
      * The playback's speed changed: its decoder decodes another number of frames a second from now on, and its drops are of another kind
      * (see FrameDropCodecs). They're reported again, counted from here. FBHSKBXY #1: reported at 2.05x, then 26,998 frames dropped over
      * 41 min at 2.15x with no report, and so no fix.
@@ -1231,13 +1461,39 @@ public final class PlaybackHealth {
     /**
      * The frames dropped in the window (see #getDropsWindow) went with one drop up to a keyframe: the renderer was late by more than half
      * a second once and skipped to the next keyframe (see MediaCodecVideoRenderer#shouldDropBuffersToKeyframe), a jump in the picture,
-     * not drops that go on (PQTQ5DCK: 102 of 5570 frames, one such skip)
+     * not drops that go on (PQTQ5DCK: 102 of 5570 frames, one such skip).<br/>
+     * Not when the samples around the skip's dropped enough to be reported without it (see DROPS_MIN, DROPS_RATIO): those went on, and
+     * the skip is one more of them. 6QD5CYSK #1, ZKVH81BK #1: AVC 1080p60 on a 720p TV dropped 20-58 frames in each half second from its
+     * first (185 of 304, then 166 of 218), the tenth sample had a skip, and read as one skip it got no fix: 3420 dropped in 13 min, and
+     * the next one left after 37 s. The same format with no skip in its window was lowered to the display's size at once (5V8MA9ZF #2).
      */
     public boolean isDropsOneSkip() {
         long[] first = mFrames.peekFirst();
         long[] last = mFrames.peekLast();
 
-        return first != null && last != null && first[3] >= 0 && last[3] - first[3] == 1;
+        if (first == null || last == null || first[3] < 0 || last[3] - first[3] != 1) {
+            return false;
+        }
+
+        // Of the sample the skip came in: its frames are the skip's, however many
+        long skipDropped = 0;
+        long skipRendered = 0;
+        long[] before = null;
+
+        for (long[] row : mFrames) {
+            if (before != null && row[3] > before[3]) {
+                skipDropped = row[2] - before[2];
+                skipRendered = row[1] - before[1];
+                break;
+            }
+
+            before = row;
+        }
+
+        long dropped = last[2] - first[2] - skipDropped;
+        long rendered = last[1] - first[1] - skipRendered;
+
+        return dropped < DROPS_MIN || dropped < DROPS_RATIO * (dropped + rendered);
     }
 
     /**
@@ -1331,6 +1587,8 @@ public final class PlaybackHealth {
     private void reset(long attempt) {
         mAttempt = attempt;
         mReported.clear();
+        mDropsAtHoldRetries = 0;
+        mDropsUnfixedRetries = 0;
         mClockStillAtMs = -1;
         mPictureStillAtMs = -1;
         mPictureStillMs = 0;
@@ -1340,6 +1598,7 @@ public final class PlaybackHealth {
         mLastPositionMs = -1;
         mLastRendered = -1;
         mNoFrameMs = 0;
+        mNoSurfaceMs = 0;
         mFrozenMs = 0;
         mClockStillMs = 0;
         mClockBackMs = 0;

@@ -167,7 +167,7 @@ public final class SyncedSettings {
         section("General", GeneralData.GENERAL_DATA, true);
         // Not: 0 backup zip name, 6 old pinned items (moved to the sidebar long ago), 10 proxy, 11 bridge check, 27 VPN,
         // 33 settings password, 34 Child mode, 38 app icon, 39 version code, 41 master password, 57 changelog,
-        // 64 first use tooltip, 65 device specific backup, 69 and 70 backup frequency
+        // 64 first use tooltip, 65 device specific backup, 69 and 70 backup frequency, 73 changelog version
         add("general.appExitShortcut", 3, Type.INT, "App exit shortcut");
         add("general.returnToLauncher", 4, Type.BOOL, "Return to the launcher on exit");
         add("general.backgroundPlaybackShortcut", 5, Type.INT, "Background playback shortcut");
@@ -242,6 +242,7 @@ public final class SyncedSettings {
         add("player.speedPerChannel", 56, Type.BOOL, "Remember the speed of each channel");
         add("player.pitch", 58, Type.FLOAT, "Pitch");
         add("player.skipShorts", 59, Type.BOOL, "Skip Shorts");
+        add("player.seekUiHideTimeoutMs", 65, Type.INT, "Hide the seek bar and preview after (ms)");
         whole("player.subtitleSentences", SentenceSubtitlesData.class.getSimpleName(), "Subtitles one sentence at a time");
         whole("player.captionStyles", CaptionStylesData.class.getSimpleName(), "Caption colors and placement");
         // The corner clocks shown with the controls only (Electric Eel)
@@ -285,6 +286,10 @@ public final class SyncedSettings {
         // The buttons after the first field's (Electric Eel)
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS2_DATA, true);
         add("tweaks.playerButtons2", 0, Type.INT, "Player buttons (more)");
+        // The order of the buttons of each player (Electric Eel)
+        section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
+        add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");
+        add("tweaks.playerButtonsOrderModern", PlayerButtons.PLAYER_MODERN, Type.RAW, "Order of the modern player's buttons");
 
         section("Interface", MainUIData.MAIN_UI_DATA, true);
         // Not: 1 and 2 the grid and UI scales (the screen's), 31 and 33 markers
@@ -421,14 +426,15 @@ public final class SyncedSettings {
                 "Repeat the video", PlayerData.PLAYBACK_MODE_SHUFFLE, "Shuffle any playlist", PlayerData.PLAYBACK_MODE_LIST,
                 "Play only the playlist's videos", PlayerData.PLAYBACK_MODE_REVERSE_LIST, "Playlist or channel in reverse order",
                 PlayerData.PLAYBACK_MODE_PAUSE, "Pause after each video", PlayerData.PLAYBACK_MODE_CLOSE, "Stop after one video");
+        choices("player.seekUiHideTimeoutMs", seekUiHideTimeoutChoices());
         // MainUIData's color schemes, by id: the gradient ones (GradientThemes) and Custom (CustomTheme) after the others
         choices("ui.colorScheme", 8, "Electric Blue", 0, "Teal", 4, "Teal (OLED)", 2, "Red", 1, "Dark Grey", 3, "Dark Grey (OLED)",
                 5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)",
                 20, "Sunset", 21, "Chroma Glow", 22, "Forest", 23, "Crimson Moon", 24, "Midnight Indigo", 25, "Mars",
                 26, "Dusk", 27, "Under the Sea", 28, "Retro Storm", 29, "Neon Nights", 30, "Strawberry Lemonade", 31, "Aurora",
-                32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 36, "Mint Apple", 37, "Citrus Sherbet",
-                38, "Retro Raincloud", 39, "Hanami", 40, "Sunrise", 41, "Cotton Candy", 42, "Lofi Vibes", 43, "Desert Khaki",
-                44, "Memory Lane", 45, "Custom");
+                32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 46, "Electric Blue Gradient", 36, "Mint Apple",
+                37, "Citrus Sherbet", 38, "Retro Raincloud", 39, "Hanami", 40, "Sunrise", 41, "Cotton Candy", 42, "Lofi Vibes",
+                43, "Desert Khaki", 44, "Memory Lane", 45, "Custom");
         choices("ui.channelCategorySorting", MainUIData.CHANNEL_SORTING_NEW_CONTENT, "New content", MainUIData.CHANNEL_SORTING_NAME,
                 "Alphabetically", MainUIData.CHANNEL_SORTING_LAST_VIEWED, "Last viewed", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
         choices("ui.addToPlaylistSorting", MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, "Alphabetically",
@@ -444,6 +450,25 @@ public final class SyncedSettings {
     }
 
     private SyncedSettings() {
+    }
+
+    /**
+     * As the Auto-hide UI panel offers them (see PlayerSettingsPresenter): the controls' timeout, never, then the timeouts in ms
+     */
+    private static Object[] seekUiHideTimeoutChoices() {
+        List<Object> pairs = new ArrayList<>();
+        pairs.add(PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS);
+        pairs.add("Same as the controls");
+        pairs.add(PlayerData.AUTO_HIDE_NEVER);
+        pairs.add("Never");
+
+        for (int timeoutMs = PlayerData.SEEK_UI_HIDE_STEP_MS; timeoutMs <= PlayerData.SEEK_UI_HIDE_MAX_MS;
+                timeoutMs += PlayerData.SEEK_UI_HIDE_STEP_MS) {
+            pairs.add(timeoutMs);
+            pairs.add(com.liskovsoft.sharedutils.helpers.Helpers.formatFloat(timeoutMs / 1_000.0) + " s");
+        }
+
+        return pairs.toArray();
     }
 
     public static List<Field> all() {

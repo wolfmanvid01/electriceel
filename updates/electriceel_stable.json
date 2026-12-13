@@ -1,13 +1,61 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9/ElectricEel_stable_32.80.9_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9/ElectricEel_stable_32.80.9_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9/ElectricEel_stable_32.80.9_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.9.4": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Make a setting for the minimum allowed resolution for when having bandwidth problems #186",
+      "Implemented Add the ability to search for videos and shorts in history #187",
+      "Implemented Start a different connection in parallel for a stream that is beginning to stall #188"
+    ]
+  },
+  "32.80.9.3": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Jump to current position on live stream #135",
+      "Implemented Add the ability to search for videos and channel names within playlists #156",
+      "Implemented Format release notes better #181",
+      "Implemented Add a Hide Stations feature #182",
+      "Added a Key tester and Show key presses in Settings - System - General - Key mapping",
+      "Added a Merge playlist menu item that adds a device playlist's videos to a YouTube playlist"
+    ]
+  },
+  "32.80.9.2": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Give the Check for updates button a spinning indicator #170",
+      "Fixed Fix \"Release notes\" to work consistently #171",
+      "Implemented Make a Electric Blue Gradient theme the default for the Hybrid and Modern skins #172",
+      "Implemented Make VISIONOS the second client in the list #173",
+      "Implemented No subtitles for some videos with styled captions #174",
+      "Implemented Auto-hide seekbar and preview #177",
+      "Fixed Problem with hidden videos in Channels search #178",
+      "Implemented Make the microphone in the Hybrid and Modern skins throb when it is listening #180",
+      "Added a loading spinner to the Release notes button",
+      "Refused rewinds on DVR-off live streams instead of jumping to the live edge"
+    ]
+  },
+  "32.80.9.1": {
+    "versionCode": 2461,
+    "changelog": [
+      "Dithered modern gradient backgrounds and fixed their banding",
+      "Added hostnames to all networking error messages",
+      "Fixed [Bug] Arabic video titles scroll Left-to-Right (LTR) instead of Right-to-Left (RTL) on the browse screen #158",
+      "Implemented Change order of player buttons on the row #164",
+      "Fixed font colour does not change with the colour scheme in the themes #165",
+      "Fixed Up action glitch while playing in the Player with Hybrid/Modern skins #166",
+      "Implemented Add channel to sidebar from Playlists #167",
+      "Implemented \"Cards options\" and \"Cards style\" in \"User interface - General\" should be singular #168",
+      "Fixed WebVTT: skip exact duplicate cues #169"
     ]
   },
   "32.80.9": {

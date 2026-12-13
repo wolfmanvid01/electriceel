@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
@@ -104,8 +105,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final long MENU_ITEM_REFRESH_SECTION = 1L << 47;
     // Play as regular video, of a Short's card (see VideoMenuPresenter.appendPlayAsRegularVideoButton). Not on by default.
     public static final long MENU_ITEM_PLAY_AS_REGULAR_VIDEO = 1L << 48;
+    public static final long MENU_ITEM_MERGE_PLAYLIST = 1L << 49;
     // The id of ChannelGroupMenuProvider (see ContextMenuManager), not an item of its own
     public static final long MENU_ITEM_SUBSCRIPTION_GROUP = 1L << 50;
+    // Search in playlist, of a card of a playlist (see VideoMenuPresenter.appendSearchPlaylistButton). From the top down: the bits from
+    // 1L << 50 up are the ids of the menu providers (see ContextMenuProvider), the bits below it all taken.
+    public static final long MENU_ITEM_SEARCH_PLAYLIST = 1L << 62;
+    // Search in history, of a card of the History section (see VideoMenuPresenter.appendSearchHistoryButton). The next bit down from
+    // Search in playlist's.
+    public static final long MENU_ITEM_SEARCH_HISTORY = 1L << 61;
     public static final int TOP_BUTTON_BROWSE_ACCOUNTS = 1;
     public static final int TOP_BUTTON_CHANGE_LANGUAGE = 1 << 1;
     public static final int TOP_BUTTON_SEARCH = 1 << 2;
@@ -119,16 +127,17 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_SUBSCRIBE | MENU_ITEM_CLEAR_HISTORY | MENU_ITEM_HIDE_KEYWORDS | MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE
             | MENU_ITEM_CREATE_LOCAL_PLAYLIST | MENU_ITEM_ADD_TO_HOME_SCREEN | MENU_ITEM_REPORT_AI_CHANNEL | MENU_ITEM_ADD_TO_HOME_ROWS
             | MENU_ITEM_SHARE_QR_LINK | MENU_ITEM_MARK_AS_WATCHED | MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING | MENU_ITEM_SUBSCRIPTION_GROUP
-            | MENU_ITEM_REFRESH_SECTION;
+            | MENU_ITEM_REFRESH_SECTION | MENU_ITEM_MERGE_PLAYLIST | MENU_ITEM_SEARCH_PLAYLIST | MENU_ITEM_SEARCH_HISTORY;
     // Refresh section is the second item of each card menu (see CARD_MENU_ITEMS): Return to background video isn't one of theirs
     private static final Long[] MENU_ITEM_DEFAULT_ORDER = {
             MENU_ITEM_EXIT_FROM_PIP, MENU_ITEM_PLAY_VIDEO, MENU_ITEM_REFRESH_SECTION, MENU_ITEM_PLAY_VIDEO_INCOGNITO, MENU_ITEM_PLAY_FROM_START,
             MENU_ITEM_PLAY_AS_REGULAR_VIDEO, MENU_ITEM_REMOVE_FROM_HISTORY,
             MENU_ITEM_STREAM_REMINDER, MENU_ITEM_RECENT_PLAYLIST, MENU_ITEM_ADD_TO_WATCH_LATER, MENU_ITEM_LIKE, MENU_ITEM_ADD_TO_PLAYLIST, MENU_ITEM_CREATE_PLAYLIST,
-            MENU_ITEM_CREATE_LOCAL_PLAYLIST, MENU_ITEM_RENAME_PLAYLIST, MENU_ITEM_SAVE_REMOVE_PLAYLIST, MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, MENU_ITEM_ADD_TO_NEW_PLAYLIST, MENU_ITEM_NOT_INTERESTED, MENU_ITEM_NOT_RECOMMEND_CHANNEL, MENU_ITEM_BLOCK_CHANNEL, MENU_ITEM_REPORT_AI_CHANNEL, MENU_ITEM_HIDE_KEYWORDS,
+            MENU_ITEM_CREATE_LOCAL_PLAYLIST, MENU_ITEM_RENAME_PLAYLIST, MENU_ITEM_SAVE_REMOVE_PLAYLIST, MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, MENU_ITEM_MERGE_PLAYLIST, MENU_ITEM_ADD_TO_NEW_PLAYLIST, MENU_ITEM_NOT_INTERESTED, MENU_ITEM_NOT_RECOMMEND_CHANNEL, MENU_ITEM_BLOCK_CHANNEL, MENU_ITEM_REPORT_AI_CHANNEL, MENU_ITEM_HIDE_KEYWORDS,
             MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING, MENU_ITEM_HIDE, MENU_ITEM_MARK_AS_WATCHED, MENU_ITEM_PLAYLIST_ORDER, MENU_ITEM_PLAY_NEXT, MENU_ITEM_ADD_TO_QUEUE,
-            MENU_ITEM_SHOW_QUEUE, MENU_ITEM_OPEN_CHANNEL, MENU_ITEM_OPEN_PLAYLIST, MENU_ITEM_SUBSCRIBE, MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK,
-            MENU_ITEM_SUBSCRIPTION_GROUP, MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_ADD_TO_HOME_ROWS, MENU_ITEM_ADD_TO_HOME_SCREEN, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS, MENU_ITEM_SHARE_LINK,
+            MENU_ITEM_SHOW_QUEUE, MENU_ITEM_OPEN_CHANNEL, MENU_ITEM_OPEN_PLAYLIST, MENU_ITEM_SEARCH_PLAYLIST, MENU_ITEM_SEARCH_HISTORY,
+            MENU_ITEM_SUBSCRIBE,
+            MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, MENU_ITEM_SUBSCRIPTION_GROUP, MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_ADD_TO_HOME_ROWS, MENU_ITEM_ADD_TO_HOME_SCREEN, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS, MENU_ITEM_SHARE_LINK,
             MENU_ITEM_SHARE_EMBED_LINK, MENU_ITEM_SHARE_QR_LINK, MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
             MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION, MENU_ITEM_UPDATE_CHECK
     };
@@ -144,7 +153,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_PLAY_AS_REGULAR_VIDEO | MENU_ITEM_STREAM_REMINDER | MENU_ITEM_RECENT_PLAYLIST | MENU_ITEM_ADD_TO_WATCH_LATER | MENU_ITEM_LIKE | MENU_ITEM_ADD_TO_PLAYLIST
             | MENU_ITEM_ADD_TO_NEW_PLAYLIST | MENU_ITEM_BLOCK_CHANNEL | MENU_ITEM_REPORT_AI_CHANNEL | MENU_ITEM_HIDE_KEYWORDS
             | MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING | MENU_ITEM_HIDE | MENU_ITEM_MARK_AS_WATCHED | MENU_ITEM_PLAY_NEXT | MENU_ITEM_ADD_TO_QUEUE
-            | MENU_ITEM_SHOW_QUEUE | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_OPEN_PLAYLIST | MENU_ITEM_SUBSCRIBE | MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK
+            | MENU_ITEM_SHOW_QUEUE | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_OPEN_PLAYLIST | MENU_ITEM_SEARCH_PLAYLIST | MENU_ITEM_SUBSCRIBE
+            | MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK
             | MENU_ITEM_SUBSCRIPTION_GROUP
             | MENU_ITEM_PIN_TO_SIDEBAR | MENU_ITEM_ADD_TO_HOME_ROWS | MENU_ITEM_ADD_TO_HOME_SCREEN | MENU_ITEM_SAVE_REMOVE_PLAYLIST | MENU_ITEM_OPEN_DESCRIPTION
             | MENU_ITEM_OPEN_COMMENTS | MENU_ITEM_SHARE_LINK | MENU_ITEM_SHARE_EMBED_LINK | MENU_ITEM_SHARE_QR_LINK
@@ -163,6 +173,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int SKIN_MODERN = 1;
     public static final int SKIN_HYBRID = 2;
     public static final int SKIN_HYBRID_CLASSIC_PLAYER = 3;
+    /**
+     * The default color scheme of the classic skin, and Electric Blue Gradient's there (see getColorScheme)
+     */
+    public static final int COLOR_SCHEME_ELECTRIC_BLUE = 8;
+    /**
+     * Electric Blue's colors as a gradient (GradientThemes): the default color scheme of the modern and hybrid skins
+     */
+    public static final int COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT = 46;
     @SuppressLint("StaticFieldLeak")
     private static MainUIData sInstance;
     private final Context mContext;
@@ -288,9 +306,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         return mColorSchemes;
     }
 
+    /**
+     * The one picked, as the app shows it: Electric Blue Gradient is Electric Blue while the classic skin is applied (it has no
+     * gradients, the others are Dark Grey there). The one picked stays, so the gradient is back in the other skins.
+     */
     public ColorScheme getColorScheme() {
+        int schemeId = mColorSchemeId == COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT && Skins.getAppliedSkinId() == SKIN_CLASSIC
+                ? COLOR_SCHEME_ELECTRIC_BLUE : mColorSchemeId;
+
         for (ColorScheme scheme : mColorSchemes) {
-            if (scheme.id == mColorSchemeId) {
+            if (scheme.id == schemeId) {
                 return scheme;
             }
         }
@@ -700,7 +725,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
-        mColorSchemeId = Helpers.parseInt(split, 3, 8); // Electric Blue
+        // 3: below, its default is the skin's
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
@@ -728,6 +753,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         // the ones never saved (the defaults of an account that changed none).
         boolean isNewUser = TextUtils.isEmpty(data) && isFirstInstall(mContext);
         mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_HYBRID : SKIN_CLASSIC);
+        mColorSchemeId = Helpers.parseInt(split, 3, getDefaultColorSchemeId(mSkinId));
         // 33: restoreMenus
         mAddToPlaylistSorting = Helpers.parseInt(split, 34, ADD_TO_PLAYLIST_SORTING_NAME);
         mPlaylistsSorting = Helpers.parseInt(split, 35, PLAYLISTS_SORTING_NAME);
@@ -766,6 +792,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         if (isNewUser) {
             mPersistStateInt.post();
         }
+    }
+
+    /**
+     * Of an account that never saved one: Electric Blue Gradient in the modern and hybrid skins, Electric Blue in the classic one
+     */
+    private static int getDefaultColorSchemeId(int skinId) {
+        return skinId == SKIN_CLASSIC ? COLOR_SCHEME_ELECTRIC_BLUE : COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT;
     }
 
     /**
@@ -893,11 +926,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 menuItems |= MENU_ITEM_NOT_INTERESTED;
                 break;
             case MENU_HISTORY:
-                menuItems |= MENU_ITEM_REMOVE_FROM_HISTORY | MENU_ITEM_CLEAR_HISTORY;
+                menuItems |= MENU_ITEM_REMOVE_FROM_HISTORY | MENU_ITEM_CLEAR_HISTORY | MENU_ITEM_SEARCH_HISTORY;
                 break;
             case MENU_PLAYLISTS:
                 menuItems |= MENU_ITEM_CREATE_PLAYLIST | MENU_ITEM_CREATE_LOCAL_PLAYLIST | MENU_ITEM_RENAME_PLAYLIST
-                        | MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE | MENU_ITEM_PLAYLIST_ORDER;
+                        | MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE | MENU_ITEM_MERGE_PLAYLIST | MENU_ITEM_PLAYLIST_ORDER;
                 // The playlists keep the hidden videos: nothing is hidden there (see HiddenVideosData.isSupportedSection)
                 menuItems &= ~MENU_ITEM_HIDE;
                 break;

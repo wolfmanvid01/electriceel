@@ -54,6 +54,40 @@ public class PlaybackHealthTest {
         assertEquals(1, mFound.size());
     }
 
+    /**
+     * 7ZBXTZ05: a video format played 2m28s with no surface, the player's screen in front: no picture, and nothing reported it
+     */
+    @Test
+    public void aVideoPlayedWithNoSurfaceInFrontIsNoVideo() {
+        mSample.hasVideo = false;
+        mSample.hasVideoFormat = true;
+        mSample.hasSurface = false;
+        mSample.isViewInFront = true;
+
+        for (int i = 0; i < 4; i++) {
+            tick(2_000, 2_000, 0, 0);
+        }
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_NO_VIDEO), mFound);
+    }
+
+    /**
+     * Behind another screen, or in the background: nothing to show it on, as wanted
+     */
+    @Test
+    public void aVideoPlayedInTheBackgroundIsnt() {
+        mSample.hasVideo = false;
+        mSample.hasVideoFormat = true;
+        mSample.hasSurface = false;
+        mSample.isViewInFront = false;
+
+        for (int i = 0; i < 4; i++) {
+            tick(2_000, 2_000, 0, 0);
+        }
+
+        assertTrue(mFound.isEmpty());
+    }
+
     @Test
     public void pausedTimeDoesntCount() {
         tick(2_000, 2_000, 0, 0);
@@ -117,6 +151,50 @@ public class PlaybackHealthTest {
         tick(2_000, 4_300, 340, 150);
 
         assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+    }
+
+    /**
+     * 6XHEW4RN #1: drops let go for a hold in their window are counted again from there, and reported again if they go on, once
+     */
+    @Test
+    public void dropsLetGoForAHoldAreReportedAgainIfTheyGoOn() {
+        mSample.isVideoRendered = true;
+        tick(2_000, 2_000, 60, 0);
+        tick(2_000, 2_000, 100, 20);
+        tick(2_000, 2_000, 140, 45);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+
+        mHealth.onDropsAtHold();
+        // Counted from the hold's let-go: the drops before aren't in its window
+        tick(2_000, 2_000, 180, 50);
+        assertEquals(1, mFound.size());
+        tick(2_000, 2_000, 220, 75);
+        tick(2_000, 2_000, 260, 100);
+        assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+
+        // Once a format
+        mHealth.onDropsAtHold();
+        tick(2_000, 2_000, 300, 125);
+        tick(2_000, 2_000, 340, 150);
+        tick(2_000, 2_000, 380, 175);
+        assertEquals(2, mFound.size());
+    }
+
+    /**
+     * MRPMC1GV #3: 54 of 80 frames dropped in the 1.1 s after a switch to 720p60 in the player: its decoder catching up, not drops
+     */
+    @Test
+    public void aFormatSwitchInThePlayerHasItsCatchUp() {
+        mSample.isVideoRendered = true;
+        tick(2_000, 2_000, 60, 0);
+        tick(2_000, 2_000, 120, 0);
+
+        mHealth.onFormatSwitched(true);
+        tick(500, 500, 130, 54);
+        tick(500, 500, 140, 60);
+        tick(500, 500, 170, 60);
+
+        assertTrue(mFound.isEmpty());
     }
 
     /**
@@ -211,6 +289,62 @@ public class PlaybackHealthTest {
     }
 
     /**
+     * VW3JXSR4 #1: drops that got no fix went on to the video's end, a kind being reported once a format. Counted again once: reported
+     * again if they go on, and no more after that.
+     */
+    @Test
+    public void dropsThatGotNoFixAreCountedAgainOnce() {
+        tick(500, 500, 10, 0);
+        tick(500, 500, 20, 40);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertFalse(mHealth.isDropsReportedAgain());
+
+        mHealth.onDropsUnfixed();
+        tick(500, 500, 30, 80);
+        tick(500, 500, 40, 120);
+        assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertTrue(mHealth.isDropsReportedAgain());
+
+        mHealth.onDropsUnfixed();
+        tick(500, 500, 50, 160);
+        tick(500, 500, 60, 200);
+        assertEquals(2, mFound.size());
+    }
+
+    /**
+     * PQTQ5DCK: the renderer fell behind once and skipped to a keyframe, with next to nothing dropped around it
+     */
+    @Test
+    public void oneSkipWithNothingDroppedAroundItIsOneSkip() {
+        mSample.droppedToKeyframes = 0;
+        tick(500, 500, 30, 0);
+        tick(500, 500, 60, 1);
+        mSample.droppedToKeyframes = 1;
+        tick(500, 500, 62, 41);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertTrue(mHealth.isDropsOneSkip());
+    }
+
+    /**
+     * 6QD5CYSK #1: AVC 1080p60 on a 720p TV dropped frames in every half second from its first, and the last sample of the window had a
+     * skip to a keyframe: drops that went on, the skip one more of them
+     */
+    @Test
+    public void aSkipAfterDropsThatWentOnIsntOneSkip() {
+        mSample.droppedToKeyframes = 0;
+        tick(500, 500, 8, 0);
+        tick(500, 500, 14, 32);
+        tick(500, 500, 22, 51);
+        tick(500, 500, 30, 78);
+        mSample.droppedToKeyframes = 1;
+        tick(500, 500, 34, 136);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertFalse(mHealth.isDropsOneSkip());
+    }
+
+    /**
      * MGVXCBXR #2: no sample for 6.6 s, the main thread held, while its clock ran and its picture stood: taken for a stop, and so for no
      * freeze. A sample that ran late is a gap of the sampling, not of the playing.
      */
@@ -293,6 +427,23 @@ public class PlaybackHealthTest {
     /**
      * Past the start, the picture going on and the position moving 0.4-0.6 s a 2 s sample: 6 s of it
      */
+    /**
+     * F4C1JC2P #1: the TV was in standby, the sample came 650 s late and the position had moved 2.3 s: the process didn't run, nothing
+     * crawled, and the time isn't played
+     */
+    @Test
+    public void aSampleMinutesLateIsntAClockThatCrawls() {
+        mSample.isVideoRendered = true;
+        playPastTheStart();
+        mSample.tickLateMs = 650_000;
+        tick(652_000, 2_300, 372, 0);
+        mSample.tickLateMs = 0;
+        tick(2_000, 2_000, 432, 0);
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+        assertEquals(0, mHealth.getCrawlMs());
+    }
+
     private void crawl(boolean isLive) {
         mSample.isVideoRendered = true;
         mSample.isLive = isLive;
@@ -459,6 +610,19 @@ public class PlaybackHealthTest {
     }
 
     /**
+     * MQF426T1 #1: 1.6 s with sound, then a skip to a silent outro, within the slack: the stream has a sound, the silence is the video's
+     */
+    @Test
+    public void silenceAfterASoundInTheFormatIsntFromTheStart() {
+        mSample.playedMs = PlaybackHealth.SILENT_MS + 1_600;
+        mSample.silentMs = PlaybackHealth.SILENT_MS;
+        assertTrue(PlaybackHealth.isSilentFromStart(mSample));
+
+        mSample.isSoundInAttempt = true;
+        assertFalse(PlaybackHealth.isSilentFromStart(mSample));
+    }
+
+    /**
      * As a SHIELD's: the first frame, the sound goes on, about 5 s later the renderer drops all it's late for and goes on
      */
     @Test
@@ -533,6 +697,58 @@ public class PlaybackHealthTest {
         mSample.audioPlayheadMs = 120;
         aClockStillAtTheStartIsAFreezeNotFrameDrops();
         assertFalse(mHealth.isClockStillWithoutAudio());
+    }
+
+    /**
+     * 7FNNYDMQ #1, HYWXH932 #4, 94PWHG3P #1: right after a format switched in the player, the clock waited 2.1 s for the new audio with
+     * no AudioTrack position: the switch's wait, not a freeze
+     */
+    @Test
+    public void aClockStillWithNoAudioAfterAFormatSwitchIsntAFreeze() {
+        mHealth.onFormatSwitched(false);
+        mSample.isVideoRendered = true;
+        tick(500, 0, 1, 0);
+
+        for (int i = 0; i < 8; i++) {
+            tick(500, 0, 1, 0);
+        }
+
+        tick(500, 4_977, 2, 11);
+        assertTrue(mFound.isEmpty());
+    }
+
+    /**
+     * MZX5291X #150: at 0:28.5 of a 0:21.7 video, the audio longer, the picture stood on its last frame: not a freeze
+     */
+    @Test
+    public void thePictureStillPastTheVideosEndIsntAFreeze() {
+        mSample.isVideoRendered = true;
+        mSample.durationMs = 21_700;
+        mSample.positionMs = 20_000;
+        tick(2_000, 2_000, 480, 0);
+
+        for (int i = 0; i < 5; i++) {
+            tick(2_000, 2_000, 519, 0);
+        }
+
+        assertTrue(mFound.isEmpty());
+    }
+
+    /**
+     * 7ZBXTZ05 #2: a static picture's video put out a frame every 0.2-1 s; its next frame held for its time isn't a freeze
+     */
+    @Test
+    public void aFrameHeldForItsTimeIsntAFreeze() {
+        mSample.isVideoRendered = true;
+        tick(500, 500, 1, 0);
+        mSample.nextFrameDueInMs = 300;
+
+        for (int i = 0; i < 10; i++) {
+            tick(500, 500, 1, 0);
+        }
+
+        tick(500, 500, 2, 0);
+        assertTrue(mFound.isEmpty());
     }
 
     @Test

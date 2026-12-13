@@ -84,7 +84,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Buttons options card of the User interface settings, in General: the buttons at the top of the main window (were in General)
+     * The Button options card of the User interface settings, in General: the buttons at the top of the main window (were in General)
      */
     public void showButtons() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_buttons_options),
@@ -207,7 +207,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Cards options card of the User interface settings, in General: the cards and where their thumbnails come from (were in General)
+     * The Card options card of the User interface settings, in General: the cards and where their thumbnails come from (were in General)
      */
     public void showCards() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_cards_options),
@@ -263,7 +263,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Channels options card of the User interface settings, in General: the options of the Channels section (were in General and
+     * The Channel options card of the User interface settings, in General: the options of the Channels section (were in General and
      * Misc). Its sorting is in Sort options (see showSorting).
      */
     public void showChannels() {
@@ -279,7 +279,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channels options),
+     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channel options),
      * of the Playlists section and of the playlists of Add/Remove from playlist
      */
     public void showSorting() {
@@ -1019,6 +1019,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST, R.string.create_local_playlist);
         menuNames.put(MainUIData.MENU_ITEM_RENAME_PLAYLIST, R.string.rename_playlist);
         menuNames.put(MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, R.string.copy_playlist_to_youtube);
+        menuNames.put(MainUIData.MENU_ITEM_MERGE_PLAYLIST, R.string.merge_playlist);
         menuNames.put(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER, R.string.add_remove_from_watch_later);
         menuNames.put(MainUIData.MENU_ITEM_LIKE, R.string.like_remove_like);
         menuNames.put(MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST, R.string.add_video_to_new_playlist);
@@ -1045,6 +1046,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_OPEN_DESCRIPTION, R.string.action_video_info);
         menuNames.put(MainUIData.MENU_ITEM_OPEN_COMMENTS, R.string.open_comments);
         menuNames.put(MainUIData.MENU_ITEM_OPEN_PLAYLIST, R.string.open_playlist);
+        menuNames.put(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, R.string.search_in_playlist);
+        menuNames.put(MainUIData.MENU_ITEM_SEARCH_HISTORY, R.string.search_in_history);
         menuNames.put(MainUIData.MENU_ITEM_BLOCK_CHANNEL, R.string.dialog_block_channel);
         menuNames.put(MainUIData.MENU_ITEM_REPORT_AI_CHANNEL, R.string.report_ai_channel);
         menuNames.put(MainUIData.MENU_ITEM_HIDE_KEYWORDS, R.string.keyword_filter_hide_words);

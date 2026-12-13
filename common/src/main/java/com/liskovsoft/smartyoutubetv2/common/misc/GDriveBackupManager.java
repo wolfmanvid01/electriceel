@@ -20,6 +20,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresente
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -147,7 +148,7 @@ public class GDriveBackupManager {
                     .subscribe(
                             unused -> {},
                             error -> {
-                                MessageHelpers.showLongMessage(mContext, error.getMessage());
+                                MessageHelpers.showLongMessage(mContext, ErrorMessages.describe(error));
                                 if (Helpers.startsWith(error.getMessage(), "AuthError")) {
                                     logIn(this::startBackupConfirm); // auth data outdated (AuthError: invalid_grant)
                                 }
@@ -170,6 +171,9 @@ public class GDriveBackupManager {
                     if (names == null)
                         return;
 
+                    // A backup without accounts doesn't sign the user out
+                    RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
+
                     // remove old data
                     for (String dataDir : mDataDirs) {
                         FileHelpers.delete(dataDir);
@@ -185,13 +189,15 @@ public class GDriveBackupManager {
                                 .blockingSubscribe(inputStream -> FileHelpers.copy(inputStream, new File(mSharedPrefs, fixAltPackageName(name))));
                     }
 
+                    accounts.putBack();
+
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.
                     // To apply settings we need to kill the app
                     new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
                 }, error -> {
                     if (onError != null)
                         onError.run();
-                    else MessageHelpers.showLongMessage(mContext, error.getMessage());
+                    else MessageHelpers.showLongMessage(mContext, ErrorMessages.describe(error));
                 });
     }
 
@@ -205,6 +211,8 @@ public class GDriveBackupManager {
                     FileHelpers.copy(inputStream, zipFile);
 
                     File sharedPrefs = new File(mSharedPrefs);
+                    // A backup without accounts doesn't sign the user out
+                    RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
 
                     // remove old data
                     for (String dataDir : mDataDirs) {
@@ -217,6 +225,7 @@ public class GDriveBackupManager {
                         ZipHelper.unzipToFolder(zipFile, sharedPrefs);
                     }
                     fixFileNames(sharedPrefs);
+                    accounts.putBack();
 
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.
                     // To apply settings we need to kill the app
@@ -224,7 +233,7 @@ public class GDriveBackupManager {
                 }, error -> {
                     if (onError != null)
                         onError.run();
-                    else MessageHelpers.showLongMessage(mContext, error.getMessage());
+                    else MessageHelpers.showLongMessage(mContext, ErrorMessages.describe(error));
                 }, () -> MessageHelpers.showMessage(mContext, R.string.msg_done));
     }
 
@@ -281,7 +290,7 @@ public class GDriveBackupManager {
                 .subscribe(
                         this::showLocalRestoreDialog,
                         error -> {
-                            MessageHelpers.showLongMessage(mContext, error.getMessage());
+                            MessageHelpers.showLongMessage(mContext, ErrorMessages.describe(error));
                             if (Helpers.startsWith(error.getMessage(), "AuthError")) {
                                 logIn(this::startRestoreConfirm); // auth data outdated (AuthError: invalid_grant)
                             }
