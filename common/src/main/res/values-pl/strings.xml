@@ -4,8 +4,6 @@
   <string name="title_search">Szukaj</string>
   <string name="header_subscriptions">Subskrypcje</string>
   <string name="header_history">Historia</string>
-  <string name="history_videos">Historia filmów</string>
-  <string name="history_shorts">Historia Shorts</string>
   <string name="header_music">Muzyka</string>
   <string name="header_news">Wiadomości</string>
   <string name="header_gaming">Gry</string>
@@ -27,6 +25,8 @@
   <string name="video_max_quality">Automatycznie (maks. jakość)</string>
   <string name="audio_max_quality">Automatycznie (maks. jakość)</string>
   <string name="subtitles_disabled">Napisy wyłączone</string>
+  <string name="subtitle_original">Język oryginału · %s</string>
+  <string name="subtitle_auto_dub">%s (automatyczny dubbing)</string>
   <string name="auto_frame_rate">Auto Frame Rate (prędkość klatkowa)</string>
   <string name="frame_rate_correction">Włącz korekty prędkości klatkowej:\n%s</string>
   <string name="category_background_playback">Odtwarzanie w tle</string>
@@ -113,9 +113,12 @@
   <string name="open_channel">Otwórz Kanał</string>
   <string name="open_playlist">Otwórz listę odtwarzania</string>
   <string name="search_in_playlist">Szukaj w playliście</string>
-  <string name="search_in_history">Szukaj w historii</string>
-  <string name="search_box_playlists">Szukaj w playlistach</string>
+  <string name="search_box_playlists">Szukaj w playliście</string>
   <string name="search_box_history">Szukaj w historii</string>
+  <string name="search_box_channels">Szukaj kanałów</string>
+  <string name="search_box_subscriptions">Szukaj w subskrypcjach</string>
+  <string name="search_box_watch_later">Szukaj w Do obejrzenia</string>
+  <string name="search_box_my_videos">Szukaj w moich filmach</string>
   <string name="not_interested">Nie interesuje mnie</string>
   <string name="not_recommend_channel">Nie rekomenduj Kanału</string>
   <string name="you_wont_see_this_video">Wideo zostało usunięte z rekomendowanych</string>
@@ -372,6 +375,8 @@
   <string name="msg_servers_unreachable">Serwery tego filmu są teraz nieosiągalne z tej sieci. Ponawianie…</string>
   <string name="msg_too_slow_for_format">Połączenie (%s) jest za wolne dla wybranej jakości. Wybierz niższą, aby go odtworzyć.</string>
   <string name="msg_too_slow_for_minimum">Połączenie (%1$s) jest za wolne dla minimalnej rozdzielczości (%2$s). Obniż ją w ustawieniach wideo odtwarzacza, aby odtworzyć ten film.</string>
+  <string name="msg_drops_at_pick">Wybrana jakość gubi klatki na tym urządzeniu (%s): zamiast niej odtwarzana jest niższa. Wybierz ją ponownie, aby ją zachować.</string>
+  <string name="msg_server_unreachable">Serwer filmu jest nieosiągalny: %s. Sam YouTube odpowiada, więc może go blokować Twoja sieć, serwer proxy lub VPN. Ponowna próba…</string>
   <string name="msg_attestation_wall">YouTube zatrzymał ten film na wszystkich klientach, by sprawdzić, czy nie jesteś botem. Spróbuj ponownie później.</string>
   <string name="video_preset_disabled">Bez ustawień wstępnych</string>
   <string name="video_preset_enabled">Format następnego wideo zostanie ustawiony zgodnie z ustawieniami wstępnymi</string>
@@ -1176,7 +1181,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Wyłącz napisy wkodowane</string>
   <string name="lb_playback_controls_closed_captioning_enable">Włącz napisy wkodowane</string>
   <string name="my_videos">Moje filmy</string>
-  <string name="my_shorts">Moje Shorts</string>
   <string name="my_videos_shorts">Moje filmy - Shorts</string>
   <string name="player_audio_focus">Automatyzacja audio (pauza w przypadku wykrycia innych odtwarzaczy)</string>
   <string name="paid_content_notification">Powiadomienia o płatnych treściach</string>
@@ -1450,6 +1454,8 @@
     <string name="mute_censored_words_desc">Wycisza słowa, które automatyczne napisy YouTube pokazują jako [ __ ], przy włączonych lub wyłączonych napisach. Tylko w filmach z automatycznymi napisami.</string>
     <string name="subtitle_sentences">Jedno zdanie naraz</string>
     <string name="subtitle_sentences_desc">Pokazuje każde zdanie w całości, od jego początku do początku następnego. Automatyczne napisy bez interpunkcji są dzielone na pauzach. Nie w transmisjach na żywo.</string>
+    <string name="second_subtitles">Drugie napisy</string>
+    <string name="second_subtitles_failed">Nie można wczytać drugich napisów: %s</string>
     <string name="caption_styles">Kolory i położenie napisów</string>
     <string name="caption_styles_desc">Pokazuje kolory, kursywę i położenie napisów, np. kolor dla każdego mówcy. Włączone samo dla napisów, które je mają.</string>
     <string name="player_end_screen">Pokazuj karty ekranu końcowego</string>

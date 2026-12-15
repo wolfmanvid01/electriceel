@@ -4,8 +4,6 @@
   <string name="title_search">Pesquisar</string>
   <string name="header_subscriptions">Inscrições</string>
   <string name="header_history">Histórico</string>
-  <string name="history_videos">Histórico de vídeos</string>
-  <string name="history_shorts">Histórico de Shorts</string>
   <string name="header_music">Músicas</string>
   <string name="header_news">Notícias</string>
   <string name="header_gaming">Jogos</string>
@@ -27,6 +25,8 @@
   <string name="video_max_quality">Automático (qualidade máxima)</string>
   <string name="audio_max_quality">Automático (qualidade máxima)</string>
   <string name="subtitles_disabled">Legendas desativadas</string>
+  <string name="subtitle_original">Idioma original · %s</string>
+  <string name="subtitle_auto_dub">%s (dublagem automática)</string>
   <string name="auto_frame_rate">Taxa de quadros automática</string>
   <string name="frame_rate_correction">Corrigir FPS:\n%s</string>
   <string name="category_background_playback">Reprodução em segundo plano</string>
@@ -118,9 +118,12 @@
   <string name="open_channel">Visualizar canal</string>
   <string name="open_playlist">Visualizar playlist</string>
   <string name="search_in_playlist">Pesquisar na playlist</string>
-  <string name="search_in_history">Pesquisar no histórico</string>
-  <string name="search_box_playlists">Pesquisar playlists</string>
+  <string name="search_box_playlists">Pesquisar na playlist</string>
   <string name="search_box_history">Pesquisar no histórico</string>
+  <string name="search_box_channels">Pesquisar canais</string>
+  <string name="search_box_subscriptions">Pesquisar nas inscrições</string>
+  <string name="search_box_watch_later">Pesquisar em Assistir mais tarde</string>
+  <string name="search_box_my_videos">Pesquisar nos meus vídeos</string>
   <string name="not_interested">Não tenho interesse</string>
   <string name="not_recommend_channel">Não recomendar esse canal</string>
   <string name="you_wont_see_this_video">O vídeo foi removido dos recomendados</string>
@@ -374,6 +377,8 @@
   <string name="msg_servers_unreachable">Os servidores deste vídeo não podem ser acessados desta rede agora. Tentando de novo…</string>
   <string name="msg_too_slow_for_format">A conexão (%s) está lenta demais para a qualidade escolhida. Escolha uma mais baixa para reproduzi-lo.</string>
   <string name="msg_too_slow_for_minimum">A conexão (%1$s) está lenta demais para a resolução mínima (%2$s). Diminua-a nas configurações de vídeo do player para reproduzir este vídeo.</string>
+  <string name="msg_drops_at_pick">A qualidade escolhida perde quadros neste dispositivo (%s): uma inferior é reproduzida no lugar. Escolha-a de novo para mantê-la.</string>
+  <string name="msg_server_unreachable">Não é possível acessar o servidor do vídeo: %s. O próprio YouTube responde, então sua rede, um proxy ou uma VPN pode estar bloqueando-o. Tentando novamente…</string>
   <string name="msg_attestation_wall">O YouTube parou este vídeo em todos os clientes para verificar que você não é um robô. Tente de novo mais tarde.</string>
   <string name="video_preset_disabled">Sem predefinição</string>
   <string name="video_preset_enabled">O formato do próximo vídeo será definido de acordo com a predefinição</string>
@@ -1175,7 +1180,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Desabilitar legendas</string>
   <string name="lb_playback_controls_closed_captioning_enable">Habilitar legendas</string>
   <string name="my_videos">Meus vídeos</string>
-  <string name="my_shorts">Meus Shorts</string>
   <string name="my_videos_shorts">Meus vídeos - Shorts</string>
   <string name="player_audio_focus">Foco de áudio do player (pausar ao detectar outros reprodutores)</string>
   <string name="paid_content_notification">Notificações de conteúdo pago</string>
@@ -1316,6 +1320,8 @@
     <string name="mute_censored_words_desc">Silencia as palavras que as legendas automáticas do YouTube mostram como [ __ ], com as legendas ativadas ou não. Só em vídeos com legendas automáticas.</string>
     <string name="subtitle_sentences">Uma frase de cada vez</string>
     <string name="subtitle_sentences_desc">Mostra cada frase inteira, de quando começa até a próxima começar. Legendas automáticas sem pontuação são divididas nas pausas. Não em transmissões ao vivo.</string>
+    <string name="second_subtitles">Legendas secundárias</string>
+    <string name="second_subtitles_failed">Não é possível carregar as legendas secundárias: %s</string>
     <string name="caption_styles">Cores e posição das legendas</string>
     <string name="caption_styles_desc">Mostra as cores, o itálico e as posições das legendas, como uma cor por pessoa falando. Ativado sozinho nas legendas que os têm.</string>
     <string name="player_end_screen">Mostrar cards da tela final</string>

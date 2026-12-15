@@ -65,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernKindToggle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStatePage;
@@ -73,7 +74,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceMic;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceSearch;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernNavRail;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView;
 
 import java.util.List;
@@ -98,6 +98,8 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     private ModernSideListView mStateHost;
     private ModernAccountPickerView mAccountPicker;
     private TextView mSearchBox;
+    // The Videos/Shorts toggle of Watch later, History and My videos (see updateKindToggle)
+    private ImageView mKindToggle;
     private ModernVoiceMic mVoiceMic;
     private ModernVoiceSearch mVoice;
     private final Runnable mUpdateAccount = this::updateAccount;
@@ -163,8 +165,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         // The mic searches by voice, as the remote's voice button does. A device without speech recognition opens the search with
         // the keyboard instead (see ModernSearchFragment), e.g. a Fire TV, whose keyboard takes the remote's mic.
-        // While History is shown, the mic and the box search inside it (#187), as they search inside a playlist on its screen (see
-        // ModernChannelUploadsFragment): the same pixels, its results in place of its cards. The remote's search button stays YouTube's.
+        // While History, Subscriptions, Watch later or My videos is shown, the mic and the box search inside it (#187, #196, #197), as they
+        // search inside a playlist on its screen (see ModernChannelUploadsFragment): the same pixels, its results in place of its cards.
+        // The remote's search button stays YouTube's. On the Channels page they filter its channels by name (see isChannelsSearch).
         ImageView mic = mTopBar.findViewById(R.id.modern_top_bar_mic);
         mSearchBox = mTopBar.findViewById(R.id.modern_top_bar_search);
         // Listening in the accent of the scheme and throbbing, as the mic of the search screen. The same look otherwise.
@@ -188,27 +191,33 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
             @Override
             public void onResult(String text) {
-                if (!TextUtils.isEmpty(text)) {
-                    mPresenter.searchHistory(text);
+                if (TextUtils.isEmpty(text)) {
+                    return;
+                }
+
+                if (isChannelsSearch()) {
+                    filterChannels(text);
+                } else if (isSectionSearch()) {
+                    mPresenter.searchSection(text);
                 }
             }
 
             @Override
             public void onUnavailable() {
                 // As the search screen: the keyboard, with its own voice input where it has one
-                showHistorySearchKeyboard();
+                showSearchKeyboard();
             }
         });
         mic.setOnClickListener(v -> {
-            if (isHistorySearch()) {
+            if (isChannelsSearch() || isSectionSearch()) {
                 mVoice.start();
             } else {
                 SearchPresenter.instance(getContext()).startVoice();
             }
         });
         mSearchBox.setOnClickListener(v -> {
-            if (isHistorySearch()) {
-                showHistorySearchKeyboard();
+            if (isChannelsSearch() || isSectionSearch()) {
+                showSearchKeyboard();
             } else {
                 SearchPresenter.instance(getContext()).startSearch(null);
             }
@@ -228,6 +237,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         // The watched quick toggle waits for a watched option, some of them are here
         ChannelGroupFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         OpenedVideosData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        mKindToggle = mTopBar.findViewById(R.id.modern_top_bar_kind_toggle);
+        // Of the page shown, which the presenter is told of a moment later (see showSection)
+        mKindToggle.setOnClickListener(v -> mPresenter.toggleKind(mSectionId));
         TextView backgroundVideo = mTopBar.findViewById(R.id.modern_top_bar_background_video);
         TextViewCompat.setCompoundDrawableTintList(backgroundVideo, ContextCompat.getColorStateList(requireContext(), R.color.modern_search_text));
         backgroundVideo.setOnClickListener(v -> ViewManager.instance(getContext()).startView(PlaybackView.class));
@@ -308,7 +320,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             return true;
         }
 
-        // The results of a search of History close first, wherever the focus is (see BrowsePresenter.onBack)
+        // The results of a search of History or Subscriptions close first, wherever the focus is (see BrowsePresenter.onBack)
         if (mPresenter.onBack()) {
             return true;
         }
@@ -462,42 +474,121 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     }
 
     @Override
-    public void setHistorySearchQuery(@Nullable String query) {
+    public void setSectionSearchQuery(@Nullable String query) {
         updateSearchBox();
     }
 
+    @Override
+    public void recreateSection(BrowseSection section) {
+        // The page shown, made again for its type: it loads it (see showSection)
+        if (section != null && section.getId() == mSectionId) {
+            showSection(section);
+        }
+    }
+
     /**
-     * History is shown and can be searched: the mic and the box search inside it, not YouTube (see BrowsePresenter.searchHistory)
+     * The kind of the grid of the page shown, its videos or its shorts, with its icon: OK shows the other (see BrowsePresenter.toggleKind).
+     * Gone on the pages without one: the quick toggle after it sits next to the search box, spaced as the mic and the box.
      */
-    private boolean isHistorySearch() {
-        return mSectionId == MediaGroup.TYPE_HISTORY && mPresenter.isHistorySearchable();
-    }
+    @Override
+    public void updateKindToggle() {
+        if (mKindToggle == null || getContext() == null) {
+            return;
+        }
 
-    private void showHistorySearchKeyboard() {
-        SimpleEditDialog.showSearch(getContext(), getString(R.string.search_in_history), mPresenter.getHistorySearchQuery(), query -> {
-            if (!TextUtils.isEmpty(query)) {
-                mPresenter.searchHistory(query);
-            }
-            return true;
-        });
+        ModernKindToggle.show(mKindToggle, mPresenter.isShortsShown(mSectionId));
+        mKindToggle.setVisibility(mPresenter.hasKindToggle(mSectionId) ? View.VISIBLE : View.GONE);
     }
 
     /**
-     * The query whose results are shown in place of History's cards, Search history before one while the box searches History, Search
-     * otherwise. Only the text changes: the box has its width.
+     * History, Subscriptions, Watch later or My videos is shown and can be searched: the mic and the box search inside it, not YouTube
+     * (see BrowsePresenter.searchSection)
+     */
+    private boolean isSectionSearch() {
+        return mPresenter.isSearchable(mSectionId);
+    }
+
+    /**
+     * The Channels page with its filter on (UI setting, like the field of the classic look): the mic and the box filter its channels
+     * by name (see ModernChannelsView), not YouTube
+     */
+    private boolean isChannelsSearch() {
+        return mSection instanceof ModernChannelsView && MainUIData.instance(getContext()).isChannelsFilterEnabled();
+    }
+
+    /**
+     * The keyboard of the search of the shown page: its channels, History, Subscriptions, Watch later or My videos
+     */
+    private void showSearchKeyboard() {
+        if (isChannelsSearch()) {
+            // Empty: all the channels again
+            SimpleEditDialog.showSearch(getContext(), getString(R.string.search_box_channels),
+                    ((ModernChannelsView) mSection).getFilter(), text -> {
+                        filterChannels(text);
+                        return true;
+                    }, true);
+            return;
+        }
+
+        SimpleEditDialog.showSearch(getContext(), getString(BrowsePresenter.getSectionSearchName(mSectionId)),
+                mPresenter.getSectionSearchQuery(), query -> {
+                    if (!TextUtils.isEmpty(query)) {
+                        mPresenter.searchSection(query);
+                    }
+                    return true;
+                });
+    }
+
+    private void filterChannels(String text) {
+        if (isChannelsSearch()) {
+            ((ModernChannelsView) mSection).setFilter(text);
+            updateSearchBox();
+        }
+    }
+
+    /**
+     * The search group of the top bar. On the Channels page, while its filter is on: the mic and the box filtering the channels, whatever
+     * the search button. Hidden on the pages that don't search, its space kept: their title stays where it is (see ModernSideListView).
+     */
+    private void updateSearchGroup() {
+        if (mTopBar == null || getContext() == null) {
+            return;
+        }
+
+        boolean isChannelsSearch = isChannelsSearch();
+        boolean isShown = isChannelsSearch || !(mSection instanceof ModernSideListView || mSection instanceof ModernSettingsView);
+        mTopBar.findViewById(R.id.modern_top_bar_search_group).setVisibility(isShown ? View.VISIBLE : View.INVISIBLE);
+
+        boolean search = isChannelsSearch || MainUIData.instance(getContext()).isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
+        mTopBar.findViewById(R.id.modern_top_bar_mic).setVisibility(search ? View.VISIBLE : View.GONE);
+        mTopBar.findViewById(R.id.modern_top_bar_search).setVisibility(search ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * The query whose results are shown in place of the cards of History, Subscriptions, Watch later or My videos, Search history, Search
+     * subscriptions, Search Watch later or Search My videos before one while the box searches it. The channels' filter, Search channels
+     * before one, while the box filters them. Search otherwise. Only the text changes: the box has its width.
      */
     private void updateSearchBox() {
         if (mSearchBox == null) {
             return;
         }
 
-        boolean isHistorySearch = isHistorySearch();
-        String query = isHistorySearch ? mPresenter.getHistorySearchQuery() : null;
+        if (isChannelsSearch()) {
+            String filter = ((ModernChannelsView) mSection).getFilter();
+            mSearchBox.setText(TextUtils.isEmpty(filter) ? getString(R.string.search_box_channels) : filter);
+            return;
+        }
+
+        boolean isSectionSearch = isSectionSearch();
+        String query = isSectionSearch ? mPresenter.getSectionSearchQuery() : null;
 
         if (query != null) {
             mSearchBox.setText(query);
+        } else if (isSectionSearch) {
+            mSearchBox.setText(BrowsePresenter.getSectionSearchName(mSectionId));
         } else {
-            mSearchBox.setText(isHistorySearch ? R.string.search_box_history : R.string.settings_search);
+            mSearchBox.setText(R.string.settings_search);
         }
     }
 
@@ -598,6 +689,12 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
                 return true;
             }
             return mRail.focusSelected();
+        }
+
+        // Down from the top bar of the Channels page: the list of the channels it filters, not the grid below the box
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mSection instanceof ModernSideListView && mTopBar.hasFocus()) {
+            focusOnContent();
+            return true;
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && mContent.hasFocus() && isAtTopEdge()) {
@@ -787,11 +884,10 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         mSectionId = section.getId();
         mRail.setSelectedSection(mSectionId);
-        // The box of another section isn't History's: a search of History listening ends, the box says Search
+        // The box of another section isn't the one of History, Subscriptions or the channels: a search listening ends
         if (mVoice != null) {
             mVoice.stop();
         }
-        updateSearchBox();
 
         removeErrorView();
         mContent.removeAllViews();
@@ -801,9 +897,11 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             mContent.addView(mSection.getView(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
 
-        // Pages with their own title (like channels) have no search bar, the clock and the logo stay
-        mTopBar.findViewById(R.id.modern_top_bar_search_group).setVisibility(
-                mSection instanceof ModernSideListView || mSection instanceof ModernSettingsView ? View.INVISIBLE : View.VISIBLE);
+        // Named after the page shown (e.g. Search, Search history or Search channels), with its Videos/Shorts toggle. The clock and the
+        // logo stay
+        updateSearchBox();
+        updateSearchGroup();
+        updateKindToggle();
 
         applyProgress();
 
@@ -955,9 +1053,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         MainUIData mainUIData = MainUIData.instance(getContext());
-        boolean search = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
-        mTopBar.findViewById(R.id.modern_top_bar_mic).setVisibility(search ? View.VISIBLE : View.GONE);
-        mTopBar.findViewById(R.id.modern_top_bar_search).setVisibility(search ? View.VISIBLE : View.GONE);
+        // The channels filter may have been switched in the settings
+        updateSearchGroup();
+        updateSearchBox();
         mTopBar.findViewById(R.id.modern_top_bar_language).setVisibility(
                 mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE) ? View.VISIBLE : View.GONE);
         // As the classic title bar: not in Child mode, the account is set by the parent
@@ -981,7 +1079,8 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
     /**
      * As the classic title bar (see NavigateTitleView): shown while a filter has its quick toggle on, not in Child mode.
-     * The same button in all the states, only the icon changes: the state of its filter, or the panel with them all.
+     * The same button and icon in all the states, the three lines of the quick toggles: with a single filter it toggles it, its state
+     * read aloud; else it opens the panel with them all.
      */
     private void updateQuickToggle() {
         if (mTopBar == null || getContext() == null) {
@@ -1003,8 +1102,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         int toggle = presenter.getSingleToggle();
-        button.setImageResource(toggle == -1 ? R.drawable.browse_title_quick_toggles :
-                NavigateTitleView.getQuickToggleIcon(toggle, presenter.isHiding(toggle)));
+        button.setImageResource(R.drawable.browse_title_quick_toggles);
         button.setContentDescription(toggle == -1 ? getString(R.string.quick_toggles) : presenter.getState(toggle));
     }
 

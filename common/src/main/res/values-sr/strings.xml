@@ -4,8 +4,6 @@
     <string name="title_search">Тражи</string>
     <string name="header_subscriptions">Претплате</string>
     <string name="header_history">Историја</string>
-    <string name="history_videos">Историја видеа</string>
-    <string name="history_shorts">Историја кратких видеа</string>
     <string name="header_music">Музика</string>
     <string name="header_news">Новости</string>
     <string name="header_gaming">Играње</string>
@@ -27,6 +25,8 @@
     <string name="video_max_quality">Ауто (макс. квалитет)</string>
     <string name="audio_max_quality">Ауто (макс. квалитет)</string>
     <string name="subtitles_disabled">Титлови искључени</string>
+    <string name="subtitle_original">Изворни језик · %s</string>
+    <string name="subtitle_auto_dub">%s (аутоматска синхронизација)</string>
     <string name="auto_frame_rate">Аутоматска брзина кадрова</string>
     <string name="frame_rate_correction">Фиксна:\n%s</string>
     <string name="category_background_playback">Пуштање у позадини</string>
@@ -117,9 +117,12 @@
     <string name="open_channel">Отвори канал</string>
     <string name="open_playlist">Отвори листу пуштања</string>
     <string name="search_in_playlist">Тражи у листи пуштања</string>
-    <string name="search_in_history">Тражи у историјату</string>
-    <string name="search_box_playlists">Тражи у листама пуштања</string>
+    <string name="search_box_playlists">Тражи у листи пуштања</string>
     <string name="search_box_history">Тражи у историјату</string>
+    <string name="search_box_channels">Тражи канале</string>
+    <string name="search_box_subscriptions">Тражи у претплатама</string>
+    <string name="search_box_watch_later">Тражи у Гледај касније</string>
+    <string name="search_box_my_videos">Тражи у мојим видеима</string>
     <string name="not_interested">Не интересује ме</string>
     <string name="not_recommend_channel">Не препоручуј канал</string>
     <string name="you_wont_see_this_video">Видео је уклоњен из препоручених</string>
@@ -373,6 +376,8 @@
     <string name="msg_servers_unreachable">Сервери овог видеа тренутно нису доступни са ове мреже. Покушавам поново…</string>
     <string name="msg_too_slow_for_format">Веза (%s) је преспора за изабрани квалитет. Изаберите нижи да бисте га пустили.</string>
     <string name="msg_too_slow_for_minimum">Веза (%1$s) је преспора за најмању резолуцију (%2$s). Смањите је у видео подешавањима плејера да бисте пустили овај видео.</string>
+    <string name="msg_drops_at_pick">Изабрани квалитет губи кадрове на овом уређају (%s): уместо њега се пушта нижи. Изаберите га поново да бисте га задржали.</string>
+    <string name="msg_server_unreachable">Сервер видеа није доступан: %s. Сам YouTube одговара, па га можда блокира ваша мрежа, прокси или VPN. Нови покушај…</string>
     <string name="msg_attestation_wall">YouTube је зауставио овај видео на свим клијентима да провери да нисте бот. Покушајте поново касније.</string>
     <string name="video_preset_disabled">Без преподешења</string>
     <string name="video_preset_enabled">Формат следећег видеа биће подешен у складу са преподешењем</string>
@@ -1175,7 +1180,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Искључи титлове</string>
     <string name="lb_playback_controls_closed_captioning_enable">Укључи титлове</string>
     <string name="my_videos">Моји видеи</string>
-    <string name="my_shorts">Моји кратки видеи</string>
     <string name="my_videos_shorts">Моји видеи - Кратки</string>
     <string name="player_audio_focus">Фокус звука (паузирај ако се открију други плејери)</string>
     <string name="paid_content_notification">Обавештење о плаћеном садржају</string>
@@ -1429,6 +1433,8 @@
     <string name="mute_censored_words_desc">Утишава речи које YouTube аутоматски титлови приказују као [ __ ], са укљученим или искљученим титловима. Само на видеима са аутоматским титловима.</string>
     <string name="subtitle_sentences">Једна реченица одједном</string>
     <string name="subtitle_sentences_desc">Приказује сваку реченицу целу, од њеног почетка до почетка следеће. Аутоматски титлови без интерпункције деле се на паузама. Не код преноса уживо.</string>
+    <string name="second_subtitles">Други титлови</string>
+    <string name="second_subtitles_failed">Други титлови не могу да се учитају: %s</string>
     <string name="caption_styles">Боје и положај титлова</string>
     <string name="caption_styles_desc">Приказује боје, курзив и положаје титлова, попут боје за сваког говорника. Укључено само од себе за титлове који их имају.</string>
     <string name="player_end_screen">Прикажи картице завршног екрана</string>

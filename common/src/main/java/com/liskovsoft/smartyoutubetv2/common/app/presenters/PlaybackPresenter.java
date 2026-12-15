@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerContr
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CensoredWordsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.EndScreenController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SubtitlesLookupController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.InfoCardController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ChatController;
@@ -77,6 +78,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mEventListeners.add(new CensoredWordsController());
         mEventListeners.add(new EndScreenController());
         mEventListeners.add(new SubtitlesLookupController());
+        mEventListeners.add(new SecondSubtitlesController());
         mEventListeners.add(new InfoCardController());
         mEventListeners.add(new AutoFrameRateController());
         mEventListeners.add(new HQDialogController());
@@ -142,7 +144,8 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         if (video.fromCrashRestorer) {
             VideoStarts.cancel(); // Not the user's
         } else {
-            VideoStarts.start(video.videoId, trigger);
+            // The row or the grid it was opened from, when it was (see VideoStart#origin)
+            VideoStarts.start(video.videoId, trigger, video.getGroup() != null ? VideoStart.originOf(video.getGroup().getType()) : null);
         }
 
         // While its player screen comes up and its formats are fetched, not on the main thread once they're there

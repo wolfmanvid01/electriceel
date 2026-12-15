@@ -4,8 +4,6 @@
     <string name="title_search">Suche</string>
     <string name="header_subscriptions">Abos</string>
     <string name="header_history">Verlauf</string>
-    <string name="history_videos">Videoverlauf</string>
-    <string name="history_shorts">Shorts-Verlauf</string>
     <string name="header_music">Musik</string>
     <string name="header_news">Nachrichten</string>
     <string name="header_gaming">Spiele</string>
@@ -27,6 +25,8 @@
     <string name="video_max_quality">Auto (maximale Qualität)</string>
     <string name="audio_max_quality">Auto (maximale Qualität)</string>
     <string name="subtitles_disabled">Untertitel deaktiviert</string>
+    <string name="subtitle_original">Originalsprache · %s</string>
+    <string name="subtitle_auto_dub">%s (automatisch synchronisiert)</string>
     <string name="auto_frame_rate">Automatische Bildrate</string>
     <string name="frame_rate_correction">Bildrate korrigieren:\n%s</string>
     <string name="category_background_playback">Hintergrund-Wiedergabe</string>
@@ -118,9 +118,12 @@
     <string name="open_channel">Kanal öffnen</string>
     <string name="open_playlist">Wiedergabeliste öffnen</string>
     <string name="search_in_playlist">In Wiedergabeliste suchen</string>
-    <string name="search_in_history">Im Verlauf suchen</string>
-    <string name="search_box_playlists">Wiedergabelisten durchsuchen</string>
+    <string name="search_box_playlists">Wiedergabeliste durchsuchen</string>
     <string name="search_box_history">Verlauf durchsuchen</string>
+    <string name="search_box_channels">Kanäle suchen</string>
+    <string name="search_box_subscriptions">Abos durchsuchen</string>
+    <string name="search_box_watch_later">„Später ansehen“ durchsuchen</string>
+    <string name="search_box_my_videos">Meine Videos durchsuchen</string>
     <string name="not_interested">Kein Interesse</string>
     <string name="not_recommend_channel">Kanal nicht empfehlen</string>
     <string name="you_wont_see_this_video">Video wurde aus den Empfehlungen entfernt</string>
@@ -374,6 +377,8 @@
     <string name="msg_servers_unreachable">Die Server dieses Videos sind von diesem Netzwerk aus gerade nicht erreichbar. Neuer Versuch…</string>
     <string name="msg_too_slow_for_format">Die Verbindung (%s) ist zu langsam für die gewählte Qualität. Wählen Sie eine niedrigere, um es abzuspielen.</string>
     <string name="msg_too_slow_for_minimum">Die Verbindung (%1$s) ist zu langsam für die Mindestauflösung (%2$s). Senken Sie sie in den Videoeinstellungen des Players, um dieses Video abzuspielen.</string>
+    <string name="msg_drops_at_pick">Die gewählte Qualität verliert auf diesem Gerät Bilder (%s): Stattdessen wird eine niedrigere abgespielt. Wählen Sie sie erneut, um sie beizubehalten.</string>
+    <string name="msg_server_unreachable">Der Videoserver ist nicht erreichbar: %s. YouTube selbst antwortet, also blockiert ihn vielleicht Ihr Netzwerk, ein Proxy oder ein VPN. Neuer Versuch…</string>
     <string name="msg_attestation_wall">YouTube hat dieses Video auf allen Clients angehalten, um zu prüfen, dass Sie kein Bot sind. Versuchen Sie es später erneut.</string>
     <string name="video_preset_disabled">Keine Voreinstellung</string>
     <string name="video_preset_enabled">Format des nächsten Videos wird gemäß der Video-Voreinstellung festgelegt</string>
@@ -1175,7 +1180,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Untertitel deaktivieren</string>
     <string name="lb_playback_controls_closed_captioning_enable">Untertitel aktivieren</string>
     <string name="my_videos">Meine Videos</string>
-    <string name="my_shorts">Meine Shorts</string>
     <string name="my_videos_shorts">Meine Videos - Shorts</string>
     <string name="player_audio_focus">Audio-Fokus (Pause, wenn andere Player erkannt werden)</string>
     <string name="paid_content_notification">Benachrichtigung über bezahlte Inhalte</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Schaltet die Wörter stumm, die YouTubes automatische Untertitel als [ __ ] zeigen, mit oder ohne eingeschaltete Untertitel. Nur bei Videos mit automatischen Untertiteln.</string>
     <string name="subtitle_sentences">Ein Satz nach dem anderen</string>
     <string name="subtitle_sentences_desc">Zeigt jeden Satz ganz, von seinem Beginn bis zum nächsten. Automatische Untertitel ohne Satzzeichen werden an Pausen getrennt. Nicht bei Livestreams.</string>
+    <string name="second_subtitles">Zweite Untertitel</string>
+    <string name="second_subtitles_failed">Die zweiten Untertitel können nicht geladen werden: %s</string>
     <string name="caption_styles">Farben und Position der Untertitel</string>
     <string name="caption_styles_desc">Zeigt die Farben, Kursivschrift und Positionen der Untertitel, etwa eine Farbe pro Sprecher. Von selbst an, wenn Untertitel sie haben.</string>
     <string name="player_end_screen">Abspannkarten anzeigen</string>

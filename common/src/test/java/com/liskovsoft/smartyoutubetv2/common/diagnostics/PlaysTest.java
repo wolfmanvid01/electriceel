@@ -237,6 +237,30 @@ public class PlaysTest {
     }
 
     /**
+     * QNXHB8CA: the player was made again three times in a play, each followed by a seek to where it was, and nothing said why. A play
+     * keeps why each time and how long it was without one.
+     */
+    @Test
+    public void aPlaySaysWhyItsPlayerWasMadeAgain() throws Exception {
+        Plays.onStarted("zI9VYkPvXQc", START_TS, true);
+        Plays.onPlaying(true, 0);
+        mNow.addAndGet(90_000);
+        Plays.onPlaying(false, 90_000);
+        Plays.onPlayerRemade(Plays.REMADE_SCREEN_STOPPED, 4_200);
+        mNow.addAndGet(1_000);
+        Plays.onPlaying(true, 90_000);
+        Plays.onFinish(100_200);
+
+        JSONObject play = mPlays.get(mPlays.size() - 1);
+        assertEquals(1, play.getInt("remakeCount"));
+        JSONObject remake = play.getJSONArray("remakes").getJSONObject(0);
+        assertEquals(WALL_OFFSET_MS + 140_000, remake.getLong("ts"));
+        assertEquals("screen stopped", remake.getString("why"));
+        assertEquals(4_200, remake.getLong("goneMs"));
+        assertEquals(90_000, remake.getLong("positionMs"));
+    }
+
+    /**
      * XF9KYTK1 0zujjiTyeiA: a resume from 0:07 was left at 0:00.711, and nothing said what had sent it back. A play's seeks are kept with
      * it, the last ones one by one; one without any has none.
      */
@@ -509,6 +533,38 @@ public class PlaysTest {
         assertEquals(Plays.MAX_NEXT_REQUESTS, requests.length());
         assertEquals(NextRequests.RESULT_HTTP_ERROR, requests.getJSONObject(0).getString("result"));
         assertEquals(WALL_OFFSET_MS + 2_001, requests.getJSONObject(1).getLong("ts"));
+    }
+
+    /**
+     * A body is whole the first time its start comes in the play, its start only after that: YA5NJ51X's play got the same refusal
+     * page up to 5 times, and 100 plays of 20 whole pages would be 6 MB
+     */
+    @Test
+    public void aPlaysBodyIsWholeTheFirstTimeItsStartComes() throws Exception {
+        StringBuilder page = new StringBuilder("We're sorry...");
+
+        while (page.length() < NextRequests.MAX_BODY_CHARS + 100) {
+            page.append(" automated queries");
+        }
+
+        Plays.onStarted("video", START_TS, true);
+
+        // Like a "Sorry" page with its time in it: the same start, not the same end
+        for (int i = 0; i < 2; i++) {
+            NextRequests.Request refused = request(1_000 + i, "metadata", "video", NextRequests.RESULT_HTTP_ERROR);
+            refused.body = page + " Time: " + i;
+            Plays.onNextRequest(refused);
+        }
+
+        NextRequests.Request other = request(2_000, "comments", null, NextRequests.RESULT_HTTP_ERROR);
+        other.body = "{ \"error\": { \"code\": 429 } }";
+        Plays.onNextRequest(other);
+
+        JSONArray requests = mPlays.get(mPlays.size() - 1).getJSONObject("nextRequests").getJSONArray("requests");
+        assertEquals(page + " Time: 0", requests.getJSONObject(0).getString("body"));
+        assertEquals(NextRequests.shortBody(page + " Time: 1"), requests.getJSONObject(1).getString("body"));
+        assertTrue(requests.getJSONObject(1).getString("body").endsWith("…"));
+        assertEquals("{ \"error\": { \"code\": 429 } }", requests.getJSONObject(2).getString("body"));
     }
 
     private static NextRequests.Request request(long ts, String purpose, String videoId, String result) {

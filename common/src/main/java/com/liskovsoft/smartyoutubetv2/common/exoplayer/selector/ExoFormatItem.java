@@ -30,6 +30,7 @@ public class ExoFormatItem implements FormatItem {
     private boolean mIsSelected;
     private boolean mIsDefault;
     private float mFrameRate;
+    private float mMeasuredFrameRate = -1;
     private int mWidth;
     private int mHeight;
     private String mCodecs;
@@ -174,6 +175,11 @@ public class ExoFormatItem implements FormatItem {
                             && Helpers.equals(mCodecs, formatItem.mCodecs)
                             && Helpers.contains(SubtitleTrack.trim(mLanguage), SubtitleTrack.trim(formatItem.mLanguage));
                 case TYPE_SUBTITLE:
+                    // "Original language" is no track's name: only itself (a track's name may be in it, e.g. a language code)
+                    if (SubtitleTrack.isOriginalChoice(mLanguage) || SubtitleTrack.isOriginalChoice(formatItem.mLanguage)) {
+                        return mType == formatItem.mType && Helpers.equals(mLanguage, formatItem.mLanguage);
+                    }
+
                     return mType == formatItem.mType &&
                             Helpers.contains(SubtitleTrack.trim(mLanguage), SubtitleTrack.trim(formatItem.mLanguage));
             }
@@ -392,6 +398,25 @@ public class ExoFormatItem implements FormatItem {
         return formatItem;
     }
 
+    /**
+     * An "Original language" pick (see SubtitleTrack#ORIGINAL, SubtitleTrack#ORIGINAL_AUTO). Of an id: saved without an id or codecs,
+     * a format is read back as none (see #from(int, int, String, String, int, int, float, String, boolean, int, boolean, boolean)).
+     *
+     * @param original SubtitleTrack#ORIGINAL or SubtitleTrack#ORIGINAL_AUTO
+     */
+    static FormatItem originalSubtitles(String original) {
+        ExoFormatItem formatItem = new ExoFormatItem();
+        MediaTrack mediaTrack = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_SUBTITLE);
+        formatItem.mTrack = mediaTrack;
+        formatItem.mType = TYPE_SUBTITLE;
+        formatItem.mLanguage = original;
+        formatItem.mFormatId = original;
+
+        mediaTrack.format = Format.createTextSampleFormat(original, null, -1, original);
+
+        return formatItem;
+    }
+
     @Override
     public int getId() {
         return mId;
@@ -420,6 +445,15 @@ public class ExoFormatItem implements FormatItem {
     @Override
     public float getFrameRate() {
         return mFrameRate;
+    }
+
+    @Override
+    public float getMeasuredFrameRate() {
+        return mMeasuredFrameRate;
+    }
+
+    public void setMeasuredFrameRate(float frameRate) {
+        mMeasuredFrameRate = frameRate;
     }
 
     @Override

@@ -4,8 +4,6 @@
   <string name="title_search">Търсене</string>
   <string name="header_subscriptions">Абонаменти</string>
   <string name="header_history">История</string>
-  <string name="history_videos">История на видеата</string>
-  <string name="history_shorts">История на кратките видеа</string>
   <string name="header_music">Музика</string>
   <string name="header_news">Новини</string>
   <string name="header_gaming">Игри</string>
@@ -26,6 +24,8 @@
   <string name="video_max_quality">Автоматично (максимално качество)</string>
   <string name="audio_max_quality">Автоматично (максимално качество)</string>
   <string name="subtitles_disabled">Субтитрите са деактивирани</string>
+  <string name="subtitle_original">Оригинален език · %s</string>
+  <string name="subtitle_auto_dub">%s (автоматичен дублаж)</string>
   <string name="auto_frame_rate">Автоматична честота на кадрите</string>
   <string name="frame_rate_correction">Коригиране на fps:\n%s</string>
   <string name="category_background_playback">Възпроизвеждане на заден фон</string>
@@ -354,6 +354,8 @@
   <string name="msg_servers_unreachable">Сървърите на това видео не са достъпни от тази мрежа в момента. Нов опит…</string>
   <string name="msg_too_slow_for_format">Връзката (%s) е твърде бавна за избраното качество. Изберете по-ниско, за да го пуснете.</string>
   <string name="msg_too_slow_for_minimum">Връзката (%1$s) е твърде бавна за минималната разделителна способност (%2$s). Намалете я в настройките за видео на плейъра, за да пуснете това видео.</string>
+  <string name="msg_drops_at_pick">Избраното качество губи кадри на това устройство (%s): вместо него се пуска по-ниско. Изберете го отново, за да го запазите.</string>
+  <string name="msg_server_unreachable">Видео сървърът е недостъпен: %s. Самият YouTube отговаря, така че мрежата ви, прокси или VPN може да го блокира. Нов опит…</string>
   <string name="msg_attestation_wall">YouTube спря това видео на всички клиенти, за да провери, че не сте бот. Опитайте отново по-късно.</string>
   <string name="video_preset_disabled">Без предварително зададени</string>
   <string name="video_preset_enabled">Форматът на следващия видеоклип ще бъде зададен според предварително зададената настройка</string>
@@ -371,9 +373,12 @@
   <string name="video_buffer_size_none">Няма</string>
   <string name="open_playlist">Отваряне на плейлист</string>
   <string name="search_in_playlist">Търсене в плейлиста</string>
-  <string name="search_in_history">Търсене в историята</string>
-  <string name="search_box_playlists">Търсене в плейлисти</string>
+  <string name="search_box_playlists">Търсене в плейлиста</string>
   <string name="search_box_history">Търсене в историята</string>
+  <string name="search_box_channels">Търсене на канали</string>
+  <string name="search_box_subscriptions">Търсене в абонаментите</string>
+  <string name="search_box_watch_later">Търсене в Гледай по-късно</string>
+  <string name="search_box_my_videos">Търсене в моите видеа</string>
   <string name="not_recommend_channel">Не препоръчвай канала</string>
   <string name="you_wont_see_this_channel">Няма да виждате този канал в предложения</string>
   <string name="subtitle_white_transparent">Бяло на прозрачен фон</string>
@@ -1211,7 +1216,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Изключване на субтитрите</string>
   <string name="lb_playback_controls_closed_captioning_enable">Включване на субтитрите</string>
   <string name="my_videos">Моите видеа</string>
-  <string name="my_shorts">Моите кратки видеа</string>
   <string name="my_videos_shorts">Моите видеа - Кратки видеа</string>
   <string name="player_audio_focus">Аудио фокус (пауза, ако бъдат открити други плейъри)</string>
   <string name="paid_content_notification">Известие за платено съдържание</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Заглушава думите, които автоматичните субтитри на YouTube показват като [ __ ], със или без включени субтитри. Само при видеоклипове с автоматични субтитри.</string>
     <string name="subtitle_sentences">По едно изречение</string>
     <string name="subtitle_sentences_desc">Показва всяко изречение цяло, от началото му до началото на следващото. Автоматичните субтитри без пунктуация се делят на паузите. Не при живо.</string>
+    <string name="second_subtitles">Втори субтитри</string>
+    <string name="second_subtitles_failed">Вторите субтитри не могат да се заредят: %s</string>
     <string name="caption_styles">Цветове и позиция на субтитрите</string>
     <string name="caption_styles_desc">Показва цветовете, курсива и позициите на субтитрите, например цвят за всеки говорещ. Включва се само за субтитри, които ги имат.</string>
     <string name="player_end_screen">Показване на картите на крайния екран</string>

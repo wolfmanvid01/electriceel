@@ -398,7 +398,8 @@ public class DiagnosticsContractTest {
 
         assertEquals(new HashSet<>(Arrays.asList(FormatAttempts.REASON_FIRST, FormatAttempts.REASON_FORMATS_CHANGED,
                 FormatAttempts.REASON_AFTER_FAILURE, FormatAttempts.REASON_USER_SELECTED, FormatAttempts.REASON_SPEED_CODEC,
-                FormatAttempts.REASON_SPEED_QUALITY, FormatAttempts.REASON_DISPLAY_SIZE)),
+                FormatAttempts.REASON_SPEED_QUALITY, FormatAttempts.REASON_DISPLAY_SIZE, FormatAttempts.REASON_LOWERED,
+                FormatAttempts.REASON_RAISED)),
                 schemaReasons);
     }
 
@@ -420,7 +421,7 @@ public class DiagnosticsContractTest {
                 toSet(load.getJSONObject("result").getJSONArray("enum")));
         assertEquals(new HashSet<>(Arrays.asList(Plays.METADATA_END, Plays.METADATA_NEXT)),
                 toSet(wait.getJSONObject("by").getJSONArray("enum")));
-        assertEquals(new HashSet<>(Arrays.asList(Plays.NEXT_WAIT_OPENED, Plays.NEXT_WAIT_GAVE_UP, Plays.NEXT_WAIT_NONE)),
+        assertEquals(new HashSet<>(Arrays.asList(Plays.NEXT_WAIT_OPENED, Plays.NEXT_WAIT_GAVE_UP, Plays.NEXT_WAIT_NONE, Plays.NEXT_WAIT_ROW)),
                 toSet(wait.getJSONObject("outcome").getJSONArray("enum")));
     }
 

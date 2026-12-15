@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackParameters;
@@ -24,6 +25,7 @@ import com.google.android.exoplayer2.source.MediaSourceEventListener.MediaLoadDa
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.MergingMediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.source.sabr.SabrInitParts;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentTimes;
@@ -33,6 +35,7 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -45,6 +48,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MainThreadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackThreadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
@@ -60,9 +64,11 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.LiveSegmentsGone;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -124,6 +130,11 @@ public class ExoPlayerController implements Player.EventListener {
      * The speed last asked of this player (see #setSpeed), -1 for none
      */
     private float mRequestedSpeed = -1;
+    /**
+     * The player's, for its tunneling (see #applyTunnelingForSpeed), null before it's set
+     */
+    @Nullable
+    private DefaultTrackSelector mTrackSelector;
     private final PlaybackHealth mHealth = new PlaybackHealth();
     @Nullable
     private AudioClockInfo mAudioClockInfo;
@@ -185,6 +196,22 @@ public class ExoPlayerController implements Player.EventListener {
      */
     @Nullable
     private DebugInfoMediaCodecVideoRenderer mVideoRenderer;
+    /**
+     * Of the player set (see setSentenceSubtitles): its text renderer's decoders
+     */
+    @Nullable
+    private SentenceSubtitles mSentenceSubtitles;
+    /**
+     * Shown under the first subtitles (see #setSecondSubtitles), kept for the players created after
+     */
+    @Nullable
+    private Subtitle mSecondSubtitles;
+    /**
+     * What the video surface tells the display (see #setVideoFrameRateHint), till the player is released
+     */
+    private boolean mHasFrameRateHint;
+    @Nullable
+    private VideoFrameRateHint mFrameRateHint;
     /**
      * Of the resume going on (see #setResumePositionMs), till it goes back to its keyframe or another seek is made: -1 for none.
      * Main thread only.
@@ -781,6 +808,12 @@ public class ExoPlayerController implements Player.EventListener {
         MainThreadHolds.addDetails(failure);
         addSamplingDetails(failure, sample);
 
+        // And the playback thread's, with the collections that ran, over the drops' window: a renderer that stood still while a chunk
+        // landed on its thread, or the collector, isn't a decoder that can't keep up (8GM3WZN2)
+        if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind)) {
+            PlaybackThreadHolds.addDetails(failure, mHealth.getDropsWindowMs(sample.nowMs));
+        }
+
         // The clock crawled: how long, how far it moved meanwhile and the frames shown (see PlaybackHealth#KIND_CLOCK_CRAWL)
         if (PlaybackHealth.KIND_CLOCK_CRAWL.equals(kind)) {
             long crawlFrames = mHealth.getCrawlFrames();
@@ -862,7 +895,7 @@ public class ExoPlayerController implements Player.EventListener {
 
             // Let go as the hold's: counted again from now, reported again if they go on (see PlaybackHealth#onDropsAtHold)
             if (isDropsAtHold) {
-                mHealth.onDropsAtHold();
+                mHealth.onDropsAtHold(sample.nowMs);
             }
 
             // Reported once more after a report that got no fix: they went on in the same play (see PlaybackHealth#onDropsUnfixed)
@@ -898,10 +931,10 @@ public class ExoPlayerController implements Player.EventListener {
             // A fix, with its actions recorded (see ErrorFixerController#onHealthFailure)
             mEventListener.onHealthFailure(kind, failure);
 
-            // Drops that went on past any hold, and nothing was done about them: counted again, and lowered if they go on. Not one
-            // skip to a keyframe, a jump in the picture.
-            if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()
-                    && !Boolean.TRUE.equals(failure.getDetail("oneSkip"))) {
+            // Drops that went on past any hold, and nothing was done about them: counted again, and lowered if they go on. One skip to
+            // a keyframe too: a jump in the picture is let go, but drops that go on after it are reported again (0PH4WF62 #1: read as
+            // one skip, AV1 1440p60 at 2x went on to drop 28,007 frames in 6 min with nothing more said or done).
+            if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()) {
                 mHealth.onDropsUnfixed();
             }
         } finally {
@@ -963,8 +996,16 @@ public class ExoPlayerController implements Player.EventListener {
         Object holdMs = failure.getDetail("mainThreadHoldMs");
         Object holdAgoMs = failure.getDetail("mainThreadHoldAgoMs");
 
-        return holdMs instanceof Number && ((Number) holdMs).longValue() >= DROPS_HOLD_MS && holdAgoMs instanceof Number
-                && ((Number) holdAgoMs).longValue() <= lookBackMs;
+        if (!(holdMs instanceof Number) || ((Number) holdMs).longValue() < DROPS_HOLD_MS || !(holdAgoMs instanceof Number)
+                || ((Number) holdAgoMs).longValue() > lookBackMs) {
+            return false;
+        }
+
+        // Not when the window dropped enough before the hold began: drops that went on, not its catch-up (see
+        // PlaybackHealth#isDropsBefore)
+        long holdStartMs = nowMs - ((Number) holdAgoMs).longValue() - ((Number) holdMs).longValue();
+
+        return !mHealth.isDropsBefore(holdStartMs);
     }
 
     /**
@@ -1540,6 +1581,10 @@ public class ExoPlayerController implements Player.EventListener {
         player.addAnalyticsListener(mDiagnosticsListener);
         postHealthCheck(mHealth.getTickMs());
         mRangeMuter.setPlayer(player);
+        // Its playback thread's holds, for frame drops (see PlaybackThreadHolds). Not a card's preview's: the player screen's is watched.
+        if (!mIsEmbed) {
+            PlaybackThreadHolds.start(player.getPlaybackLooper());
+        }
     }
 
     /**
@@ -1552,6 +1597,39 @@ public class ExoPlayerController implements Player.EventListener {
         if (renderer != null) {
             renderer.setKeyframeListener(this::onDecodedFromKeyframe);
         }
+
+        sendFrameRateHint();
+    }
+
+    /**
+     * Of the player set (see setVideoRenderer), null when none
+     */
+    @Nullable
+    public DebugInfoMediaCodecVideoRenderer getVideoRenderer() {
+        return mVideoRenderer;
+    }
+
+    /**
+     * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none: given to the video renderer
+     * of the player set, and of one set after, till the player is released
+     */
+    public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        // The same again (e.g. the AFR applied again): the renderer has it, given as it was set (see setVideoRenderer)
+        if (mHasFrameRateHint && Helpers.equals(mFrameRateHint, hint)) {
+            return;
+        }
+
+        mHasFrameRateHint = true;
+        mFrameRateHint = hint;
+        sendFrameRateHint();
+    }
+
+    private void sendFrameRateHint() {
+        if (!mHasFrameRateHint || mPlayer == null || mVideoRenderer == null) {
+            return;
+        }
+
+        mPlayer.createMessage(mVideoRenderer).setType(C.MSG_SET_VIDEO_FRAME_RATE_HINT).setPayload(mFrameRateHint).send();
     }
 
     /**
@@ -1569,6 +1647,30 @@ public class ExoPlayerController implements Player.EventListener {
      */
     public void setAudioClockInfo(@Nullable AudioClockInfo audioClockInfo) {
         mAudioClockInfo = audioClockInfo;
+    }
+
+    /**
+     * The decoders of the text renderer of the player set with {@link #setPlayer(SimpleExoPlayer)} (see
+     * CustomOverridesRenderersFactory#getSentenceSubtitles): they show the second subtitles (see #setSecondSubtitles)
+     */
+    public void setSentenceSubtitles(@Nullable SentenceSubtitles sentenceSubtitles) {
+        mSentenceSubtitles = sentenceSubtitles;
+
+        if (sentenceSubtitles != null && mSecondSubtitles != null) {
+            sentenceSubtitles.setSecond(mSecondSubtitles);
+        }
+    }
+
+    /**
+     * A second subtitle file shown under the first subtitles, at once (see SecondSubtitles), null for none. Kept for the players
+     * created after.
+     */
+    public void setSecondSubtitles(@Nullable Subtitle subtitle) {
+        mSecondSubtitles = subtitle;
+
+        if (mSentenceSubtitles != null) {
+            mSentenceSubtitles.setSecond(subtitle);
+        }
     }
 
     /**
@@ -1593,14 +1695,42 @@ public class ExoPlayerController implements Player.EventListener {
     
     public void setTrackSelector(DefaultTrackSelector trackSelector) {
         mTrackSelectorManager.setTrackSelector(trackSelector);
+        mTrackSelector = trackSelector;
 
         // Not after it froze the picture or stalled the player in this run (see TunnelingFallback)
-        if (mContext != null && trackSelector != null && PlayerTweaksData.instance(mContext).isTunneledPlaybackEnabled()
-                && !TunnelingFallback.isOff(mContext)) {
+        if (isTunnelingAllowed()) {
             // Enable tunneling if supported by the current media and device configuration.
-            if (VERSION.SDK_INT >= 21) {
-                trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(mContext)));
-            }
+            trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(mContext)));
+        }
+    }
+
+    /**
+     * The setting is on, and it wasn't turned off in this run (see TunnelingFallback)
+     */
+    private boolean isTunnelingAllowed() {
+        return mContext != null && mTrackSelector != null && PlayerTweaksData.instance(mContext).isTunneledPlaybackEnabled()
+                && !TunnelingFallback.isOff(mContext);
+    }
+
+    /**
+     * Tunneled at 1x only, as it is again when 1x is set again: a tunneled decoder shows its frames on the audio's clock, and the audio
+     * can't change its speed while tunneled (see DefaultAudioSink, "speed adjustment is not possible while using tunneling").
+     * C80HM6HQ #1: 11 s after the user set 0.25x, the tunneled decoder showed no frame for 20 s while the position went on, and
+     * tunneling was turned off for the rest of the run (and counted toward suspending it on the device) for a freeze the speed made.
+     * The track selector's change takes the renderers through a new configuration: a short buffering, as a track change's.
+     */
+    private void applyTunnelingForSpeed(float speed) {
+        if (!isTunnelingAllowed()) {
+            return;
+        }
+
+        boolean isTunneled = mTrackSelector.getParameters().tunnelingAudioSessionId != C.AUDIO_SESSION_ID_UNSET;
+        boolean isTunneledSpeed = Math.abs(speed - 1f) < 0.001f;
+
+        if (isTunneled != isTunneledSpeed) {
+            Log.d(TAG, "Tunneling %s at the speed %s", isTunneledSpeed ? "on" : "off", speed);
+            mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
+                    .setTunnelingAudioSessionId(isTunneledSpeed ? C.generateAudioSessionIdV21(mContext) : C.AUDIO_SESSION_ID_UNSET));
         }
     }
     
@@ -1647,7 +1777,21 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     public FormatItem getVideoFormat() {
-        return getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        FormatItem format = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        FrameRateMeter meter = FrameRateMeter.of(mVideoRenderer);
+
+        if (meter != null && format instanceof ExoFormatItem) {
+            ((ExoFormatItem) format).setMeasuredFrameRate(meter.getFrameRate(format.getFormatId(), getFormatFrameRate(format)));
+        }
+
+        return format;
+    }
+
+    /**
+     * The format's own frame rate (see Format#frameRate), -1 if not known: FormatItem#getFrameRate takes 30 then
+     */
+    private static float getFormatFrameRate(FormatItem format) {
+        return format.getTrack() != null && format.getTrack().format != null ? format.getTrack().format.frameRate : -1;
     }
 
     public FormatItem getAudioFormat() {
@@ -1789,7 +1933,10 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         if (isPlayPressed) {
-            VideoStarts.onPlaying(mHasSurface, getPositionMs());
+            // Audio only (video off, see PlayerData#setVideoOff): no frame comes, the start is timed to its sound. 0PH4WF62 10:46:44: an
+            // audio-only open ready in 3.5 s read as a 24 s start, timed to the first frame after the user turned the video on.
+            boolean isAudioOnly = !mIsEmbed && PlayerData.instance(mContext).isVideoOff();
+            VideoStarts.onPlaying(mHasSurface && !isAudioOnly, getPositionMs());
             onHealthPlaying();
             mEventListener.onPlay();
         } else if (isPausePressed) {
@@ -1805,6 +1952,8 @@ public class ExoPlayerController implements Player.EventListener {
             // Paused while it buffers: no pause is told the controllers (see ErrorFixerController#onLongBuffering), the stall going on
             // ends for the formats tried (RFH1606Q #100: its third stall counted on through a pause, 3 stalls of 209 s against 10.5 s)
             FormatAttempts.onPausedInBuffering();
+            // Its resume is a catch-up, as a seek's
+            mHealth.onBufferingInPause();
         } else if (Player.STATE_IDLE == playbackState && playWhenReady) {
             // Played with no media (e.g. a live stream that ended, stopped at its end, see VideoLoaderController#stopEndedLive): the
             // UI's play, the media keys', a remote's and a media session's all come here, none of them through the UI's listener
@@ -1868,6 +2017,7 @@ public class ExoPlayerController implements Player.EventListener {
     public void setSpeed(float speed) {
         if (mPlayer != null && speed > 0) {
             mRequestedSpeed = speed;
+            applyTunnelingForSpeed(speed);
             mPlayer.setPlaybackParameters(new PlaybackParameters(speed, toPlayerPitch(speed, getPitchEffect(), isTimeStretching())));
 
             mTrackFormatter.setSpeed(speed);
@@ -1978,6 +2128,14 @@ public class ExoPlayerController implements Player.EventListener {
      * the one the user opens may want it.
      */
     public void resetPlayerState() {
+        // FIX: the hint is the video before's (see setVideoFrameRateHint): a surface made again before the next video's hint was told the
+        // rate of before. The surface there keeps it, not switched back and forth.
+        if (mHasFrameRateHint && mPlayer != null && mVideoRenderer != null) {
+            mHasFrameRateHint = false;
+            mFrameRateHint = null;
+            mPlayer.createMessage(mVideoRenderer).setType(C.MSG_FORGET_VIDEO_FRAME_RATE_HINT).send();
+        }
+
         if (containsMedia()) {
             if (mIsEmbed) {
                 // Its decoders go with the stop: the next attempt's are made anew, and told (see FormatAttempts#onDecoder)
@@ -2048,6 +2206,10 @@ public class ExoPlayerController implements Player.EventListener {
         LastState.onPlayer(mContext, false, false);
         mFrameStepper.setPlayer(null, null);
         mVideoRenderer = null;
+        mSentenceSubtitles = null;
+        // The next video's is given once it's known: till then the surface keeps the one it has, not switched back and forth
+        mHasFrameRateHint = false;
+        mFrameRateHint = null;
         VideoDecoderState.reset();
         mRangeMuter.setPlayer(null);
         // The release resets the renderers, whatever the foreground mode (see #resetPlayerState)
@@ -2061,6 +2223,10 @@ public class ExoPlayerController implements Player.EventListener {
         flushDroppedFrames();
 
         try {
+            if (!mIsEmbed) {
+                PlaybackThreadHolds.stop();
+            }
+
             mPlayer.removeListener(this);
             mPlayer.removeAnalyticsListener(mDiagnosticsListener);
             mPlayer.stop(true); // Cause input lags due to high cpu load?

@@ -4,8 +4,6 @@
   <string name="title_search">Keresés</string>
   <string name="header_subscriptions">Feliratkozások</string>
   <string name="header_history">Előzmények</string>
-  <string name="history_videos">Videóelőzmények</string>
-  <string name="history_shorts">Rövid klipek előzményei</string>
   <string name="header_music">Zenevideók</string>
   <string name="header_news">Újdonságok</string>
   <string name="header_gaming">Játékvideók</string>
@@ -26,6 +24,8 @@
   <string name="video_max_quality">Auto (max minőség)</string>
   <string name="audio_max_quality">Auto (max minőség)</string>
   <string name="subtitles_disabled">Feliratok letiltva</string>
+  <string name="subtitle_original">Eredeti nyelv · %s</string>
+  <string name="subtitle_auto_dub">%s (automatikus szinkron)</string>
   <string name="auto_frame_rate">Képkockasebesség</string>
   <string name="frame_rate_correction">FPS javítása:\n%s</string>
   <string name="category_background_playback">Lejátszás a háttérben</string>
@@ -355,12 +355,17 @@
   <string name="msg_servers_unreachable">A videó szerverei most nem érhetők el erről a hálózatról. Újrapróbálás…</string>
   <string name="msg_too_slow_for_format">A kapcsolat (%s) túl lassú a választott minőséghez. A lejátszáshoz válasszon alacsonyabbat.</string>
   <string name="msg_too_slow_for_minimum">A kapcsolat (%1$s) túl lassú a minimális felbontáshoz (%2$s). A videó lejátszásához csökkentse a lejátszó videóbeállításaiban.</string>
+  <string name="msg_drops_at_pick">A választott minőség képkockákat dob el ezen az eszközön (%s): helyette alacsonyabb játszódik le. Válassza ki újra a megtartásához.</string>
+  <string name="msg_server_unreachable">A videó szervere nem érhető el: %s. Maga a YouTube válaszol, így talán a hálózata, egy proxy vagy egy VPN blokkolja. Újrapróbálkozás…</string>
   <string name="msg_attestation_wall">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. Próbálja újra később.</string>
   <string name="open_playlist">Videólista megnyitása</string>
   <string name="search_in_playlist">Keresés a videólistában</string>
-  <string name="search_in_history">Keresés az előzményekben</string>
-  <string name="search_box_playlists">Keresés a videólistákban</string>
+  <string name="search_box_playlists">Keresés a videólistában</string>
   <string name="search_box_history">Keresés az előzményekben</string>
+  <string name="search_box_channels">Csatornák keresése</string>
+  <string name="search_box_subscriptions">Keresés a feliratkozásokban</string>
+  <string name="search_box_watch_later">Keresés a Megnézendő listában</string>
+  <string name="search_box_my_videos">Keresés a saját videókban</string>
   <string name="playback_queue_category_title">Videólista</string>
   <string name="video_buffer_size_none">Nincs megadva</string>
   <string name="subtitle_white_transparent">Fehér, átlátszó háttérrel</string>
@@ -1164,7 +1169,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Feliratozás letiltása</string>
   <string name="lb_playback_controls_closed_captioning_enable">Feliratozás engedélyezése</string>
   <string name="my_videos">Saját videók</string>
-  <string name="my_shorts">Saját rövid klipek</string>
   <string name="my_videos_shorts">Saját videók - Rövid klipek</string>
   <string name="player_audio_focus">Hangfókusz (szünet, ha más lejátszók észlelték)</string>
   <string name="paid_content_notification">Fizetett tartalom értesítés</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Elnémítja a YouTube automatikus feliratában [ __ ] alakban látható szavakat, akár be van kapcsolva a felirat, akár nem. Csak automatikus feliratú videóknál.</string>
     <string name="subtitle_sentences">Egyszerre egy mondat</string>
     <string name="subtitle_sentences_desc">Minden mondatot egészben mutat, a kezdetétől a következő kezdetéig. A központozás nélküli automatikus feliratok a szüneteknél tagolódnak. Élőben nem.</string>
+    <string name="second_subtitles">Második feliratok</string>
+    <string name="second_subtitles_failed">A második feliratok nem tölthetők be: %s</string>
     <string name="caption_styles">Feliratok színe és helye</string>
     <string name="caption_styles_desc">Mutatja a feliratok színeit, dőlt betűit és helyeit, például beszélőnként egy színt. Magától bekapcsol, ha a feliratokban vannak ilyenek.</string>
     <string name="player_end_screen">Zárókártyák megjelenítése</string>

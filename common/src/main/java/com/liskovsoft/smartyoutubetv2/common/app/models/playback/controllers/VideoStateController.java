@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -16,6 +18,9 @@ import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -55,7 +60,14 @@ public class VideoStateController extends BasePlayerController {
     private static final long EMBED_THRESHOLD_MS = 30_000;
     private static final int HISTORY_UPDATE_INTERVAL_MINUTES = 3; // Sync history every x minutes
     private boolean mIsPlayEnabled;
-    private boolean mIsPlayBlocked;
+    /**
+     * What blocks the play state restored at a load (see blockPlay), e.g. the AFR's hold for a mode switch
+     */
+    private final Set<String> mPlayBlocks = new HashSet<>();
+    /**
+     * A load's play state, and the controls with it, wait for the blocks to let go (see restorePlayState)
+     */
+    private boolean mIsPlayStatePending;
     private int mTickleCount;
     private boolean mIncognito;
     private final Runnable mUpdateHistory = this::saveState;
@@ -110,6 +122,7 @@ public class VideoStateController extends BasePlayerController {
             mNewVideoTimeMs = System.currentTimeMillis();
         }
 
+        mIsPlayStatePending = false;
         setPlayEnabled(true); // video just added
 
         getPlayerData().setTempVideoFormat(null);
@@ -187,6 +200,7 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onEngineReleased() {
+        mIsPlayStatePending = false;
         if (getPlayer() == null) {
             return;
         }
@@ -288,8 +302,10 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        // Oops. Error happens while playing (network lost etc).
-        if (getPlayer().getPositionMs() > 1_000) {
+        // Oops. Error happens while playing (network lost etc). At the start, before it played, a position of 0 isn't saved over the
+        // resume point; once it played, where it is now is (the user's seek to 0:00 too). EMSTDCVP #1: played 3 min, sent back to 0:00
+        // by the user and paused there, and the network reload restored 2:54.4, the place saved before the seek.
+        if (getPlayer().getPositionMs() > 1_000 || mIsStartPlayed) {
             saveState();
         }
     }
@@ -336,7 +352,12 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onPause() {
-        setPlayEnabled(false);
+        // FIX: not the AFR's own pause, for its hold or pause (see blockPlay): taken as the user's, the play state it restores once let go
+        // paused the video and showed the controls, and the AFR played it on under them
+        if (mPlayBlocks.isEmpty()) {
+            setPlayEnabled(false);
+        }
+
         showHideScreensaver(true);
         // throttle seeking calls
         Utils.postDelayed(mUpdateHistory, 10_000);
@@ -459,6 +480,7 @@ public class VideoStateController extends BasePlayerController {
     @Override
     public void onFinish() {
         mIncognito = false;
+        mIsPlayStatePending = false;
     }
 
     private void clearStateOfNextVideo() {
@@ -689,20 +711,37 @@ public class VideoStateController extends BasePlayerController {
 
         // Do I need to check that item isn't live? (state != null && !item.isLive)
         if (state != null) {
-            if (item.isLive) {
-                getPlayer().setPositionMs(isLiveJoin ? getLiveJoinMs(item, state.positionMs) : state.positionMs);
+            if (isLiveJoin) {
+                // The start of a segment: a keyframe
+                getPlayer().setPositionMs(getLiveJoinMs(item, state.positionMs));
             } else {
-                // From the keyframe before it, without decoding every frame to it first
-                getPlayer().setResumePositionMs(getBeforeEndMs(state.positionMs));
+                // From the keyframe before it, without decoding every frame to it first. A live stream's place in its window too:
+                // JKNY4QKW 19:27:52 decoded 132 frames in 3.8 s to a live restore 15.9 s before the end, from a chunk 1.6 s before it.
+                getPlayer().setResumePositionMs(item.isLive ? state.positionMs : getBeforeEndMs(state.positionMs));
             }
         }
 
-        if (!mIsPlayBlocked) {
-            boolean playEnabled = isPlayEnabled();
-            getPlayer().setPlayWhenReady(playEnabled);
-            if (!getPlayer().isOverlayShown()) {
-                getPlayer().showOverlay(!playEnabled);
-            }
+        restorePlayState();
+    }
+
+    /**
+     * The play state of the video loaded, and the controls if it's paused. While blocked (see blockPlay), once the last block lets go.
+     */
+    @VisibleForTesting
+    void restorePlayState() {
+        if (!mPlayBlocks.isEmpty()) {
+            mIsPlayStatePending = true;
+            return;
+        }
+
+        if (getPlayer() == null) {
+            return;
+        }
+
+        boolean playEnabled = isPlayEnabled();
+        getPlayer().setPlayWhenReady(playEnabled);
+        if (!getPlayer().isOverlayShown()) {
+            getPlayer().showOverlay(!playEnabled);
         }
     }
 
@@ -814,8 +853,29 @@ public class VideoStateController extends BasePlayerController {
         }
     }
 
-    public void blockPlay(boolean block) {
-        mIsPlayBlocked = block;
+    /**
+     * Blocks the play state restored at a load (see restorePlayState) for the owner, e.g. the AFR's hold for a mode switch, or lets go.
+     * Each owner's block is its own: one let go doesn't end another's. The play state skipped meanwhile, and the controls with it, are
+     * restored once the last lets go.<br/>
+     * FIX: a reload during the AFR's pause with the video paused came back without the controls: the load skipped them while blocked,
+     * and the AFR restored the play state only
+     */
+    public void blockPlay(String owner, boolean block) {
+        if (block) {
+            mPlayBlocks.add(owner);
+        } else if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty() && mIsPlayStatePending) {
+            mIsPlayStatePending = false;
+            restorePlayState();
+        }
+    }
+
+    /**
+     * Drops the owner's block without restoring a pending play state (e.g. when leaving the player or switching videos).
+     */
+    public void dropPlayBlock(String owner) {
+        if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty()) {
+            mIsPlayStatePending = false;
+        }
     }
 
     public boolean isPlayEnabled() {

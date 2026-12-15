@@ -4,8 +4,6 @@
     <string name="title_search">Vyhľadávanie</string>
     <string name="header_subscriptions">Odbery</string>
     <string name="header_history">História</string>
-    <string name="history_videos">História videí</string>
-    <string name="history_shorts">História Shorts</string>
     <string name="header_music">Hudba</string>
     <string name="header_news">Správy</string>
     <string name="header_gaming">Hry</string>
@@ -27,6 +25,8 @@
     <string name="video_max_quality">Auto (najvyššia kvalita)</string>
     <string name="audio_max_quality">Auto (najvyššia kvalita)</string>
     <string name="subtitles_disabled">Vypnuté</string>
+    <string name="subtitle_original">Pôvodný jazyk · %s</string>
+    <string name="subtitle_auto_dub">%s (automatický dabing)</string>
     <string name="auto_frame_rate">Automatická snímková frekvencia</string>
     <string name="frame_rate_correction">Opraviť fps: \n%s</string>
     <string name="category_background_playback">Prehrávanie na pozadí</string>
@@ -118,9 +118,12 @@
     <string name="open_channel">Otvoriť kanál</string>
     <string name="open_playlist">Otvoriť knižnicu</string>
     <string name="search_in_playlist">Hľadať v playliste</string>
-    <string name="search_in_history">Hľadať v histórii</string>
-    <string name="search_box_playlists">Hľadať v playlistoch</string>
+    <string name="search_box_playlists">Hľadať v playliste</string>
     <string name="search_box_history">Hľadať v histórii</string>
+    <string name="search_box_channels">Hľadať kanály</string>
+    <string name="search_box_subscriptions">Hľadať v odberoch</string>
+    <string name="search_box_watch_later">Hľadať v Pozrieť neskôr</string>
+    <string name="search_box_my_videos">Hľadať v mojich videách</string>
     <string name="not_interested">Nemám záujem</string>
     <string name="not_recommend_channel">Neodporúčať kanál</string>
     <string name="you_wont_see_this_video">Video bolo odstránené z odporúčaných</string>
@@ -378,6 +381,8 @@
     <string name="msg_servers_unreachable">Servery tohto videa sú teraz z tejto siete nedostupné. Skúšam znova…</string>
     <string name="msg_too_slow_for_format">Pripojenie (%s) je pre zvolenú kvalitu príliš pomalé. Zvoľte nižšiu, aby ste ho prehrali.</string>
     <string name="msg_too_slow_for_minimum">Pripojenie (%1$s) je príliš pomalé pre minimálne rozlíšenie (%2$s). Znížte ho v nastaveniach videa prehrávača, aby ste toto video prehrali.</string>
+    <string name="msg_drops_at_pick">Zvolená kvalita na tomto zariadení zahadzuje snímky (%s): namiesto nej sa prehráva nižšia. Vyberte ju znova, ak ju chcete ponechať.</string>
+    <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovedá, takže ho môže blokovať vaša sieť, proxy alebo VPN. Skúša sa znova…</string>
     <string name="msg_attestation_wall">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Skúste to neskôr.</string>
     <string name="video_preset_disabled">Bez video predvoľby</string>
     <string name="video_preset_enabled">Formát ďalšieho videa bude nastavený podľa video predvoľby</string>
@@ -1189,7 +1194,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Vypnúť titulky</string>
     <string name="lb_playback_controls_closed_captioning_enable">Zapnúť titulky</string>
     <string name="my_videos">Moje videá</string>
-    <string name="my_shorts">Moje Shorts</string>
     <string name="my_videos_shorts">Moje videá - Shorts</string>
     <string name="player_audio_focus">Zameranie zvuku (pozastaviť ak boli detekované iné prehrávače)</string>
     <string name="paid_content_notification">Upozornenie na platený obsah</string>
@@ -1450,6 +1454,8 @@
     <string name="mute_censored_words_desc">Stlmí slová, ktoré automatické titulky YouTube zobrazujú ako [ __ ], so zapnutými aj vypnutými titulkami. Len pri videách s automatickými titulkami.</string>
     <string name="subtitle_sentences">Jedna veta naraz</string>
     <string name="subtitle_sentences_desc">Ukazuje každú vetu celú, od jej začiatku po začiatok ďalšej. Automatické titulky bez interpunkcie sa delia v pauzách. Nie pri živých prenosoch.</string>
+    <string name="second_subtitles">Druhé titulky</string>
+    <string name="second_subtitles_failed">Druhé titulky sa nedajú načítať: %s</string>
     <string name="caption_styles">Farby a umiestnenie titulkov</string>
     <string name="caption_styles_desc">Ukazuje farby, kurzívu a umiestnenie titulkov, napríklad farbu pre každého hovoriaceho. Zapne sa samo pri titulkoch, ktoré ich majú.</string>
     <string name="player_end_screen">Zobraziť karty záverečnej obrazovky</string>

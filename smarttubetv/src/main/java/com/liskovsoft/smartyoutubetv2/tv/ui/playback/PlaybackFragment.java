@@ -42,10 +42,12 @@ import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
 import com.google.android.exoplayer2.ControlDispatcher;
 import com.google.android.exoplayer2.DefaultControlDispatcher;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
+import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.util.Util;
@@ -61,10 +63,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
@@ -136,6 +140,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final String SPEECH_BALLOON = "\uD83D\uDCAC";
     private VideoPlayerGlue mPlayerGlue;
     private SimpleExoPlayer mPlayer;
+    /**
+     * Why the player was last let go, while its video plays on (see Plays#onPlayerRemade), and when (elapsed realtime): null when it
+     * was closed, or made again since
+     */
+    @Nullable
+    private String mReleasedWhy;
+    private long mReleasedAtMs;
     private PlaybackPresenter mPlaybackPresenter;
     private ArrayObjectAdapter mRowsAdapter;
     private CustomListRowPresenter mRowPresenter;
@@ -147,6 +158,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private ExoPlayerController mExoPlayerController;
     private ExoPlayerInitializer mPlayerInitializer;
     private SubtitleManager mSubtitleManager;
+    /**
+     * The player let go had shown subtitles (see showSubtitles): the one made after it shows them at once (see createPlayerObjects)
+     */
+    private boolean mHadSubtitleManager;
     private DebugInfoManager mDebugInfoManager;
     private UriBackgroundManager mBackgroundManager;
     private RowsSupportFragment mRowsSupportFragment;
@@ -294,7 +309,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         super.onStop();
 
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(Plays.REMADE_SCREEN_STOPPED);
         }
     }
 
@@ -322,7 +337,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlaybackPresenter.onViewPaused();
 
         if (Util.SDK_INT <= 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(Plays.REMADE_SCREEN_PAUSED);
         }
 
         showHideWidgets(false); // PIP mode fix
@@ -362,7 +377,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     public void onFinish() {
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(null);
         }
 
         mPlaybackPresenter.onFinish();
@@ -372,6 +387,21 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (!isInPIP) {
             // Fix partially disappeared buttons after exit from PIP???
             notifyPlaybackRowChanged();
+
+            // Full screen again: the display may switch to the video's mode (see AutoFrameRateController#onPlayerShown). FIX: not for
+            // a PIP window closed (it's out of PIP too, not resumed): the playback was held for a window going away.
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null && isResumed()) {
+                afrController.onPlayerShown();
+            }
+        } else {
+            // FIX: into PIP: Android doesn't switch the display for it (see AutoFrameRateController#onPlayerHidden)
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null) {
+                afrController.onPlayerHidden();
+            }
         }
 
         updateCards(isControlsOverlayVisible());
@@ -525,7 +555,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        releasePlayer();
+        releasePlayer(Plays.REMADE_ENGINE_RESTART);
         // A start's restart tells its release apart from the player built after it
         VideoStarts.onEngineReleaseEnded();
         // Improve memory usage??? Player may hangs on a second after close
@@ -544,18 +574,26 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     /**
      * Internal method. Intended for enclosed Activity.
      */
-    public void maybeReleasePlayer() {
+    /**
+     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
+     */
+    public void maybeReleasePlayer(@Nullable String why) {
         if (isEngineBlocked()) {
             Log.d(TAG, "releasePlayer: Playback activity is blocked. Exiting...");
             return;
         }
 
-        releasePlayer();
+        releasePlayer(why);
     }
 
-    private void releasePlayer() {
+    /**
+     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
+     */
+    private void releasePlayer(@Nullable String why) {
         if (mPlayer != null) {
             Log.d(TAG, "releasePlayer: Start releasing player engine...");
+            mReleasedWhy = why;
+            mReleasedAtMs = SystemClock.elapsedRealtime();
             mPlaybackPresenter.onEngineReleased();
             destroyPlayerObjects();
         }
@@ -565,6 +603,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayer != null) {
             Log.d(TAG, "Skip player initialization.");
             return;
+        }
+
+        // Made again while its video plays: why it was let go, kept with the play (QNXHB8CA: three in a play, none told why)
+        if (mReleasedWhy != null) {
+            Plays.onPlayerRemade(mReleasedWhy, SystemClock.elapsedRealtime() - mReleasedAtMs);
+            mReleasedWhy = null;
         }
 
         createPlayerObjects();
@@ -619,6 +663,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // Fix access calls when player isn't initialized
         mExoPlayerController.release();
         mPlayer = null;
+        mHadSubtitleManager = mSubtitleManager != null;
         mSubtitleManager = null;
         if (mYouTubeOverlay != null) {
             mYouTubeOverlay
@@ -636,7 +681,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         createPlayerGlue();
 
-        //createSubtitleManager();
+        // Made when subtitles are first shown (see showSubtitles), which a restart of the engine doesn't do: onViewResumed doesn't
+        // come, and the subtitles stayed gone until a dialog closed
+        if (mHadSubtitleManager) {
+            createSubtitleManager();
+        }
 
         //createDebugManager();
 
@@ -673,6 +722,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mExoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer());
         mExoPlayerController.setAudioClockInfo(renderersFactory.getAudioClockInfo());
         renderersFactory.getSentenceSubtitles().setPlayer(mPlayer);
+        mExoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles());
     }
 
     /**
@@ -771,6 +821,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (mDebugInfoManager == null) {
             mDebugInfoManager = new DebugInfoManager(getView().findViewById(R.id.debug_view_group), mPlayer, mPlayerInitializer);
+            mDebugInfoManager.setVideoRenderer(mExoPlayerController.getVideoRenderer());
         }
     }
 
@@ -1491,6 +1542,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setVideoFrameRateHint(hint);
+        }
+    }
+
+    @Override
     public void openDash(InputStream dashManifest) {
         mExoPlayerController.openDash(dashManifest);
     }
@@ -1699,6 +1757,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void setSecondSubtitles(@Nullable Subtitle subtitle) {
+        mExoPlayerController.setSecondSubtitles(subtitle);
+    }
+
+    @Override
     public int getResizeMode() {
         return getResize();
     }
@@ -1743,7 +1806,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // Fix situations when engine didn't properly destroyed.
         // E.g. after closing dialogs.
-        releasePlayer();
+        releasePlayer(null);
 
         if (mPlaybackPresenter.getView() == this) {
             mPlaybackPresenter.onViewDestroyed();
@@ -1995,10 +2058,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             VideoGroupObjectAdapter videoGroupAdapter = new VideoGroupObjectAdapter(group, presenter);
 
             mVideoGroupAdapters.put(videoGroupId, videoGroupAdapter);
-            // Its last card hidden as in Watch later: no empty row is left, as after a removal (see removeSuggestions).
-            // Not another row with its id.
-            videoGroupAdapter.setOnEmptied(() -> {
-                if (mRowsAdapter == null || mVideoGroupAdapters.get(videoGroupId) != videoGroupAdapter) {
+            // Its last card hidden by the filters (e.g. a channel blocked): no empty row is left, as after a removal (see
+            // removeSuggestions). The suggestions of the next video come with their rows. Not another row with its id.
+            videoGroupAdapter.setOnFiltered(() -> {
+                if (mRowsAdapter == null || mVideoGroupAdapters.get(videoGroupId) != videoGroupAdapter || !videoGroupAdapter.isEmpty()) {
                     return;
                 }
 

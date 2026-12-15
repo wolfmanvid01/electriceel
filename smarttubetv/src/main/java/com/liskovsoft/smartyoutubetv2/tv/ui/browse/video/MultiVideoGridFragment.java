@@ -291,7 +291,8 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             return;
         }
 
-        if (group.isEmpty()) {
+        // Its videos all hidden: added still, to show them when the filters change
+        if (group.isEmpty() && !group.hasHiddenCards()) {
             return;
         }
 
@@ -348,6 +349,34 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
                 mGridAdapter1.filter(text);
             }
         });
+    }
+
+    /**
+     * The field that filters the channels by name is shown (UI setting): the search button of the title filters them too (see
+     * BrowseFragment.onSearchClicked)
+     */
+    public boolean isChannelsFilterShown() {
+        return mGridAdapter1 != null && mGridAdapter1.getHeader() instanceof SearchFieldCallback;
+    }
+
+    /**
+     * The text of the field that filters the channels, null without one
+     */
+    @Nullable
+    public String getChannelsFilter() {
+        return isChannelsFilterShown() ? ((SearchFieldCallback) mGridAdapter1.getHeader()).getText() : null;
+    }
+
+    /**
+     * As typed in the field that filters the channels: the ones whose name has the text (empty: all of them), the field showing it
+     */
+    public void setChannelsFilter(@Nullable String text) {
+        if (!isChannelsFilterShown()) {
+            return;
+        }
+
+        ((SearchFieldCallback) mGridAdapter1.getHeader()).onTextChanged(text != null ? text : "");
+        mGridAdapter1.notifyHeaderChanged();
     }
 
     @Override

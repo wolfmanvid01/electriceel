@@ -4,8 +4,6 @@
   <string name="title_search">搜索</string>
   <string name="header_subscriptions">订阅</string>
   <string name="header_history">历史记录</string>
-  <string name="history_videos">视频历史记录</string>
-  <string name="history_shorts">短视频历史记录</string>
   <string name="header_music">音乐</string>
   <string name="header_news">新闻</string>
   <string name="header_gaming">游戏</string>
@@ -27,6 +25,8 @@
   <string name="video_max_quality">自动（最高画质）</string>
   <string name="audio_max_quality">自动（最高音质）</string>
   <string name="subtitles_disabled">字幕已关闭</string>
+  <string name="subtitle_original">原始语言 · %s</string>
+  <string name="subtitle_auto_dub">%s (自动配音)</string>
   <string name="auto_frame_rate">自动帧率</string>
   <string name="frame_rate_correction">修复fps：\n%s</string>
   <string name="category_background_playback">后台播放</string>
@@ -113,9 +113,12 @@
   <string name="open_channel">打开频道</string>
   <string name="open_playlist">打开播放列表</string>
   <string name="search_in_playlist">在播放列表中搜索</string>
-  <string name="search_in_history">在历史记录中搜索</string>
   <string name="search_box_playlists">搜索播放列表</string>
   <string name="search_box_history">在历史记录中搜索</string>
+  <string name="search_box_channels">搜索频道</string>
+  <string name="search_box_subscriptions">在订阅中搜索</string>
+  <string name="search_box_watch_later">在稍后观看中搜索</string>
+  <string name="search_box_my_videos">在我的视频中搜索</string>
   <string name="not_interested">不感兴趣</string>
   <string name="not_recommend_channel">不推荐此频道</string>
   <string name="you_wont_see_this_video">已从推荐中移除此视频</string>
@@ -366,6 +369,8 @@
   <string name="msg_servers_unreachable">目前无法从此网络访问此视频的服务器。正在重试…</string>
   <string name="msg_too_slow_for_format">连接（%s）对所选画质来说太慢。请选择更低的画质来播放。</string>
   <string name="msg_too_slow_for_minimum">连接（%1$s）对最低分辨率（%2$s）来说太慢。请在播放器的视频设置中调低它来播放此视频。</string>
+  <string name="msg_drops_at_pick">所选画质在此设备上会丢帧（%s），已改为播放较低画质。再次选择即可保留。</string>
+  <string name="msg_server_unreachable">无法连接视频服务器：%s。YouTube 本身有响应，可能是你的网络、代理或 VPN 拦截了它。正在重试…</string>
   <string name="msg_attestation_wall">YouTube 在所有客户端上停止了此视频，以确认你不是机器人。请稍后再试。</string>
   <string name="video_preset_disabled">无预设</string>
   <string name="video_preset_enabled">下一个视频的格式将根据预设值设置</string>
@@ -1143,7 +1148,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">禁用CC字幕</string>
   <string name="lb_playback_controls_closed_captioning_enable">启用CC字幕</string>
   <string name="my_videos">我的视频</string>
-  <string name="my_shorts">我的短视频</string>
   <string name="my_videos_shorts">我的视频 - 短视频</string>
   <string name="player_audio_focus">音频聚焦（检测到其他播放器时暂停）</string>
   <string name="card_unlocalized_titles">未本地化的视频标题</string>
@@ -1387,6 +1391,8 @@
     <string name="mute_censored_words_desc">无论字幕是否开启，都将 YouTube 自动字幕显示为 [ __ ] 的词静音。仅适用于有自动字幕的视频。</string>
     <string name="subtitle_sentences">一次一句</string>
     <string name="subtitle_sentences_desc">完整显示每句话，从开始一直到下一句开始。没有标点的自动字幕会在停顿处分句。直播中不可用。</string>
+    <string name="second_subtitles">第二字幕</string>
+    <string name="second_subtitles_failed">无法加载第二字幕：%s</string>
     <string name="caption_styles">字幕颜色和位置</string>
     <string name="caption_styles_desc">显示字幕设定的颜色、斜体和位置，例如每位说话者一种颜色。字幕含有这些时自动开启。</string>
     <string name="player_end_screen">显示片尾卡片</string>

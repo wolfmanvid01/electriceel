@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager;
 
+import androidx.annotation.Nullable;
+import com.google.android.exoplayer2.text.Subtitle;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -80,6 +83,11 @@ public interface PlayerEngine extends PlayerConstants {
      * Mutes the sound during the ranges of the video that's open. Opening another video drops them.
      */
     void setMuteRanges(List<Range> ranges);
+    /**
+     * A second subtitle file shown under the first subtitles (see SecondSubtitles), null for none: one of the video that's open.
+     * Kept till another is set.
+     */
+    void setSecondSubtitles(@Nullable Subtitle subtitle);
     void setResizeMode(int mode);
     int getResizeMode();
     void setZoomPercents(int percents);
@@ -87,4 +95,11 @@ public interface PlayerEngine extends PlayerConstants {
     void setRotationAngle(int angle);
     void setVideoFlipEnabled(boolean enabled);
     void setVideoGravity(int gravity);
+    /**
+     * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none. Kept for the players
+     * created after, till the player is released.
+     */
+    default void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        // NOP
+    }
 }

@@ -18,11 +18,12 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 @SuppressLint("AppCompatCustomView")
-public class MarqueeTextViewCompat extends TextView {
+public class MarqueeTextViewCompat extends TextView implements ScreensaverManager.DimListener {
     /**
      * Unit: PX
      */
@@ -100,6 +101,10 @@ public class MarqueeTextViewCompat extends TextView {
     private boolean mAttached;
     private boolean mLaidOut;
     private boolean mIsMarqueeEnabled;
+    /**
+     * The dim of an idle screen covers the view (see ScreensaverManager#isDimmed)
+     */
+    private boolean mIsDimmed;
 
     public MarqueeTextViewCompat(Context context) {
         super(context);
@@ -504,7 +509,10 @@ public class MarqueeTextViewCompat extends TextView {
                 || !(isFocused() || isSelected())
                 || (!mAttached || !mLaidOut || !isShown())
                 // E.g. the player is open: nothing draws the text, so it shouldn't keep scrolling
-                || getWindowVisibility() != VISIBLE;
+                || getWindowVisibility() != VISIBLE
+                // Under the dim: the still text, as on the other cards, not one stopped mid-scroll (#203). It starts again from its
+                // first letter once the dim is gone, and nothing redraws the screen for it till then (#201).
+                || mIsDimmed;
     }
 
     private boolean isTextFullyVisible() {
@@ -512,6 +520,10 @@ public class MarqueeTextViewCompat extends TextView {
     }
 
     protected void updateMarquee() {
+        applyMarquee();
+    }
+
+    private void applyMarquee() {
         if (isStaticMode()) {
             mLeftX = 0f;
             stopScroll();
@@ -519,11 +531,32 @@ public class MarqueeTextViewCompat extends TextView {
             restartScroll();
         }
     }
+
+    /**
+     * Right away, not after the delay of a subclass's update (see TitleMarqueeTextViewCompat)
+     */
+    @Override
+    public void onDimChanged(boolean isDimmed) {
+        if (mIsDimmed == isDimmed) {
+            return;
+        }
+
+        boolean wasScrolling = !isStaticMode();
+        mIsDimmed = isDimmed;
+        applyMarquee();
+
+        if (wasScrolling) {
+            // The still text in place of the scrolling one. Back from the dim, the scrolling redraws it.
+            invalidate();
+        }
+    }
     
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         mAttached = true;
+        // Not told of a dim that already shows (see ScreensaverManager.DimListener)
+        mIsDimmed = ScreensaverManager.isDimmed();
     }
 
     @Override

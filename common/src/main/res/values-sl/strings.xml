@@ -4,8 +4,6 @@
   <string name="title_search">Išči</string>
   <string name="header_subscriptions">Naročnine</string>
   <string name="header_history">Zgodovina</string>
-  <string name="history_videos">Zgodovina videov</string>
-  <string name="history_shorts">Zgodovina Shorts</string>
   <string name="header_music">Glasba</string>
   <string name="header_news">Novice</string>
   <string name="header_gaming">Igre</string>
@@ -26,6 +24,8 @@
   <string name="video_max_quality">Avto (maks. kvaliteta)</string>
   <string name="audio_max_quality">Avto (maks. kvaliteta)</string>
   <string name="subtitles_disabled">Podnapisi so onemogočeni</string>
+  <string name="subtitle_original">Izvirni jezik · %s</string>
+  <string name="subtitle_auto_dub">%s (samodejna sinhronizacija)</string>
   <string name="auto_frame_rate">Samodejna frekvenca osveževanja</string>
   <string name="frame_rate_correction">Popravi fps:\n%s</string>
   <string name="category_background_playback">Predvajanje v ozadju</string>
@@ -188,9 +188,12 @@
   <string name="playback_queue_category_title">Čakalna vrsta za predvajanje</string>
   <string name="open_playlist">Odpri seznam predvajanja</string>
   <string name="search_in_playlist">Išči na seznamu predvajanja</string>
-  <string name="search_in_history">Išči v zgodovini</string>
-  <string name="search_box_playlists">Išči po seznamih predvajanja</string>
+  <string name="search_box_playlists">Išči na seznamu predvajanja</string>
   <string name="search_box_history">Išči v zgodovini</string>
+  <string name="search_box_channels">Išči kanale</string>
+  <string name="search_box_subscriptions">Išči v naročninah</string>
+  <string name="search_box_watch_later">Išči v Za poznejši ogled</string>
+  <string name="search_box_my_videos">Išči v mojih videih</string>
   <string name="repeat_mode_pause_alt">Neprekinjeno predvajaj samo videoposnetke s seznama predvajanja</string>
   <string name="subtitle_white_transparent">Beli</string>
   <string name="player_show_ending_time">Prikaži čas zaključka v nadzorni vrstici</string>
@@ -540,6 +543,8 @@
   <string name="msg_servers_unreachable">Strežniki tega videoposnetka trenutno niso dosegljivi iz tega omrežja. Poskušam znova…</string>
   <string name="msg_too_slow_for_format">Povezava (%s) je prepočasna za izbrano kakovost. Izberite nižjo, da ga predvajate.</string>
   <string name="msg_too_slow_for_minimum">Povezava (%1$s) je prepočasna za najmanjšo ločljivost (%2$s). Znižajte jo v nastavitvah videa predvajalnika, da predvajate ta videoposnetek.</string>
+  <string name="msg_drops_at_pick">Izbrana kakovost na tej napravi izgublja sličice (%s): namesto nje se predvaja nižja. Izberite jo znova, da jo obdržite.</string>
+  <string name="msg_server_unreachable">Strežnik videoposnetka ni dosegljiv: %s. Sam YouTube odgovarja, zato ga morda blokira vaše omrežje, proxy ali VPN. Poskušam znova…</string>
   <string name="msg_attestation_wall">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Poskusite znova pozneje.</string>
   <string name="video_preset_disabled">Brez prednastavitve</string>
   <string name="video_preset_enabled">Oblika naslednjega videa bo nastavljena glede na prednastavitev</string>
@@ -1019,6 +1024,8 @@
     <string name="mute_censored_words_desc">Utiša besede, ki jih samodejni podnapisi YouTuba prikažejo kot [ __ ], z vklopljenimi ali izklopljenimi podnapisi. Samo pri videoposnetkih s samodejnimi podnapisi.</string>
     <string name="subtitle_sentences">Ena poved naenkrat</string>
     <string name="subtitle_sentences_desc">Pokaže vsako poved celo, od njenega začetka do začetka naslednje. Samodejni podnapisi brez ločil se delijo ob premorih. Ne pri prenosih v živo.</string>
+    <string name="second_subtitles">Drugi podnapisi</string>
+    <string name="second_subtitles_failed">Drugih podnapisov ni mogoče naložiti: %s</string>
     <string name="caption_styles">Barve in položaj podnapisov</string>
     <string name="caption_styles_desc">Pokaže barve, ležeči tisk in položaje podnapisov, kot je barva za vsakega govorca. Vklopljeno samo od sebe za podnapise, ki jih imajo.</string>
     <string name="player_end_screen">Prikaži kartice končnega zaslona</string>
@@ -1282,7 +1289,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Onemogoči podnapise</string>
     <string name="lb_playback_controls_closed_captioning_enable">Omogoči podnapise</string>
     <string name="my_videos">Moji videi</string>
-    <string name="my_shorts">Moji Shorts</string>
     <string name="my_videos_shorts">Moji videi - Shorts</string>
     <string name="player_audio_focus">Zvočni fokus (premor, če so zaznani drugi predvajalniki)</string>
     <string name="paid_content_notification">Obvestilo o plačljivi vsebini</string>

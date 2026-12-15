@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService;
 
 import org.json.JSONObject;
@@ -159,6 +160,34 @@ public class VideoLoaderControllerTest {
         controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_EMPTY_FORMATS)).record();
 
         assertEquals("WEB", mLog.readAll().get(0).getJSONObject("details").getString("pickedClient"));
+    }
+
+    /**
+     * KZT4NKF7 #14, V621CS34 #2: moved to VISIONOS, the reload ran TV_SAMSUNG, and its failures didn't say why not VISIONOS. They say
+     * which client the video was moved to and what it answered.
+     */
+    @Test
+    public void aFailureAfterAMoveToAClientThatDidntRunSaysWhatItAnswered() throws Exception {
+        PlayingController controller = new PlayingController(video("--3Ga7i6XdE"));
+        ClientAttempts.clear("--3Ga7i6XdE");
+        ClientAttempts.record("--3Ga7i6XdE", ClientAttempts.Attempt.http("VISIONOS", 403));
+        ClientAttempts.record("--3Ga7i6XdE", ClientAttempts.Attempt.ok("TV_SAMSUNG"));
+        setField(controller, "mFormatVideoId", "--3Ga7i6XdE");
+        setField(controller, "mFormatClient", "TV_SAMSUNG");
+        setField(controller, "mPendingPick", "VISIONOS");
+        setField(controller, "mPendingPickVideoId", "--3Ga7i6XdE");
+
+        try {
+            controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR)).record();
+            // Where it was moved to ran: nothing more said
+            setField(controller, "mFormatClient", "VISIONOS");
+            controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR)).record();
+
+            assertEquals("VISIONOS http_403", mLog.readAll().get(0).getJSONObject("details").getString("movedClientFailed"));
+            assertFalse(mLog.readAll().get(1).has("details") && mLog.readAll().get(1).getJSONObject("details").has("movedClientFailed"));
+        } finally {
+            ClientAttempts.clear("--3Ga7i6XdE");
+        }
     }
 
     /**
@@ -564,6 +593,54 @@ public class VideoLoaderControllerTest {
         shadowOf(Looper.getMainLooper()).idle();
 
         assertTrue(opened[0] == video && video.fromReload);
+    }
+
+    /**
+     * DQCZYZHS #47: a 30 s wait's reload ran 14 s after the video played again, and restarted it. The reload at the end of a wait is
+     * dropped when the video plays before it; another reload isn't.
+     */
+    @Test
+    public void aWaitsReloadIsDroppedWhenTheVideoPlaysBeforeIt() {
+        Video video = video("_HIVkXSExo4");
+        int[] opened = {0};
+        PlaybackView player = stub(PlaybackView.class, Collections.<String, Object>singletonMap("isEngineInitialized", true));
+        TestController controller = new TestController(video) {
+            @Override
+            public PlaybackView getPlayer() {
+                return player;
+            }
+
+            @Override
+            protected PlayerEventListener getMainController() {
+                return (PlayerEventListener) Proxy.newProxyInstance(PlayerEventListener.class.getClassLoader(),
+                        new Class<?>[]{PlayerEventListener.class}, (proxy, method, args) -> {
+                            if ("onNewVideo".equals(method.getName())) {
+                                opened[0]++;
+                            }
+
+                            return method.getReturnType() == boolean.class ? false : null;
+                        });
+            }
+        };
+
+        controller.reloadVideoAfterWait(30_000, PlayerFailure.KIND_STALL);
+        idle(16_000);
+        assertTrue(controller.isFixPending());
+        assertTrue(controller.cancelWaitReload());
+        assertFalse(controller.isFixPending());
+        idle(30_000);
+        assertEquals(0, opened[0]);
+
+        controller.reloadVideo(5_000, PlayerFailure.KIND_STALL);
+        assertFalse("not a wait's", controller.cancelWaitReload());
+        idle(5_000);
+        assertEquals(1, opened[0]);
+
+        // Its time came: run
+        controller.reloadVideoAfterWait(5_000, PlayerFailure.KIND_STALL);
+        idle(5_000);
+        assertEquals(2, opened[0]);
+        assertFalse(controller.cancelWaitReload());
     }
 
     /**

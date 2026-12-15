@@ -4,8 +4,6 @@
   <string name="title_search">Cerca</string>
   <string name="header_subscriptions">Subscripcions</string>
   <string name="header_history">Història</string>
-  <string name="history_videos">Història de vídeos</string>
-  <string name="history_shorts">Història de Shorts</string>
   <string name="header_music">Música</string>
   <string name="header_news">Notícies</string>
   <string name="header_gaming">Jocs</string>
@@ -27,6 +25,8 @@
   <string name="video_max_quality">Automàtic (qualitat màxima)</string>
   <string name="audio_max_quality">Automàtic (qualitat màxima)</string>
   <string name="subtitles_disabled">Subtítols desactivats</string>
+  <string name="subtitle_original">Idioma original · %s</string>
+  <string name="subtitle_auto_dub">%s (doblatge automàtic)</string>
   <string name="auto_frame_rate">Velocitat de fotogrames automàtica</string>
   <string name="frame_rate_correction">Corregir fps: \n %s</string>
   <string name="category_background_playback">Reproducció de fons</string>
@@ -113,9 +113,12 @@
   <string name="open_channel">Obrir Canal</string>
   <string name="open_playlist">Obre la llista de reproducció</string>
   <string name="search_in_playlist">Cerca a la llista de reproducció</string>
-  <string name="search_in_history">Cerca a l\'historial</string>
-  <string name="search_box_playlists">Cerca llistes de reproducció</string>
+  <string name="search_box_playlists">Cerca a la llista de reproducció</string>
   <string name="search_box_history">Cerca a l\'historial</string>
+  <string name="search_box_channels">Cerca canals</string>
+  <string name="search_box_subscriptions">Cerca a les subscripcions</string>
+  <string name="search_box_watch_later">Cerca a Mira-ho més tard</string>
+  <string name="search_box_my_videos">Cerca als meus vídeos</string>
   <string name="not_interested">No m\'interesa</string>
   <string name="you_wont_see_this_video">El vídeo s\'ha suprimit dels recomanats</string>
   <string name="settings_search">Cerca</string>
@@ -364,6 +367,8 @@
   <string name="msg_servers_unreachable">Els servidors d\'aquest vídeo no són accessibles des d\'aquesta xarxa ara mateix. Tornant-ho a provar…</string>
   <string name="msg_too_slow_for_format">La connexió (%s) és massa lenta per a la qualitat triada. Tria\'n una de més baixa per reproduir-lo.</string>
   <string name="msg_too_slow_for_minimum">La connexió (%1$s) és massa lenta per a la resolució mínima (%2$s). Abaixa-la a la configuració de vídeo del reproductor per reproduir aquest vídeo.</string>
+  <string name="msg_drops_at_pick">La qualitat triada perd fotogrames en aquest dispositiu (%s): se\'n reprodueix una d\'inferior. Torneu-la a triar per mantenir-la.</string>
+  <string name="msg_server_unreachable">No es pot accedir al servidor del vídeo: %s. YouTube sí que respon, així que la vostra xarxa, un servidor intermediari o una VPN el poden estar bloquejant. S\'està tornant a provar…</string>
   <string name="msg_attestation_wall">YouTube ha aturat aquest vídeo a tots els clients per comprovar que no ets un bot. Torna-ho a provar més tard.</string>
   <string name="video_preset_disabled">Sense preajust</string>
   <string name="video_preset_enabled">El format del següent vídeo s\'establirà segons el valor predefinit</string>
@@ -1210,7 +1215,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Desactiva els subtítols</string>
   <string name="lb_playback_controls_closed_captioning_enable">Activa els subtítols</string>
   <string name="my_videos">Els meus vídeos</string>
-  <string name="my_shorts">Els meus Shorts</string>
   <string name="my_videos_shorts">Els meus vídeos - Curts</string>
   <string name="player_audio_focus">Focus d\'àudio (pausa si es detecten altres reproductors)</string>
   <string name="paid_content_notification">Notificació de contingut de pagament</string>
@@ -1407,6 +1411,8 @@
     <string name="mute_censored_words_desc">Silencia les paraules que els subtítols automàtics de YouTube mostren com a [ __ ], amb els subtítols activats o no. Només en vídeos amb subtítols automàtics.</string>
     <string name="subtitle_sentences">Una frase cada vegada</string>
     <string name="subtitle_sentences_desc">Mostra cada frase sencera, des que comença fins que comença la següent. Els subtítols automàtics sense puntuació es tallen a les pauses. No en directes.</string>
+    <string name="second_subtitles">Subtítols secundaris</string>
+    <string name="second_subtitles_failed">No es poden carregar els subtítols secundaris: %s</string>
     <string name="caption_styles">Colors i posició dels subtítols</string>
     <string name="caption_styles_desc">Mostra els colors, la cursiva i les posicions dels subtítols, com un color per parlant. S\'activa sol als subtítols que en tenen.</string>
     <string name="player_end_screen">Mostra les targetes de pantalla final</string>

@@ -4,8 +4,6 @@
   <string name="title_search">Αναζήτηση</string>
   <string name="header_subscriptions">Εγγραφές</string>
   <string name="header_history">Ιστορικό</string>
-  <string name="history_videos">Ιστορικό βίντεο</string>
-  <string name="history_shorts">Ιστορικό Shorts</string>
   <string name="header_music">Μουσική</string>
   <string name="header_news">Ειδήσεις</string>
   <string name="header_gaming">Παιχνίδια</string>
@@ -26,6 +24,8 @@
   <string name="video_max_quality">Αυτόματα (μεγ. ποιότητα)</string>
   <string name="audio_max_quality">Αυτόματα (μεγ. ποιότητα)</string>
   <string name="subtitles_disabled">Οι υπότιτλοι απενεργοποιήθηκαν</string>
+  <string name="subtitle_original">Αρχική γλώσσα · %s</string>
+  <string name="subtitle_auto_dub">%s (αυτόματη μεταγλώττιση)</string>
   <string name="auto_frame_rate">Αυτόματος Ρυθμός Καρέ</string>
   <string name="frame_rate_correction">Διόρθωση fps:\n%s</string>
   <string name="category_background_playback">Αναπαραγωγή στο παρασκήνιο</string>
@@ -354,6 +354,8 @@
   <string name="msg_servers_unreachable">Οι διακομιστές αυτού του βίντεο δεν είναι προσβάσιμοι από αυτό το δίκτυο αυτή τη στιγμή. Νέα προσπάθεια…</string>
   <string name="msg_too_slow_for_format">Η σύνδεση (%s) είναι πολύ αργή για την ποιότητα που επιλέξατε. Επιλέξτε χαμηλότερη για να το αναπαράγετε.</string>
   <string name="msg_too_slow_for_minimum">Η σύνδεση (%1$s) είναι πολύ αργή για την ελάχιστη ανάλυση (%2$s). Μειώστε την στις ρυθμίσεις βίντεο της αναπαραγωγής για να δείτε αυτό το βίντεο.</string>
+  <string name="msg_drops_at_pick">Η επιλεγμένη ποιότητα χάνει καρέ σε αυτή τη συσκευή (%s): αναπαράγεται μια χαμηλότερη. Επιλέξτε την ξανά για να την κρατήσετε.</string>
+  <string name="msg_server_unreachable">Ο διακομιστής του βίντεο δεν είναι προσβάσιμος: %s. Το ίδιο το YouTube απαντά, οπότε ίσως τον μπλοκάρει το δίκτυό σας, ένας διακομιστής μεσολάβησης ή ένα VPN. Νέα προσπάθεια…</string>
   <string name="msg_attestation_wall">Το YouTube σταμάτησε αυτό το βίντεο σε όλα τα προγράμματα-πελάτες για να ελέγξει ότι δεν είστε bot. Δοκιμάστε ξανά αργότερα.</string>
   <string name="video_preset_disabled">Χωρίς προ-ρύθμιση</string>
   <string name="video_preset_enabled">Η μορφή του βίντεο θα καθοριστεί από την προ-ρύθμιση</string>
@@ -731,9 +733,12 @@
   <string name="playback_queue_category_title">Ουρά αναπαραγωγής</string>
   <string name="open_playlist">Άνοιγμα λίστας αναπαραγωγής</string>
   <string name="search_in_playlist">Αναζήτηση στη λίστα αναπαραγωγής</string>
-  <string name="search_in_history">Αναζήτηση στο ιστορικό</string>
-  <string name="search_box_playlists">Αναζήτηση στις λίστες</string>
+  <string name="search_box_playlists">Αναζήτηση στη λίστα αναπαραγωγής</string>
   <string name="search_box_history">Αναζήτηση στο ιστορικό</string>
+  <string name="search_box_channels">Αναζήτηση καναλιών</string>
+  <string name="search_box_subscriptions">Αναζήτηση στις εγγραφές</string>
+  <string name="search_box_watch_later">Αναζήτηση στα «Παρακολούθηση αργότερα»</string>
+  <string name="search_box_my_videos">Αναζήτηση στα βίντεό μου</string>
   <string name="repeat_mode_pause_alt">Συνεχόμενη αναπαραγωγή μόνο στα βίντεο της λίστας αναπαραγωγής</string>
   <string name="subtitle_white_transparent">Λευκό σε διαφανές φόντο</string>
   <string name="player_show_ending_time">Εμφάνιση ώρας λήξης στη μπάρα ελέγχου</string>
@@ -1175,7 +1180,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Απενεργοποίηση Λεζάντων</string>
   <string name="lb_playback_controls_closed_captioning_enable">Ενεργοποίηση Λεζάντων</string>
   <string name="my_videos">Τα βίντεό μου</string>
-  <string name="my_shorts">Τα Shorts μου</string>
   <string name="my_videos_shorts">Τα βίντεό μου - Shorts</string>
   <string name="player_audio_focus">Εστίαση ήχου (παύση αν ανιχνευθούν άλλα προγράμματα αναπαραγωγής)</string>
   <string name="paid_content_notification">Ειδοποίηση περιεχομένου επί πληρωμή</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Κάνει σίγαση στις λέξεις που οι αυτόματοι υπότιτλοι του YouTube δείχνουν ως [ __ ], με τους υπότιτλους ενεργούς ή όχι. Μόνο σε βίντεο με αυτόματους υπότιτλους.</string>
     <string name="subtitle_sentences">Μία πρόταση κάθε φορά</string>
     <string name="subtitle_sentences_desc">Δείχνει κάθε πρόταση ολόκληρη, από την αρχή της ως την επόμενη. Οι αυτόματοι υπότιτλοι χωρίς στίξη χωρίζονται στις παύσεις. Όχι σε ζωντανές μεταδόσεις.</string>
+    <string name="second_subtitles">Δεύτεροι υπότιτλοι</string>
+    <string name="second_subtitles_failed">Δεν είναι δυνατή η φόρτωση των δεύτερων υποτίτλων: %s</string>
     <string name="caption_styles">Χρώματα και θέση υποτίτλων</string>
     <string name="caption_styles_desc">Δείχνει τα χρώματα, τα πλάγια και τις θέσεις των υποτίτλων, όπως ένα χρώμα ανά ομιλητή. Ενεργό από μόνο του όταν οι υπότιτλοι τα έχουν.</string>
     <string name="player_end_screen">Εμφάνιση καρτών τελικής οθόνης</string>

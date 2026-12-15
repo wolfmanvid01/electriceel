@@ -85,6 +85,11 @@ public final class FormatAttempts {
      */
     public static final String REASON_LOWERED = "lowered";
     /**
+     * A higher format the app picked in the player that plays, back toward the one a lowering for the line's speed went down from, the
+     * line keeping up with it again (see ErrorFixerController#checkRaise)
+     */
+    public static final String REASON_RAISED = "raised";
+    /**
      * A reason told before the tracks change (see #onSelected) is theirs this long: a pick of the formats playing changes nothing
      */
     private static final long SELECTED_REASON_MS = 10_000;
@@ -162,6 +167,17 @@ public final class FormatAttempts {
     private static final long LONG_PLAY_MS = 10 * 60_000;
     private static final int LONG_PLAY_FAST_RATIO = 3;
     /**
+     * Of #isFastOverLongPlay: how many times faster than the format's average bitrate its loads came over its long play
+     */
+    private static final float LONG_PLAY_FAST_ENOUGH_RATIO = 1.5f;
+    /**
+     * Of #isFastOverLongPlay: a shorter play, this long or more, on loads this many times faster than the format's average bitrate, its
+     * own or the ones of the responses before a crawl cut (see #onCrawlCut). KQTV8EAX #1-#2: 4K crawled after 90 s and 3.5 min on a line
+     * proven at 36 and 52 Mbps (2 and 1.9 times its bitrate, the attempt's own 1.8 times in #2), lowered for the rest of the video.
+     */
+    private static final long SHORT_PLAY_MS = 60_000;
+    private static final float SHORT_PLAY_FAST_RATIO = 1.75f;
+    /**
      * Buffering, a load in flight with no byte for this long has stopped (see #isLoadStopped)
      */
     @VisibleForTesting
@@ -228,6 +244,10 @@ public final class FormatAttempts {
     private static final long CRAWL_CUTS_TOLD_MS = 2 * 60_000;
     private static final int MAX_CRAWL_CUTS_KEPT = 8;
     /**
+     * A crawl cut's load of the video (see #onCrawlCut): the responses before it tell the line's speed against the video's bitrate
+     */
+    public static final String LOAD_VIDEO_CHUNK = "video chunk";
+    /**
      * Why the next other formats are played (see #onSelected), and when it was told: null for none
      */
     @Nullable
@@ -247,6 +267,10 @@ public final class FormatAttempts {
      * the video began
      */
     private static long sLastLoadEndMs = -1;
+    /**
+     * How many segments of a track brought media, of any video, since the app began (see #getMediaLoads)
+     */
+    private static long sMediaLoads;
     private static long sPreparedMs = -1;
     /**
      * The decoders the player has (see #onDecoder), and the codec family of the formats they were made for (e.g. "avc", "opus"): the
@@ -403,13 +427,19 @@ public final class FormatAttempts {
          * Of its server, as an attempt's hosts: -1 when not known
          */
         final int server;
+        /**
+         * What it did of the stream's session, e.g. "asked" (see CrawlCutDataSource#SESSION_RENEWAL_ASKED), null for nothing
+         */
+        @Nullable
+        final String sessionRenewal;
 
-        CrawlCut(long atMs, @Nullable String load, long kbps, long provenKbps, int server) {
+        CrawlCut(long atMs, @Nullable String load, long kbps, long provenKbps, int server, @Nullable String sessionRenewal) {
             this.atMs = atMs;
             this.load = load;
             this.kbps = kbps;
             this.provenKbps = provenKbps;
             this.server = server;
+            this.sessionRenewal = sessionRenewal;
         }
     }
 
@@ -614,8 +644,11 @@ public final class FormatAttempts {
      * @param kbps how fast it came over its last seconds
      * @param provenKbps how fast the responses before it came
      * @param host its server's
+     * @param sessionRenewal what it did of the SABR stream's session: "asked" (a new one asked for, its next host having crawled too),
+     *                       "moved" (its rest asked with the one swapped in since it was asked), null for nothing
      */
-    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host) {
+    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host,
+                                  @Nullable String sessionRenewal) {
         if (sVideoId == null) {
             return;
         }
@@ -626,7 +659,7 @@ public final class FormatAttempts {
             last.crawlCuts++;
         }
 
-        sCrawlCuts.addLast(new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host)));
+        sCrawlCuts.addLast(new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host), sessionRenewal));
 
         while (sCrawlCuts.size() > MAX_CRAWL_CUTS_KEPT) {
             sCrawlCuts.removeFirst();
@@ -839,6 +872,10 @@ public final class FormatAttempts {
             sLastLoadEndMs = sClock.now();
         }
 
+        if ((isVideo || isAudio) && hasMedia && bytes > 0) {
+            sMediaLoads++;
+        }
+
         Attempt last = getLast();
 
         if (last == null) {
@@ -943,6 +980,11 @@ public final class FormatAttempts {
                 item.put("kbps", cut.kbps);
                 item.put("provenKbps", cut.provenKbps);
                 item.put("server", cut.server > 0 ? cut.server : JSONObject.NULL);
+
+                if (cut.sessionRenewal != null) {
+                    item.put("sessionRenewal", cut.sessionRenewal);
+                }
+
                 result.put(item);
             }
         } catch (JSONException e) {
@@ -1055,6 +1097,49 @@ public final class FormatAttempts {
     }
 
     /**
+     * The format tried stalls now: it had played, and its buffering isn't a seek's (see #onBuffering)
+     */
+    public static boolean isStalling() {
+        Attempt last = getLast();
+
+        return last != null && last.stallSince >= 0;
+    }
+
+    /**
+     * The format tried's segments came slower than it plays lately, as far as the last 30 s tell (a load in flight counts), after a
+     * response of its video crawled and was cut (see CrawlCutDataSource) in the last CRAWL_CUTS_TOLD_MS, the responses before that one
+     * having come LONG_PLAY_FAST_ENOUGH_RATIO times faster than the format plays or more: the line proved fast, and its loads crawl, a
+     * connection's or a session's (see ErrorFixerController#applyStallStartCrawlReload, #isCrawlAfterFastPlay). Unlike
+     * #isFastOverLongPlay, after any time played.
+     * KQTV8EAX #1: 1m30s into a 17.0 Mbps 4K, cuts at 5.3 and 1.9 Mbps after responses at 36.4 Mbps; #2: 3m32s into a 26.4 Mbps 4K60,
+     * cuts at 5.5 and 1.85 Mbps after 49-52 Mbps. False when unknown.
+     */
+    public static boolean isCrawlOnFastLine() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (last == null || neededKbps <= 0) {
+            return false;
+        }
+
+        long now = sClock.now();
+        long throughputKbps = getRecentThroughputKbps(last, now);
+
+        if (throughputKbps < 0 || throughputKbps >= neededKbps) {
+            return false;
+        }
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs <= CRAWL_CUTS_TOLD_MS && LOAD_VIDEO_CHUNK.equals(cut.load)
+                    && cut.provenKbps >= neededKbps * LONG_PLAY_FAST_ENOUGH_RATIO) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The format tried has played LONG_PLAY_MS or more, and its segments came LONG_PLAY_FAST_RATIO times faster than it plays or more
      * over all of that: slower than it plays now (see #isTooSlow), the stream slowed, not the line (see
      * ErrorFixerController#onHealthFailure). AQ20EQG9 #1, QC3559PG #1-#2: 25.5 and 21 Mbps over 45 min and 2.5 h of a 4.3 Mbps
@@ -1069,6 +1154,62 @@ public final class FormatAttempts {
         }
 
         return last.loadedBytes * 8 / last.loadMs >= (long) neededKbps * LONG_PLAY_FAST_RATIO;
+    }
+
+    /**
+     * The format tried has played LONG_PLAY_MS or more, its segments coming LONG_PLAY_FAST_ENOUGH_RATIO times faster than its average
+     * bitrate or more over all of that, at the playback's speed: a load that crawls now is one connection's, not the line's (see
+     * ErrorFixerController#isCrawlAfterFastPlay). P7RH14PQ #1: 43.6 Mbps over 13m28s of an 18.6 Mbps 4K, then one load at 240 kbps,
+     * lowered to 360p; the user put 4K back and it played at 17 Mbps. 8PPXEJY1 #2: 7.9 Mbps of a 1.8 Mbps 1080p, then one load of
+     * 2.67 MB in 15.5 s, lowered to 360p, which loaded at 14.8 Mbps. Unlike #isSlowedAfterLongPlay, not against the recent segments'
+     * bitrate, which a crawl's few segments make. A shorter play, of SHORT_PLAY_MS or more, on loads SHORT_PLAY_FAST_RATIO times faster,
+     * the attempt's or the ones before a recent crawl cut (KQTV8EAX #1-#2). False when unknown.
+     */
+    public static boolean isFastOverLongPlay() {
+        Attempt last = getLast();
+        long playedMs = getPlayedMs();
+
+        if (last == null || playedMs < SHORT_PLAY_MS) {
+            return false;
+        }
+
+        int averageKbps = last.videoAverageKbps > 0 ? last.videoAverageKbps : last.videoBitrateKbps;
+        float speed = PlaybackSpeed.get();
+        float neededKbps = averageKbps * (speed > 0 ? speed : 1);
+        long attemptKbps = last.loadMs > 0 ? last.loadedBytes * 8 / last.loadMs : -1;
+
+        if (averageKbps <= 0) {
+            return false;
+        }
+
+        if (playedMs >= LONG_PLAY_MS && attemptKbps >= neededKbps * LONG_PLAY_FAST_ENOUGH_RATIO) {
+            return true;
+        }
+
+        return Math.max(attemptKbps, getRecentProvenKbps(sClock.now())) >= neededKbps * SHORT_PLAY_FAST_RATIO;
+    }
+
+    /**
+     * How fast the responses before the crawl cuts of the last CRAWL_CUTS_TOLD_MS came, the most of them: -1 for none
+     */
+    private static long getRecentProvenKbps(long now) {
+        long result = -1;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs <= CRAWL_CUTS_TOLD_MS && cut.provenKbps > result) {
+                result = cut.provenKbps;
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * How many segments of a track brought media so far, of any video: one more since a moment means the player loaded media since
+     * (see ErrorFixerController#applySabrProtocolErrorAction)
+     */
+    public static long getMediaLoads() {
+        return sMediaLoads;
     }
 
     /**

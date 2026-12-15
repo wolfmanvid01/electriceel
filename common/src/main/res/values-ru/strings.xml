@@ -4,8 +4,6 @@
     <string name="header_home">Главная</string>
     <string name="header_subscriptions">Подписки</string>
     <string name="header_history">История</string>
-    <string name="history_videos">История видео</string>
-    <string name="history_shorts">История Shorts</string>
     <string name="header_music">Музыка</string>
     <string name="header_news">Новости</string>
     <string name="header_gaming">Видеоигры</string>
@@ -26,6 +24,8 @@
     <string name="video_max_quality">Авто (макс. качество)</string>
     <string name="audio_max_quality">Авто (макс. качество)</string>
     <string name="subtitles_disabled">Субтитры отключены</string>
+    <string name="subtitle_original">Язык оригинала · %s</string>
+    <string name="subtitle_auto_dub">%s (автодубляж)</string>
     <string name="auto_frame_rate">Auto Frame Rate</string>
     <string name="frame_rate_correction">Исправлять fps:\n%s</string>
     <string name="category_background_playback">Фоновое воспроизведение</string>
@@ -118,9 +118,12 @@
     <string name="open_channel">Перейти на канал</string>
     <string name="open_playlist">Открыть плейлист</string>
     <string name="search_in_playlist">Поиск в плейлисте</string>
-    <string name="search_in_history">Поиск в истории</string>
-    <string name="search_box_playlists">Поиск в плейлистах</string>
+    <string name="search_box_playlists">Поиск в плейлисте</string>
     <string name="search_box_history">Поиск в истории</string>
+    <string name="search_box_channels">Поиск каналов</string>
+    <string name="search_box_subscriptions">Поиск в подписках</string>
+    <string name="search_box_watch_later">Поиск в «Смотреть позже»</string>
+    <string name="search_box_my_videos">Поиск в ваших видео</string>
     <string name="not_interested">Не рекомендовать</string>
     <string name="not_recommend_channel">Не рекомендовать канал</string>
     <string name="you_wont_see_this_video">Это видео больше не появится в рекомендациях</string>
@@ -378,6 +381,8 @@
     <string name="msg_servers_unreachable">Серверы этого видео сейчас недоступны из этой сети. Повторная попытка…</string>
     <string name="msg_too_slow_for_format">Соединение (%s) слишком медленное для выбранного качества. Выберите качество ниже, чтобы воспроизвести видео.</string>
     <string name="msg_too_slow_for_minimum">Соединение (%1$s) слишком медленное для минимального разрешения (%2$s). Понизьте его в настройках видео плеера, чтобы воспроизвести это видео.</string>
+    <string name="msg_drops_at_pick">Выбранное качество теряет кадры на этом устройстве (%s): вместо него воспроизводится качество ниже. Выберите его снова, чтобы оставить.</string>
+    <string name="msg_server_unreachable">Сервер видео недоступен: %s. Сам YouTube отвечает, поэтому его может блокировать ваша сеть, прокси или VPN. Повторная попытка…</string>
     <string name="msg_attestation_wall">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Попробуйте позже.</string>
     <string name="video_preset_disabled">Без профиля</string>
     <string name="video_preset_enabled">Формат следующего видео будет установлен в соответствии с профилем</string>
@@ -1216,7 +1221,6 @@
     <string name="playlists_rows">Отображать раздел Плейлисты в виде строк</string>
     <string name="import_subscriptions_group">Импортировать</string>
     <string name="my_videos">Ваши видео</string>
-    <string name="my_shorts">Ваши Shorts</string>
     <string name="my_videos_shorts">Ваши видео - Shorts</string>
     <string name="player_audio_focus">Аудиофокус (пауза, если обнаружены другие плееры)</string>
     <string name="paid_content_notification">Уведомление о платном содержимом</string>
@@ -1453,6 +1457,8 @@
     <string name="mute_censored_words_desc">Заглушает слова, которые автоматические субтитры YouTube показывают как [ __ ], с субтитрами и без. Только для видео с автоматическими субтитрами.</string>
     <string name="subtitle_sentences">По одному предложению</string>
     <string name="subtitle_sentences_desc">Показывает каждое предложение целиком, от его начала до начала следующего. Автосубтитры без пунктуации делятся по паузам. Не для трансляций.</string>
+    <string name="second_subtitles">Вторые субтитры</string>
+    <string name="second_subtitles_failed">Не удаётся загрузить вторые субтитры: %s</string>
     <string name="caption_styles">Цвета и положение субтитров</string>
     <string name="caption_styles_desc">Показывает цвета, курсив и положение субтитров, например свой цвет для каждого говорящего. Включается само для субтитров, где они есть.</string>
     <string name="player_end_screen">Показывать конечные заставки</string>

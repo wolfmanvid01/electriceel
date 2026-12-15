@@ -290,6 +290,10 @@ public final class VideoStarts {
      */
     static final String STAGE_CLIENT_REASON = "client reason";
     /**
+     * A moment: the video starts no higher than a lowering for the line's speed went to a short while before (see #onLineCap)
+     */
+    static final String STAGE_LINE_CAP = "line cap";
+    /**
      * Moments: the user paused or played while it started, "not ready" when the player wasn't (see #onPlayerState)
      */
     static final String STAGE_PAUSE = "pause";
@@ -318,6 +322,10 @@ public final class VideoStarts {
      */
     public static final String MODE_SWITCH_REPORTED = "reported";
     public static final String MODE_SWITCH_TIMED_OUT = "timed out";
+    /**
+     * Made by the system for the surface's frame rate before the app asked for it (see AutoFrameRateController#onSystemSwitchMade)
+     */
+    public static final String MODE_SWITCH_BY_SYSTEM = "made by the system";
     private static final int MAX_MODE_REPORTS = 3;
     private static final String APP_PACKAGE = "com.liskovsoft.smartyoutubetv2.";
     /**
@@ -648,6 +656,11 @@ public final class VideoStarts {
     private static final class Timer {
         final String videoId;
         final String trigger;
+        /**
+         * Where it was opened from (see VideoStart#origin), null for none
+         */
+        @Nullable
+        String origin;
         final long t0;
         final long ts;
         final boolean isFirstOfRun;
@@ -879,6 +892,10 @@ public final class VideoStarts {
         CronetManager.setRequestFinishedListener(Connections::onRequestFinished);
         // Each /next as it went, kept with its play
         NextRequests.init();
+        // Which Rx task held the main thread (see MainThreadHolds)
+        MainThreadRxTasks.install();
+        // When and how the run's client changed (see VideoLoaderController#describeClientReason)
+        RunClient.init();
         Plays.init(context);
     }
 
@@ -892,6 +909,13 @@ public final class VideoStarts {
      * @param trigger see VideoStart#TRIGGER_OPEN
      */
     public static void start(String videoId, String trigger) {
+        start(videoId, trigger, null);
+    }
+
+    /**
+     * @param origin of a video opened from a row or a grid, its kind (see VideoStart#originOf), null for none
+     */
+    public static void start(String videoId, String trigger, @Nullable String origin) {
         // The services aren't told the one before is over, then a start again: a poToken refresh put off would run in between
         sIsReplacing = true;
 
@@ -927,6 +951,7 @@ public final class VideoStarts {
 
         sTimer = new Timer(videoId, actual, t0, sWallClock.now() - (now - t0), isFirstOfRun,
                 processStart > 0 && t0 >= processStart ? t0 - processStart : -1);
+        sTimer.origin = origin;
         updateStartInProgress();
 
         if (t0 != now) {
@@ -1184,6 +1209,21 @@ public final class VideoStarts {
             long now = sClock.now();
             formats.children.add(new VideoStart.Stage(STAGE_CLIENT_REASON, reason, 1, now, now));
         }
+    }
+
+    /**
+     * The video starts no higher than a lowering for the line's speed went to (see ErrorFixerController#applyLineCap), e.g. "1080p30
+     * vp9, lowered 3 min ago": a moment. 0X2AC3EJ: a capped start read as a lower format with no reason.
+     */
+    public static void onLineCap(@Nullable String videoId, String detail) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null) {
+            return;
+        }
+
+        long now = sClock.now();
+        timer.open(STAGE_LINE_CAP, detail, now).endMs = now;
     }
 
     /**
@@ -2562,9 +2602,12 @@ public final class VideoStarts {
         // and nothing said why)
         JSONObject previousExit = timer.isFirstOfRun && !isLookedAt ? getPreviousExitSafely() : null;
 
-        return new VideoStart(timer.ts, timer.videoId, timer.trigger, timer.isFirstOfRun, timer.sinceProcessStartMs, timer.client,
-                timer.protocol, timer.engine, timer.isCached, outcome, endMs - timer.t0, stages, timer.positionMs, timer.video,
+        VideoStart start = new VideoStart(timer.ts, timer.videoId, timer.trigger, timer.isFirstOfRun, timer.sinceProcessStartMs,
+                timer.client, timer.protocol, timer.engine, timer.isCached, outcome, endMs - timer.t0, stages, timer.positionMs, timer.video,
                 timer.videoBitrateKbps, warmUps, state, timer.reason, previousExit);
+        start.origin = timer.origin;
+
+        return start;
     }
 
     @Nullable

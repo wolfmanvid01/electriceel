@@ -4,8 +4,6 @@
     <string name="title_search">Search</string>
     <string name="header_subscriptions">Subscriptions</string>
     <string name="header_history">History</string>
-    <string name="history_videos">Videos History</string>
-    <string name="history_shorts">Shorts History</string>
     <string name="header_music">Music</string>
     <string name="header_news">News</string>
     <string name="header_gaming">Gaming</string>
@@ -27,6 +25,8 @@
     <string name="video_max_quality">Auto (max quality)</string>
     <string name="audio_max_quality">Auto (max quality)</string>
     <string name="subtitles_disabled">Subtitles disabled</string>
+    <string name="subtitle_original">Original language · %s</string>
+    <string name="subtitle_auto_dub">%s (auto-dub)</string>
     <string name="auto_frame_rate">Auto Frame Rate</string>
     <string name="frame_rate_correction">Fix fps:\n%s</string>
     <string name="category_background_playback">Background playback</string>
@@ -119,9 +119,12 @@
     <string name="open_channel">Open channel</string>
     <string name="open_playlist">Open playlist</string>
     <string name="search_in_playlist">Search in playlist</string>
-    <string name="search_in_history">Search in history</string>
-    <string name="search_box_playlists">Search playlists</string>
+    <string name="search_box_playlists">Search playlist</string>
     <string name="search_box_history">Search history</string>
+    <string name="search_box_channels">Search channels</string>
+    <string name="search_box_subscriptions">Search subscriptions</string>
+    <string name="search_box_watch_later">Search Watch later</string>
+    <string name="search_box_my_videos">Search My videos</string>
     <string name="not_interested">Not interested</string>
     <string name="not_recommend_channel">Don\'t recommend channel</string>
     <string name="you_wont_see_this_video">Video has been removed from recommended</string>
@@ -196,6 +199,14 @@
     <string name="msg_next_video_failed">Can\'t load the next video: %s. Press Next to try again</string>
     <string name="msg_next_video_unknown_error">no answer</string>
     <string name="auto_frame_rate_pause">Auto Frame Rate (pause when switching)</string>
+    <string name="auto_frame_rate_pause_auto">Automatic</string>
+    <string name="auto_frame_rate_keep_mode">Keep the refresh rate after leaving the player</string>
+    <string name="auto_frame_rate_keep_mode_any">Any refresh rate</string>
+    <string name="auto_frame_rate_keep_mode_min">%d Hz and above</string>
+    <string name="auto_frame_rate_skip_frame_rates">Skip for these video frame rates</string>
+    <string name="auto_frame_rate_skip_refresh_rates">Skip these refresh rates</string>
+    <string name="auto_frame_rate_skip_refresh_rates_none">No display modes found</string>
+    <string name="auto_frame_rate_keep_mode_desc">Menus may look choppy at 24 Hz. Coming back from Home switches the display again.</string>
     <string name="auto_frame_rate_applying">Applying auto frame rate %1$sx%2$s\@%3$s</string>
     <string name="audio_shift">Audio delay</string>
     <string name="player_remember_speed">Remember speed</string>
@@ -376,6 +387,10 @@
     <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
     <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p" -->
     <string name="msg_too_slow_for_minimum">The connection (%1$s) is too slow for the minimum resolution (%2$s). Lower it in the player\'s Video settings to play this video.</string>
+    <!-- The quality playing, e.g. "1080p60", and the playback's speed when faster than 1x, e.g. "1080p60 · 2x" -->
+    <string name="msg_drops_at_pick">The quality picked drops frames on this device (%s): a lower one plays instead. Pick it again to keep it.</string>
+    <!-- Why and the server's host, e.g. "timed out (www.youtube.com)" -->
+    <string name="msg_server_unreachable">The video server can\'t be reached: %s. YouTube itself answers, so your network, a proxy or a VPN may be blocking it. Trying again…</string>
     <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
     <string name="video_preset_disabled">Without preset</string>
     <string name="video_preset_enabled">Format of the next video will be set according to preset</string>
@@ -1226,7 +1241,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Disable Closed Captioning</string>
     <string name="lb_playback_controls_closed_captioning_enable">Enable Closed Captioning</string>
     <string name="my_videos">My videos</string>
-    <string name="my_shorts">My Shorts</string>
     <string name="my_videos_shorts">My videos - Shorts</string>
     <string name="player_audio_focus">Audio focus (pause if other players detected)</string>
     <string name="paid_content_notification">Paid content notification</string>
@@ -1339,6 +1353,9 @@
     <string name="mute_censored_words_desc">Mutes the words YouTube\'s automatic captions show as [ __ ], with subtitles on or off. Only on videos with automatic captions.</string>
     <string name="subtitle_sentences">One sentence at a time</string>
     <string name="subtitle_sentences_desc">Shows each sentence whole, from when it starts until the next one does. Automatic captions without punctuation are split at the pauses. Not on live streams.</string>
+    <string name="second_subtitles">Second subtitles</string>
+    <!-- Why and the server's host, e.g. "HTTP 429 (www.youtube.com)" -->
+    <string name="second_subtitles_failed">Can\'t load the second subtitles: %s</string>
     <string name="caption_styles">Caption colors and placement</string>
     <string name="caption_styles_desc">Shows the colors, italics and places captions were given, such as a color per speaker. On by itself for captions that have them.</string>
     <string name="player_end_screen">Show end screen cards</string>
