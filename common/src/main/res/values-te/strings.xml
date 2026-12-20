@@ -138,7 +138,7 @@
     <string name="channels_section_sorting">ఛానెల్స్ విభాగం సార్టింగ్</string>
     <string name="sorting_by_new_content">క్రొత్త కంటెంట్</string>
     <string name="sorting_alphabetically">అక్షరక్రమంలో</string>
-    <string name="sorting_last_viewed">చివరిగా వీక్షించారు</string>
+    <string name="sorting_most_relevant">అత్యంత సంబంధితమైనవి</string>
     <string name="add_to_playlist_sorting">ప్లేజాబితా నుండి జోడించండి/తీసివేయండి సార్టింగ్</string>
     <string name="playlists_section_sorting">ప్లేజాబితాల విభాగం సార్టింగ్</string>
     <string name="sorting_last_edited">చివరిగా సవరించినవి (YouTubeలో లాగా)</string>
@@ -190,6 +190,7 @@
     <string name="settings_block">కంటెంట్ నిరోధించడం</string>
     <string name="msg_done">పూర్తి</string>
     <string name="msg_live_no_media">ఈ లైవ్ స్ట్రీమ్‌ను ప్లే చేయడానికి %s వద్ద ఏమీ లేదు. మరో క్లయింట్‌ను ప్రయత్నిస్తోంది…</string>
+    <string name="msg_live_head_switch">లైవ్ స్ట్రీమ్ సర్వర్ స్పందించలేదు: %s. మరో క్లయింట్‌ను ప్రయత్నిస్తోంది…</string>
     <string name="msg_live_head_wait">లైవ్ స్ట్రీమ్ ఇప్పుడు వీడియో పంపడం లేదు. వేచి ఉంది…</string>
     <string name="msg_live_no_rewind">ఈ లైవ్ స్ట్రీమ్‌ను వెనక్కి తిప్పలేరు</string>
     <string name="msg_subtitles_original_for_video">అనువదించిన ఉపశీర్షికలు లోడ్ కాలేదు, కాబట్టి ఈ వీడియోకు అసలు ఉపశీర్షికలు చూపబడుతున్నాయి.</string>
@@ -238,6 +239,8 @@
     <string name="submit_data_on_startup_desc">యాప్ ప్రారంభమైనప్పుడు, చివరి సమర్పణ తర్వాత ప్లేయర్ వైఫల్యాలు నమోదైతే నేపథ్యంలో డేటాను పంపుతుంది</string>
     <string name="start_graph">వీడియో ప్రారంభాలను చూపించు</string>
     <string name="start_graph_desc">వీడియో ప్రారంభమవుతున్నప్పుడు సమయం ఎక్కడ గడిచిందో ప్లేయర్‌లోని బగ్ బటన్ గ్రాఫ్‌గా చూపిస్తుంది</string>
+    <string name="super_logging">సూపర్ లాగింగ్</string>
+    <string name="super_logging_desc">యాప్ ఏమి చేస్తోందో, ఎంత మెమరీ వాడుతోందో ప్రతి 2 సెకన్లకు నమోదు చేస్తుంది, తద్వారా యాప్ దానంతట అదే మూసుకుపోయే ముందు చివరి సెకన్లను డేటా చూపిస్తుంది. పరికరానికి కొంచెం ఎక్కువ పని</string>
     <string name="start_graph_title">ప్రారంభానికి %1$d ms · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms, ఇంకా ప్లే కావడం లేదు · %2$s</string>
     <string name="start_graph_title_never">%1$d ms తర్వాత కూడా ప్లే కావడం లేదు · %2$s</string>
@@ -417,10 +420,12 @@
     <string name="msg_player_error">ప్లేయర్ లోపం సంభవించింది %s. ప్లేబ్యాక్ మళ్లీ ప్రారంభమవుతోంది…</string>
     <string name="msg_device_refuses_audio">పరికరం ధ్వనిని ప్లే చేయడానికి నిరాకరిస్తోంది. దీన్ని సరిచేయడానికి పరికరాన్ని పునఃప్రారంభించండి.</string>
     <string name="msg_attestation_sign_in">మీరు బాట్ కాదని తనిఖీ చేయడానికి YouTube ఈ వీడియోను అన్ని క్లయింట్‌లలో ఆపింది. ప్లే చేయడానికి సైన్ ఇన్ చేయండి.</string>
+    <string name="msg_protected_media">ఈ వీడియో DRM ద్వారా రక్షించబడింది, ఈ యాప్‌లో దీన్ని ప్లే చేయడం సాధ్యం కాదు.</string>
     <string name="msg_refused_on_every_client">ప్రయత్నించిన అన్ని క్లయింట్‌లలో YouTube ఈ వీడియోను తిరస్కరించింది: %s. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="msg_servers_unreachable">ఈ వీడియో సర్వర్‌లు ఇప్పుడు ఈ నెట్‌వర్క్ నుండి అందుబాటులో లేవు. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_too_slow_for_format">కనెక్షన్ (%s) ఎంచుకున్న నాణ్యతకు చాలా నెమ్మదిగా ఉంది. ప్లే చేయడానికి తక్కువది ఎంచుకోండి.</string>
     <string name="msg_too_slow_for_minimum">కనెక్షన్ (%1$s) కనిష్ఠ రిజల్యూషన్ (%2$s) కు చాలా నెమ్మదిగా ఉంది. ఈ వీడియో ప్లే చేయడానికి ప్లేయర్ వీడియో సెట్టింగ్‌లలో దాన్ని తగ్గించండి.</string>
+    <string name="msg_drops_at_minimum">%2$s వద్ద %1$s ఈ పరికరంలో ఫ్రేమ్‌లను వదిలేస్తుంది. %3$s సాఫీగా ప్లే అవుతుంది, కానీ అది కనిష్ఠ రిజల్యూషన్ (%4$s) కంటే తక్కువ: ప్లేయర్ వీడియో సెట్టింగ్‌లలో దాన్ని తగ్గించండి, లేదా వేగాన్ని తగ్గించండి.</string>
     <string name="msg_drops_at_pick">ఎంచుకున్న నాణ్యత ఈ పరికరంలో ఫ్రేమ్‌లను వదిలేస్తుంది (%s): దానికి బదులుగా తక్కువ నాణ్యత ప్లే అవుతుంది. దాన్ని ఉంచడానికి మళ్లీ ఎంచుకోండి.</string>
     <string name="msg_server_unreachable">వీడియో సర్వర్‌ను చేరుకోలేకపోతున్నాం: %s. YouTube స్వయంగా స్పందిస్తోంది, కాబట్టి మీ నెట్‌వర్క్, ప్రాక్సీ లేదా VPN దాన్ని అడ్డుకుంటూ ఉండవచ్చు. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_attestation_wall">మీరు బాట్ కాదని తనిఖీ చేయడానికి YouTube ఈ వీడియోను అన్ని క్లయింట్‌లలో ఆపింది. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
@@ -468,10 +473,15 @@
     <string name="key_tester_while_playing">%s, నియంత్రణలు దాచి వీడియో ప్లే అవుతున్నప్పుడు</string>
     <string name="key_tester_unknown">మీ పరికరం ఈ కీకి పేరు ఇవ్వదు: యాప్‌లు దీన్ని తెలియని కీగా పొందుతాయి</string>
     <string name="key_tester_unknown_remapping">ఏ కీ రీమ్యాపింగ్ దీన్ని ఉపయోగించలేదు</string>
+    <string name="key_tester_read_as">స్కాన్ కోడ్ నుండి %s గా చదవబడింది</string>
     <string name="key_action_volume_up">వాల్యూమ్ పెంచు</string>
     <string name="key_action_volume_down">వాల్యూమ్ తగ్గించు</string>
     <string name="key_action_speed_up">వేగం పెంచు</string>
     <string name="key_action_speed_down">వేగం తగ్గించు</string>
+    <string name="key_action_format_up">వీడియో ఆకృతి పైకి</string>
+    <string name="key_action_format_down">వీడియో ఆకృతి కిందికి</string>
+    <string name="video_format_none_higher">ఇంతకంటే ఎక్కువ %s ఆకృతి లేదు</string>
+    <string name="video_format_none_lower">ఇంతకంటే తక్కువ %s ఆకృతి లేదు</string>
     <string name="key_trace">కీ నొక్కడాలు చూపు</string>
     <string name="key_trace_desc">యాప్ రీస్టార్ట్ అయ్యే వరకు, ప్రతి స్క్రీన్ పైభాగం మీరు చివరగా నొక్కిన కీలను, యాప్ వాటితో ఏమి చేసిందో చూపుతుంది</string>
     <string name="key_trace_waiting">కీ నొక్కడాలు ఇక్కడ కనిపిస్తాయి</string>
@@ -608,7 +618,7 @@
     <string name="quick_toggle_watch_later">తర్వాత చూడండి వీడియోలను దాచండి</string>
     <string name="quick_toggle_watch_later_on">తర్వాత చూడండి వీడియోలు దాచబడుతున్నాయి</string>
     <string name="quick_toggle_watch_later_off">తర్వాత చూడండి వీడియోలు గుర్తించబడుతున్నాయి</string>
-    <string name="quick_toggle_ai">AI వీడియోలను దాచండి (AiSList)</string>
+    <string name="quick_toggle_ai">AI వీడియోలను దాచండి</string>
     <string name="quick_toggle_ai_on">AI వీడియోలు దాచబడుతున్నాయి</string>
     <string name="quick_toggle_ai_off">AI వీడియోలు గుర్తించబడుతున్నాయి</string>
     <string name="quick_toggle_streamed">స్ట్రీమ్ అయిన మరియు లైవ్ వీడియోలను దాచండి</string>
@@ -732,6 +742,8 @@
     <string name="finish_on_disconnect">ఫోన్/టాబ్లెట్ డిస్‌కనెక్ట్ చేసిన తర్వాత యాప్‌ను మూసివేయండి</string>
     <string name="update_error">నవీకరణ లోపం</string>
     <string name="update_try_again_later">తర్వాత మళ్లీ ప్రయత్నించండి</string>
+    <string name="update_not_enough_space">నవీకరణకు తగినంత స్థలం లేదు: %1$s ఖాళీ, సుమారు %2$s అవసరం. స్థలం ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="update_downloading">నవీకరణ డౌన్‌లోడ్ అవుతోంది…</string>
     <string name="hide_shorts_from_search">శోధన ఫలితాల నుండి షార్ట్స్‌ను దాచండి</string>
     <string name="hide_shorts_history">షార్ట్స్ చరిత్రను దాచండి</string>
     <string name="hide_shorts_from_sports">క్రీడల నుండి షార్ట్స్‌ను దాచండి</string>
@@ -1009,6 +1021,10 @@
     <string name="aislist_report_as_account_name_desc">ప్రతి నివేదికలో సైన్ ఇన్ చేసిన ఖాతా పేరు ఉంటుంది, దాన్ని AiSList తన పబ్లిక్ లీడర్‌బోర్డ్‌లో చూపించవచ్చు. సైన్ అవుట్ అయినప్పుడు అనామకం.</string>
     <string name="aislist_block_on_report">నివేదించేటప్పుడు ఛానెల్‌ను బ్లాక్ చేయండి</string>
     <string name="aislist_block_on_report_desc">AiSList నివేదికను స్వీకరించిన వెంటనే, \"ఛానెల్‌ను బ్లాక్ చేయండి\" చేసినట్లుగా</string>
+    <string name="ai_filtering">AI ఫిల్టరింగ్</string>
+    <string name="youtube_ai_label">YouTube AI లేబుల్</string>
+    <string name="youtube_ai_label_desc">YouTube AIతో రూపొందించినవిగా లేబుల్ చేసిన వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది. ప్రతి వీడియోను చూపించే ముందు తనిఖీ చేస్తుంది.</string>
+    <string name="ai_label_notification">ప్లేయర్‌లో YouTube AI లేబుల్ టోస్ట్ సందేశం</string>
     <string name="mute_censored_words">సెన్సార్ చేసిన పదాలను మ్యూట్ చేయండి</string>
     <string name="mute_censored_words_desc">YouTube ఆటోమేటిక్ క్యాప్షన్‌లు [ __ ]గా చూపించే పదాలను, ఉపశీర్షికలు ఆన్‌లో ఉన్నా ఆఫ్‌లో ఉన్నా మ్యూట్ చేస్తుంది. ఆటోమేటిక్ క్యాప్షన్‌లు ఉన్న వీడియోలలో మాత్రమే.</string>
     <string name="subtitle_sentences">ఒకసారి ఒక వాక్యం</string>
@@ -1119,7 +1135,7 @@
     <string name="autogenerated">స్వయంచాలకంగా రూపొందించబడింది</string>
     <string name="player_auto_volume">ఆటో వాల్యూమ్ సర్దుబాటు</string>
     <string name="header_shorts">షార్ట్స్</string>
-    <string name="player_global_focus">ప్లేయర్ బటన్ వరుసల మధ్య ఫోకస్‌ను సమకాలీకరించండి</string>
+    <string name="player_global_focus">ప్లేయర్ బటన్ వరుసల మధ్య ఫోకస్‌ను సమకాలీకరించండి (క్లాసిక్ ప్లేయర్ మాత్రమే)</string>
     <string name="auto_history">ఆటో (ఖాతా సెట్టింగ్‌లను ఉపయోగించండి)</string>
     <string name="remember_position_subscriptions">సభ్యత్వాలలో చివరిగా చూసిన స్థానాన్ని గుర్తుంచుకోండి</string>
     <string name="remember_position_pinned">పిన్ చేసిన ప్లేలిస్ట్‌లలో చివరిగా చూసిన స్థానాన్ని గుర్తుంచుకోండి</string>
@@ -1177,6 +1193,7 @@
     <string name="hide_opened_videos_desc">ఫీడ్‌లలో ఎంత కొంచెమైనా పురోగతి ఉన్న ఏ వీడియో అయినా. శోధన, ఛానెల్‌లు, చరిత్ర, తర్వాత చూడండి, ప్లేజాబితాలు లేదా నా వీడియోలలో కాదు.</string>
     <string name="hide_unwanted_content">కంటెంట్‌ను దాచండి</string>
     <string name="hide_watched_from_home">హోమ్ నుండి చూసిన వీడియోలను దాచండి</string>
+    <string name="remote_control_dial">YouTube కాస్ట్ జాబితాలో చూపండి (DIAL)</string>
     <string name="remote_control_permission">బ్యాక్‌గ్రౌండ్ రిమోట్ కంట్రోల్‌కు ఓవర్‌లే అనుమతి అవసరం</string>
     <string name="login_from_browser">బ్రౌజర్ నుండి లాగిన్ చేయండి</string>
     <string name="disable_remote_history">రిమోట్ కంట్రోల్ ఉపయోగిస్తున్నప్పుడు చరిత్రను నిలిపివేయండి</string>
@@ -1442,6 +1459,7 @@
     <string name="card_desc_hide_content">షార్ట్స్, మిక్స్‌లు మరియు చూసిన, రాబోయే, నకిలీ, పాత లేదా కీవర్డ్‌లకు సరిపోలే వీడియోలను దాచుతుంది</string>
     <string name="card_desc_sponsorblock">సంఘం గుర్తించిన స్పాన్సర్‌లు, ఇంట్రోలు, స్వీయ ప్రచారం మరియు వీడియోలలోని ఇతర భాగాలను దాటవేస్తుంది</string>
     <string name="card_desc_aislist">AI రూపొందించిన కంటెంట్‌ను పోస్ట్ చేస్తున్నట్లు సంఘ జాబితా గుర్తించిన ఛానెల్‌ల వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది</string>
+    <string name="card_desc_ai_filtering">AI వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది: సంఘ జాబితా గుర్తించిన ఛానెల్‌ల వీడియోలు, మరియు YouTube AIతో రూపొందించినవిగా లేబుల్ చేసిన వీడియోలు</string>
     <string name="card_desc_auto_frame_rate">వేగవంతమైన కెమెరా కదలికలు తడబడకుండా ఉండేలా టీవీ రిఫ్రెష్ రేట్‌ను వీడియోకు సరిపోయేలా మారుస్తుంది</string>
     <string name="card_desc_network_engine">వీడియోలను లోడ్ చేసే నెట్‌వర్క్ లైబ్రరీని ఎంచుకుంటుంది. వీడియోలు బఫర్ అవుతుంటే లేదా లోడ్ కాకపోతే మరొకటి ప్రయత్నించండి.</string>
     <string name="card_desc_client_order">వీడియో స్ట్రీమ్‌లను పొందడానికి యాప్ YouTube క్లయింట్‌లను ప్రయత్నించే క్రమం, ఒకటి ప్లే అయ్యే వరకు</string>

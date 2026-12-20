@@ -1,16 +1,50 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk"
+    ]
+  },
+  "32.97.3": {
+    "versionCode": 2487,
+    "changelog": [
+      "Implemented make key mapping work for more devices? #161",
+      "Implemented Improve Developer Options overlay #222",
+      "Implemented Enhance the Android VR client #223",
+      "Implemented Add a way to take a screenshot, and publish it #224",
+      "Made the Google Drive sign-in per YouTube account"
+    ]
+  },
+  "32.97.2": {
+    "versionCode": 2487,
+    "changelog": [
+      "Implemented Add the videos/shorts toggle to Channels and Subscriptions #211",
+      "Implemented Check for updates on wake and hourly #212",
+      "Implemeneted Mark or hide videos based on YouTube's own AIness data #213",
+      "Fixed Couldn't get the pairing code #215",
+      "Implemented Full subscription list doesn’t show in recently watched order in the channels section like on Desktop and mobile #216",
+      "Implemented Double press down remote bring up ui #218",
+      "Implemented Improve the application's baseline profile #221"
+    ]
+  },
+  "32.97.1": {
+    "versionCode": 2487,
+    "changelog": [
+      "Updated to 32.97",
+      "Implemented Make cards marquee stoppage during dimming better #203",
+      "Implemented Enable multiple subtitles - original language and translated #204",
+      "Implemented Add \"Original\" to subtitle selection menu #205",
+      "Implemented Add \"Not Interested\" Functionality in Kids Section #206",
+      "Implemented More discreet way to use master password #207",
+      "Implemented Check free storage before installing an update #210"
     ]
   },
   "32.80.9.5": {

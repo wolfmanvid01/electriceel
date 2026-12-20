@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Сортування розділу Канали</string>
     <string name="sorting_by_new_content">Новий контент</string>
     <string name="sorting_alphabetically">За абеткою</string>
-    <string name="sorting_last_viewed">Останні переглянуті</string>
+    <string name="sorting_most_relevant">Найрелевантніші</string>
     <string name="add_to_playlist_sorting">Сортування в «Додати/Видалити із плейлиста»</string>
     <string name="playlists_section_sorting">Сортування розділу Плейлисти</string>
     <string name="sorting_last_edited">Останні змінені (як на YouTube)</string>
@@ -214,6 +214,7 @@
     <string name="msg_applying">Застосовується %s…</string>
     <string name="msg_done">Готово</string>
     <string name="msg_live_no_media">%s не має нічого для відтворення цієї трансляції. Пробуємо інший клієнт…</string>
+    <string name="msg_live_head_switch">Сервер трансляції не відповів: %s. Пробуємо інший клієнт…</string>
     <string name="msg_live_head_wait">Трансляція зараз не передає відео. Очікування…</string>
     <string name="msg_live_no_rewind">Цю трансляцію не можна перемотати назад</string>
     <string name="msg_subtitles_original_for_video">Перекладені субтитри не завантажилися, тому для цього відео показано оригінальні.</string>
@@ -264,6 +265,8 @@
     <string name="submit_data_on_startup_desc">Під час запуску застосунку надсилає дані у фоні, якщо з останнього надсилання були записані збої плеєра</string>
     <string name="start_graph">Показувати запуски відео</string>
     <string name="start_graph_desc">Кнопка з жуком у плеєрі показує графік того, на що пішов час під час запуску відео</string>
+    <string name="super_logging">Суперлогування</string>
+    <string name="super_logging_desc">Кожні 2 секунди записує, що робить застосунок і скільки пам\'яті він використовує, щоб дані показували останні секунди перед тим, як застосунок сам закриється. Трохи більше навантаження на пристрій</string>
     <string name="start_graph_title">%1$d мс до старту · %2$s</string>
     <string name="start_graph_title_waiting">%1$d мс, і ще не грає · %2$s</string>
     <string name="start_graph_title_never">Не грає через %1$d мс · %2$s</string>
@@ -377,10 +380,12 @@
     <string name="msg_player_error">У плеєрі виникла помилка %s. Перезапускаю відтворювання…</string>
     <string name="msg_device_refuses_audio">Пристрій відмовляється відтворювати звук. Перезапустіть пристрій, щоб це виправити.</string>
     <string name="msg_attestation_sign_in">YouTube зупинив це відео на всіх клієнтах, щоб перевірити, що ви не бот. Увійдіть, щоб відтворити його.</string>
+    <string name="msg_protected_media">Це відео захищене DRM і не може бути відтворене в цьому застосунку.</string>
     <string name="msg_refused_on_every_client">YouTube відхилив це відео на всіх випробуваних клієнтах: %s. Спробуйте пізніше.</string>
     <string name="msg_servers_unreachable">Сервери цього відео зараз недоступні з цієї мережі. Повторна спроба…</string>
     <string name="msg_too_slow_for_format">З\'єднання (%s) надто повільне для вибраної якості. Виберіть нижчу, щоб відтворити відео.</string>
     <string name="msg_too_slow_for_minimum">З\'єднання (%1$s) надто повільне для мінімальної роздільної здатності (%2$s). Зменште її в налаштуваннях відео плеєра, щоб відтворити це відео.</string>
+    <string name="msg_drops_at_minimum">%1$s на швидкості %2$s пропускає кадри на цьому пристрої. %3$s відтворювалося б плавно, але воно нижче за мінімальну роздільну здатність (%4$s): зменште її в налаштуваннях відео плеєра або зменште швидкість.</string>
     <string name="msg_drops_at_pick">Вибрана якість втрачає кадри на цьому пристрої (%s): замість неї відтворюється нижча. Виберіть її знову, щоб залишити.</string>
     <string name="msg_server_unreachable">Сервер відео недоступний: %s. Сам YouTube відповідає, тож його може блокувати ваша мережа, проксі або VPN. Повторна спроба…</string>
     <string name="msg_attestation_wall">YouTube зупинив це відео на всіх клієнтах, щоб перевірити, що ви не бот. Спробуйте пізніше.</string>
@@ -473,10 +478,15 @@
     <string name="key_tester_while_playing">%s, коли відео відтворюється з прихованими елементами керування</string>
     <string name="key_tester_unknown">Пристрій не дає цій клавіші імені: застосунки отримують її як невідому клавішу</string>
     <string name="key_tester_unknown_remapping">Жодне перевизначення клавіш не може її використати</string>
+    <string name="key_tester_read_as">читається як %s за скан-кодом</string>
     <string name="key_action_volume_up">Гучніше</string>
     <string name="key_action_volume_down">Тихіше</string>
     <string name="key_action_speed_up">Швидше</string>
     <string name="key_action_speed_down">Повільніше</string>
+    <string name="key_action_format_up">Відеоформат вище</string>
+    <string name="key_action_format_down">Відеоформат нижче</string>
+    <string name="video_format_none_higher">Немає вищого формату %s</string>
+    <string name="video_format_none_lower">Немає нижчого формату %s</string>
     <string name="key_trace">Показувати натискання клавіш</string>
     <string name="key_trace_desc">До перезапуску застосунку вгорі кожного екрана видно останні натиснуті клавіші і що з ними зробив застосунок</string>
     <string name="key_trace_waiting">Тут з\'являться натискання клавіш</string>
@@ -609,7 +619,7 @@
     <string name="quick_toggle_watch_later">Приховувати відео з «Переглянути пізніше»</string>
     <string name="quick_toggle_watch_later_on">Відео з «Переглянути пізніше» приховано</string>
     <string name="quick_toggle_watch_later_off">Відео з «Переглянути пізніше» позначено</string>
-    <string name="quick_toggle_ai">Приховувати ШІ-відео (AiSList)</string>
+    <string name="quick_toggle_ai">Приховувати ШІ-відео</string>
     <string name="quick_toggle_ai_on">ШІ-відео приховано</string>
     <string name="quick_toggle_ai_off">ШІ-відео позначено</string>
     <string name="quick_toggle_streamed">Приховувати минулі й поточні трансляції</string>
@@ -735,6 +745,8 @@
     <string name="finish_on_disconnect">Завершувати застосунок після відключення телефону/планшету</string>
     <string name="update_error">Помилка оновлення</string>
     <string name="update_try_again_later">спробуйте пізніше</string>
+    <string name="update_not_enough_space">Мало місця для оновлення: вільно %1$s, потрібно близько %2$s. Звільніть місце й спробуйте ще раз.</string>
+    <string name="update_downloading">Завантаження оновлення…</string>
     <string name="hide_shorts_from_search">Приховувати короткі відео з Пошуку</string>
     <string name="hide_shorts_history">Приховувати історію Shorts</string>
     <string name="hide_shorts_from_sports">Приховувати Shorts зі Спорту</string>
@@ -1066,7 +1078,7 @@
     <string name="autogenerated">автоматично створені</string>
     <string name="player_auto_volume">Автоматичне керування гучністю</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Синхронізувати фокус між рядами кнопок плеєра</string>
+    <string name="player_global_focus">Синхронізувати фокус між рядами кнопок плеєра (лише класичний плеєр)</string>
     <string name="auto_history">Auto (використовувати налаштування облікового запису)</string>
     <string name="remember_position_subscriptions">Запам\'ятовувати останню переглянуту позицію у Підписках</string>
     <string name="remember_position_pinned">Запам\'ятовувати останню переглянуту позицію у закріплених плейлистах</string>
@@ -1124,6 +1136,7 @@
     <string name="hide_opened_videos_desc">Будь-яке відео з прогресом перегляду, навіть найменшим, у стрічках. Не в пошуку, каналах, Історії, «Переглянути пізніше», Плейлистах і Моїх відео.</string>
     <string name="hide_unwanted_content">Приховати вміст</string>
     <string name="hide_watched_from_home">Приховати переглянуті відео з Головного розділу</string>
+    <string name="remote_control_dial">Показувати в списку трансляції YouTube (DIAL)</string>
     <string name="remote_control_permission">Фонове Дистанційне керування вимагає дозволу на Перекривання інших вікон</string>
     <string name="login_from_browser">Увійти з браузера</string>
     <string name="disable_remote_history">Вимкнути історію під час дистанційного керування</string>
@@ -1453,6 +1466,10 @@
     <string name="aislist_report_as_account_name_desc">Кожна скарга містить ім\'я облікового запису, у який виконано вхід; AiSList може показати його у своєму публічному рейтингу. Анонімно, якщо вхід не виконано.</string>
     <string name="aislist_block_on_report">Блокувати канал під час скарги</string>
     <string name="aislist_block_on_report_desc">Щойно AiSList прийме скаргу — так само, як «Заблокувати канал»</string>
+    <string name="ai_filtering">Фільтрування ШІ</string>
+    <string name="youtube_ai_label">Позначка ШІ від YouTube</string>
+    <string name="youtube_ai_label_desc">Приховує або позначає відео, які YouTube позначає як створені за допомогою ШІ. Кожне відео перевіряється перед показом.</string>
+    <string name="ai_label_notification">Спливаюче повідомлення про позначку ШІ від YouTube у плеєрі</string>
     <string name="mute_censored_words">Заглушати цензуровані слова</string>
     <string name="mute_censored_words_desc">Заглушає слова, які автоматичні субтитри YouTube показують як [ __ ], із субтитрами чи без. Лише для відео з автоматичними субтитрами.</string>
     <string name="subtitle_sentences">По одному реченню</string>
@@ -1484,6 +1501,7 @@
     <string name="card_desc_hide_content">Приховує Shorts, мікси, а також переглянуті, майбутні, повторювані, старі або відповідні ключовим словам відео</string>
     <string name="card_desc_sponsorblock">Пропускає спонсорів, вступи, самопіар та інші частини відео, позначені спільнотою</string>
     <string name="card_desc_aislist">Приховує або позначає відео з каналів, які список спільноти позначає як такі, що публікують контент, створений ШІ</string>
+    <string name="card_desc_ai_filtering">Приховує або позначає ШІ-відео: з каналів, які позначає список спільноти, і ті, які YouTube позначає як створені за допомогою ШІ</string>
     <string name="card_desc_auto_frame_rate">Перемикає частоту оновлення телевізора відповідно до відео, щоб швидкі рухи камери не смикалися</string>
     <string name="card_desc_network_engine">Вибирає мережеву бібліотеку, яка завантажує відео. Спробуйте іншу, якщо відео буферизується або не завантажується.</string>
     <string name="card_desc_client_order">Порядок, у якому застосунок пробує клієнти YouTube, щоб отримати потоки відео, доки один із них його не відтворить</string>

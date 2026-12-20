@@ -138,7 +138,7 @@
   <string name="channels_section_sorting">Csatornák rendezése</string>
   <string name="sorting_by_new_content">Új tartalom</string>
   <string name="sorting_alphabetically">Abc szerint</string>
-  <string name="sorting_last_viewed">Utoljára nézett</string>
+  <string name="sorting_most_relevant">Legrelevánsabbak</string>
   <string name="add_to_playlist_sorting">Videólistához adás rendezése</string>
   <string name="playlists_section_sorting">Videólisták rendezése</string>
   <string name="sorting_last_edited">Utoljára szerkesztett (mint a YouTube-on)</string>
@@ -193,6 +193,7 @@
   <string name="msg_applying">Alkalmazás %s…</string>
   <string name="msg_done">Kész</string>
   <string name="msg_live_no_media">%s: nincs mivel lejátszani ezt az élő közvetítést. Másik kliens kipróbálása…</string>
+  <string name="msg_live_head_switch">Az élő közvetítés szervere nem válaszolt: %s. Másik kliens kipróbálása…</string>
   <string name="msg_live_head_wait">Az élő közvetítés most nem küld videót. Várakozás…</string>
   <string name="msg_live_no_rewind">Ez az élő közvetítés nem tekerhető vissza</string>
   <string name="msg_subtitles_original_for_video">A lefordított feliratok nem töltődtek be, ezért ennél a videónál az eredetiek láthatók.</string>
@@ -241,6 +242,8 @@
   <string name="submit_data_on_startup_desc">Az alkalmazás indulásakor a háttérben elküldi az adatokat, ha az utolsó küldés óta lejátszóhibák kerültek rögzítésre</string>
   <string name="start_graph">Videóindítások megjelenítése</string>
   <string name="start_graph_desc">A lejátszó hibagombja grafikonon mutatja, mire ment el az idő a videó indulása közben</string>
+  <string name="super_logging">Szuper naplózás</string>
+  <string name="super_logging_desc">2 másodpercenként rögzíti, mit csinál az alkalmazás és mennyi memóriát használ, hogy az adatok megmutassák az utolsó másodperceket, mielőtt az alkalmazás magától bezárul. Kicsit több munka az eszköznek</string>
   <string name="start_graph_title">%1$d ms az indulásig · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms, és még nem játszik · %2$s</string>
   <string name="start_graph_title_never">%1$d ms után sem játszik · %2$s</string>
@@ -351,10 +354,12 @@
   <string name="msg_player_error">Lejátszási hiba történt %s. A lejátszás újraindítása..</string>
   <string name="msg_device_refuses_audio">Az eszköz nem hajlandó hangot lejátszani. A javításhoz indítsa újra az eszközt.</string>
   <string name="msg_attestation_sign_in">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. A lejátszáshoz jelentkezzen be.</string>
+  <string name="msg_protected_media">Ez a videó DRM-védelemmel van ellátva, és ebben az alkalmazásban nem játszható le.</string>
   <string name="msg_refused_on_every_client">A YouTube minden kipróbált kliensen elutasította ezt a videót: %s. Próbálja újra később.</string>
   <string name="msg_servers_unreachable">A videó szerverei most nem érhetők el erről a hálózatról. Újrapróbálás…</string>
   <string name="msg_too_slow_for_format">A kapcsolat (%s) túl lassú a választott minőséghez. A lejátszáshoz válasszon alacsonyabbat.</string>
   <string name="msg_too_slow_for_minimum">A kapcsolat (%1$s) túl lassú a minimális felbontáshoz (%2$s). A videó lejátszásához csökkentse a lejátszó videóbeállításaiban.</string>
+  <string name="msg_drops_at_minimum">A(z) %1$s %2$s sebességnél képkockákat ejt ki ezen az eszközön. A(z) %3$s akadásmentesen menne, de a minimális felbontás (%4$s) alatt van: csökkentse a lejátszó videóbeállításaiban, vagy csökkentse a sebességet.</string>
   <string name="msg_drops_at_pick">A választott minőség képkockákat dob el ezen az eszközön (%s): helyette alacsonyabb játszódik le. Válassza ki újra a megtartásához.</string>
   <string name="msg_server_unreachable">A videó szervere nem érhető el: %s. Maga a YouTube válaszol, így talán a hálózata, egy proxy vagy egy VPN blokkolja. Újrapróbálkozás…</string>
   <string name="msg_attestation_wall">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. Próbálja újra később.</string>
@@ -445,10 +450,15 @@
   <string name="key_tester_while_playing">%s, amíg egy videó rejtett vezérlőkkel fut</string>
   <string name="key_tester_unknown">Az eszköz nem ad nevet ennek a billentyűnek: az alkalmazások ismeretlen billentyűként kapják</string>
   <string name="key_tester_unknown_remapping">Egyetlen billentyű-hozzárendelés sem használhatja</string>
+  <string name="key_tester_read_as">a letapogatási kód alapján: %s</string>
   <string name="key_action_volume_up">Hangerő fel</string>
   <string name="key_action_volume_down">Hangerő le</string>
   <string name="key_action_speed_up">Gyorsítás</string>
   <string name="key_action_speed_down">Lassítás</string>
+  <string name="key_action_format_up">Videó formátum fel</string>
+  <string name="key_action_format_down">Videó formátum le</string>
+  <string name="video_format_none_higher">Nincs magasabb %s formátum</string>
+  <string name="video_format_none_lower">Nincs alacsonyabb %s formátum</string>
   <string name="key_trace">Billentyűleütések mutatása</string>
   <string name="key_trace_desc">Az alkalmazás újraindulásáig minden képernyő tetején látszanak a legutóbb lenyomott billentyűk, és hogy mit tett velük az alkalmazás</string>
   <string name="key_trace_waiting">A billentyűleütések itt jelennek meg</string>
@@ -577,7 +587,7 @@
   <string name="quick_toggle_watch_later">Megnézendő videók elrejtése</string>
   <string name="quick_toggle_watch_later_on">Megnézendő videók elrejtve</string>
   <string name="quick_toggle_watch_later_off">Megnézendő videók megjelölve</string>
-  <string name="quick_toggle_ai">MI-videók elrejtése (AiSList)</string>
+  <string name="quick_toggle_ai">MI-videók elrejtése</string>
   <string name="quick_toggle_ai_on">MI-videók elrejtve</string>
   <string name="quick_toggle_ai_off">MI-videók megjelölve</string>
   <string name="quick_toggle_streamed">Közvetített és élő videók elrejtése</string>
@@ -701,6 +711,8 @@
   <string name="finish_on_disconnect">Az alkalmazás bezárása a telefon/táblagép leválasztása után</string>
   <string name="update_error">Frissítési hiba!</string>
   <string name="update_try_again_later">próbálja újra később</string>
+  <string name="update_not_enough_space">Kevés a tárhely a frissítéshez: %1$s szabad, kb. %2$s kell. Szabadítson fel helyet, és próbálja újra.</string>
+  <string name="update_downloading">A frissítés letöltése…</string>
   <string name="disable_screensaver">Képernyővédő tiltása</string>
   <string name="description_not_found">Leírás nem található</string>
   <string name="proxy_port_hint">Proxy portja</string>
@@ -993,7 +1005,7 @@
   <string name="autogenerated">automatikusan generált</string>
   <string name="player_auto_volume">Automatikus hangerő beállítás</string>
   <string name="header_shorts">Rövid klipek</string>
-  <string name="player_global_focus">Zökkenőmentes navigáció a lejátszó gombsorai között</string>
+  <string name="player_global_focus">Zökkenőmentes navigáció a lejátszó gombsorai között (csak klasszikus lejátszó)</string>
   <string name="dialog_notification">Értesítés a frissítésről, felugró párbeszédpanelen</string>
   <string name="disable_history">Előzmények tiltása</string>
   <string name="disable_history_local">Előzmények tiltása ennél a fióknál helyileg</string>
@@ -1039,6 +1051,7 @@
   <string name="hide_watched_from_home">Megnézett videók elrejtése a Főoldalról</string>
   <string name="login_from_browser">Bejelentkezés böngészőből</string>
   <string name="disable_remote_history">Előzmények kikapcsolása távvezérlő használatakor</string>
+  <string name="remote_control_dial">Megjelenítés a YouTube-casting listában (DIAL)</string>
   <string name="remote_control_permission">A háttérben való távvezérléshez átfedés-engedély szükséges</string>
   <string name="keyboard_fix">Megakadályozza a billentyűzet megjelenítését az OK gomb megnyomásával (G20s és egyebek)</string>
   <string name="hide_shorts_channel">Rövid klipek elrejtése a Csatornák menüből</string>
@@ -1408,6 +1421,10 @@
     <string name="aislist_report_as_account_name_desc">Minden bejelentés tartalmazza a bejelentkezett fiók nevét, amelyet az AiSList megjeleníthet a nyilvános ranglistáján. Kijelentkezve névtelen.</string>
     <string name="aislist_block_on_report">Csatorna blokkolása bejelentéskor</string>
     <string name="aislist_block_on_report_desc">Amint az AiSList elfogadja a bejelentést, ahogy a Csatorna blokkolása teszi</string>
+    <string name="ai_filtering">MI-szűrés</string>
+    <string name="youtube_ai_label">A YouTube MI-címkéje</string>
+    <string name="youtube_ai_label_desc">Elrejti vagy megjelöli azokat a videókat, amelyeket a YouTube MI-vel készültként címkéz. Minden videót megjelenítés előtt ellenőriz.</string>
+    <string name="ai_label_notification">A YouTube MI-címkéjének felugró értesítése a lejátszóban</string>
     <string name="mute_censored_words">Cenzúrázott szavak némítása</string>
     <string name="mute_censored_words_desc">Elnémítja a YouTube automatikus feliratában [ __ ] alakban látható szavakat, akár be van kapcsolva a felirat, akár nem. Csak automatikus feliratú videóknál.</string>
     <string name="subtitle_sentences">Egyszerre egy mondat</string>
@@ -1439,6 +1456,7 @@
     <string name="card_desc_hide_content">Elrejti a rövid klipeket, a mixeket, valamint a megnézett, közelgő, ismétlődő, régi vagy kulcsszavakra illeszkedő videókat</string>
     <string name="card_desc_sponsorblock">Átugorja a szponzorokat, bevezetőket, önreklámot és a videók más, a közösség által megjelölt részeit</string>
     <string name="card_desc_aislist">Elrejti vagy megjelöli azon csatornák videóit, amelyeket egy közösségi lista MI által generált tartalom közzétevőjeként jelöl meg</string>
+    <string name="card_desc_ai_filtering">Elrejti vagy megjelöli az MI-videókat: a közösségi listán megjelölt csatornák videóit, valamint azokat, amelyeket a YouTube MI-vel készültként címkéz</string>
     <string name="card_desc_auto_frame_rate">A tévé képfrissítési gyakoriságát a videóhoz igazítja, hogy a gyors kameramozgások ne akadozzanak</string>
     <string name="card_desc_network_engine">Kiválasztja a videókat betöltő hálózati könyvtárat. Próbáljon ki egy másikat, ha a videók pufferelnek vagy nem töltődnek be.</string>
     <string name="card_desc_client_order">Az a sorrend, amelyben az alkalmazás kipróbálja a YouTube klienseit egy videó streamjeinek lekéréséhez, amíg valamelyik le nem játssza</string>

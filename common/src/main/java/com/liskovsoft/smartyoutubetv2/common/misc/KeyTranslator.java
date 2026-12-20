@@ -103,6 +103,9 @@ public abstract class KeyTranslator {
     }
 
     public final KeyEvent translate(KeyEvent event) {
+        // A key the device gives no Android key code, as its scan code names it: else no mapping can match it (see ScanCodeKeys)
+        event = ScanCodeKeys.read(event);
+
         KeyAction action = mActionMapping.get(event.getKeyCode());
         if (action != null && checkEvent(event)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -170,8 +173,13 @@ public abstract class KeyTranslator {
 
     private boolean checkEvent(KeyEvent event) {
         // Fix Volume binding when UI hide
+        // A release ends the press decided here: the release of one taken before the remapping (e.g. by the modern player's arrow
+        // keys, see ModernPlaybackActivity) goes on to the player, else its controller drops the next press (see
+        // VideoPlayerGlue#isSingleKeyDown). Not by the down time: HDMI-CEC remotes give a release its own.
         if (event.getAction() == KeyEvent.ACTION_UP) {
-            return mIsChecked;
+            boolean isChecked = mIsChecked;
+            mIsChecked = false;
+            return isChecked;
         }
 
         mIsChecked = !isDpadKey(event.getKeyCode()) ||

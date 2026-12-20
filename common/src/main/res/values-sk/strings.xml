@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Zoradenie sekcie kanálov</string>
     <string name="sorting_by_new_content">Nový obsah</string>
     <string name="sorting_alphabetically">Abecedne</string>
-    <string name="sorting_last_viewed">Posledné videné</string>
+    <string name="sorting_most_relevant">Najrelevantnejšie</string>
     <string name="add_to_playlist_sorting">Zoradenie v „Uložiť do zoznamu“</string>
     <string name="playlists_section_sorting">Zoradenie sekcie Knižnica</string>
     <string name="sorting_last_edited">Naposledy upravené (ako na YouTube)</string>
@@ -214,6 +214,7 @@
     <string name="msg_applying">Aplikovanie %s…</string>
     <string name="msg_done">Hotovo</string>
     <string name="msg_live_no_media">%s nemá nič, čím by tento živý prenos prehral. Skúša sa iný klient…</string>
+    <string name="msg_live_head_switch">Server živého prenosu neodpovedal: %s. Skúša sa iný klient…</string>
     <string name="msg_live_head_wait">Živý prenos teraz neposiela obraz. Čakám…</string>
     <string name="msg_live_no_rewind">Tento živý prenos sa nedá pretočiť späť</string>
     <string name="msg_subtitles_original_for_video">Preložené titulky sa nenačítali, preto sa pri tomto videu zobrazujú pôvodné.</string>
@@ -264,6 +265,8 @@
     <string name="submit_data_on_startup_desc">Pri spustení aplikácie odošle údaje na pozadí, ak sa od posledného odoslania zaznamenali zlyhania prehrávača</string>
     <string name="start_graph">Zobraziť spustenia videí</string>
     <string name="start_graph_desc">Tlačidlo s chrobákom v prehrávači ukáže graf toho, kde sa pri spúšťaní videa minul čas</string>
+    <string name="super_logging">Super protokolovanie</string>
+    <string name="super_logging_desc">Každé 2 sekundy zaznamenáva, čo aplikácia robí a koľko pamäte používa, aby údaje ukázali posledné sekundy pred tým, ako sa aplikácia sama zatvorí. Trochu viac práce pre zariadenie</string>
     <string name="start_graph_title">%1$d ms do spustenia · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms a stále nehrá · %2$s</string>
     <string name="start_graph_title_never">Nehrá ani po %1$d ms · %2$s</string>
@@ -377,10 +380,12 @@
     <string name="msg_player_error">Nastala chyba prehrávača %s. Reštartujem prehrávanie…</string>
     <string name="msg_device_refuses_audio">Zariadenie odmieta prehrávať zvuk. Opravíte to reštartovaním zariadenia.</string>
     <string name="msg_attestation_sign_in">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Prihláste sa, aby ste ho prehrali.</string>
+    <string name="msg_protected_media">Toto video je chránené pomocou DRM a v tejto aplikácii ho nemožno prehrať.</string>
     <string name="msg_refused_on_every_client">YouTube toto video odmietol na všetkých vyskúšaných klientoch: %s. Skúste to neskôr.</string>
     <string name="msg_servers_unreachable">Servery tohto videa sú teraz z tejto siete nedostupné. Skúšam znova…</string>
     <string name="msg_too_slow_for_format">Pripojenie (%s) je pre zvolenú kvalitu príliš pomalé. Zvoľte nižšiu, aby ste ho prehrali.</string>
     <string name="msg_too_slow_for_minimum">Pripojenie (%1$s) je príliš pomalé pre minimálne rozlíšenie (%2$s). Znížte ho v nastaveniach videa prehrávača, aby ste toto video prehrali.</string>
+    <string name="msg_drops_at_minimum">%1$s pri %2$s na tomto zariadení vynecháva snímky. %3$s by sa prehrávalo plynulo, ale je pod minimálnym rozlíšením (%4$s): znížte ho v nastaveniach videa prehrávača alebo znížte rýchlosť.</string>
     <string name="msg_drops_at_pick">Zvolená kvalita na tomto zariadení zahadzuje snímky (%s): namiesto nej sa prehráva nižšia. Vyberte ju znova, ak ju chcete ponechať.</string>
     <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovedá, takže ho môže blokovať vaša sieť, proxy alebo VPN. Skúša sa znova…</string>
     <string name="msg_attestation_wall">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Skúste to neskôr.</string>
@@ -472,10 +477,15 @@
     <string name="key_tester_while_playing">%s, keď hrá video so skrytým ovládaním</string>
     <string name="key_tester_unknown">Zariadenie tomuto tlačidlu nedáva názov: aplikácie ho dostávajú ako neznáme tlačidlo</string>
     <string name="key_tester_unknown_remapping">Žiadne prednastavenie tlačidiel ho nemôže použiť</string>
+    <string name="key_tester_read_as">čítané ako %s podľa scan kódu</string>
     <string name="key_action_volume_up">Zosilniť</string>
     <string name="key_action_volume_down">Zoslabiť</string>
     <string name="key_action_speed_up">Zrýchliť</string>
     <string name="key_action_speed_down">Spomaliť</string>
+    <string name="key_action_format_up">Video formát vyššie</string>
+    <string name="key_action_format_down">Video formát nižšie</string>
+    <string name="video_format_none_higher">Žiadny vyšší formát %s</string>
+    <string name="video_format_none_lower">Žiadny nižší formát %s</string>
     <string name="key_trace">Zobrazovať stlačenia tlačidiel</string>
     <string name="key_trace_desc">Do reštartu aplikácie ukazuje horná časť každej obrazovky posledné stlačené tlačidlá a čo s nimi aplikácia urobila</string>
     <string name="key_trace_waiting">Stlačenia tlačidiel sa zobrazia tu</string>
@@ -612,7 +622,7 @@
     <string name="quick_toggle_watch_later">Skryť videá z Pozrieť neskôr</string>
     <string name="quick_toggle_watch_later_on">Videá z Pozrieť neskôr sú skryté</string>
     <string name="quick_toggle_watch_later_off">Videá z Pozrieť neskôr sú označené</string>
-    <string name="quick_toggle_ai">Skryť AI videá (AiSList)</string>
+    <string name="quick_toggle_ai">Skryť AI videá</string>
     <string name="quick_toggle_ai_on">AI videá sú skryté</string>
     <string name="quick_toggle_ai_off">AI videá sú označené</string>
     <string name="quick_toggle_streamed">Skryť odvysielané a živé videá</string>
@@ -738,6 +748,8 @@
     <string name="finish_on_disconnect">Ukončiť aplikáciu po odpojení telefónu/tabletu</string>
     <string name="update_error">Chyba aktualizácie</string>
     <string name="update_try_again_later">skúste to neskôr</string>
+    <string name="update_not_enough_space">Na aktualizáciu chýba miesto: voľných %1$s, treba približne %2$s. Uvoľnite miesto a skúste to znova.</string>
+    <string name="update_downloading">Sťahuje sa aktualizácia…</string>
     <string name="hide_shorts_from_search">Skryť Shorts z výsledkov vyhľadávania</string>
     <string name="hide_shorts_history">Skryť históriu Shorts</string>
     <string name="hide_shorts_from_sports">Skryť Shorts zo Športu</string>
@@ -1064,7 +1076,7 @@
     <string name="autogenerated">Automaticky generované</string>
     <string name="player_auto_volume">Automatické nastavenie hlasitosti</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Plynulá navigácia medzi radmi tlačidiel prehrávača</string>
+    <string name="player_global_focus">Plynulá navigácia medzi radmi tlačidiel prehrávača (iba klasický prehrávač)</string>
     <string name="auto_history">Automaticky (použiť nastavenie účtu)</string>
     <string name="remember_position_subscriptions">Zapamätať poslednú zobrazenú pozíciu v Odberoch</string>
     <string name="remember_position_pinned">Zapamätať poslednú zobrazenú pozíciu v pripnutých playlistoch</string>
@@ -1093,6 +1105,7 @@
     <string name="hide_opened_videos_desc">Akékoľvek video s postupom, aj tým najmenším, vo feedoch. Nie vo vyhľadávaní, na kanáloch, v Histórii, Pozrieť neskôr, Playlistoch ani Mojich videách.</string>
     <string name="hide_unwanted_content">Skryť videá</string>
     <string name="hide_watched_from_home">Skryť videné videá v Domov</string>
+    <string name="remote_control_dial">Zobraziť v zozname zariadení na prenos YouTube (DIAL)</string>
     <string name="remote_control_permission">Diaľkové ovládanie na pozadí vyžaduje povolenie na prekrytie cez okná</string>
     <string name="login_from_browser">Prihlásenie z prehliadača</string>
     <string name="disable_remote_history">Zakázanť históriu pri používaní diaľkového ovládania</string>
@@ -1450,6 +1463,10 @@
     <string name="aislist_report_as_account_name_desc">Každé hlásenie nesie názov prihláseného účtu, ktorý môže AiSList zobraziť vo svojom verejnom rebríčku. Anonymne, keď nie ste prihlásení.</string>
     <string name="aislist_block_on_report">Pri nahlásení zablokovať kanál</string>
     <string name="aislist_block_on_report_desc">Hneď ako AiSList hlásenie prijme, rovnako ako Zablokovať kanál</string>
+    <string name="ai_filtering">Filtrovanie AI</string>
+    <string name="youtube_ai_label">Štítok AI od YouTube</string>
+    <string name="youtube_ai_label_desc">Skrýva alebo označuje videá, ktoré YouTube označuje ako vytvorené pomocou AI. Každé video sa overí pred zobrazením.</string>
+    <string name="ai_label_notification">Toast so štítkom AI od YouTube v prehrávači</string>
     <string name="mute_censored_words">Stlmiť cenzurované slová</string>
     <string name="mute_censored_words_desc">Stlmí slová, ktoré automatické titulky YouTube zobrazujú ako [ __ ], so zapnutými aj vypnutými titulkami. Len pri videách s automatickými titulkami.</string>
     <string name="subtitle_sentences">Jedna veta naraz</string>
@@ -1481,6 +1498,7 @@
     <string name="card_desc_hide_content">Skrýva Shorts, mixy a pozreté, pripravované, duplicitné, staré alebo kľúčovým slovám zodpovedajúce videá</string>
     <string name="card_desc_sponsorblock">Preskakuje sponzorov, úvody, sebapropagáciu a ďalšie časti videí, ktoré označila komunita</string>
     <string name="card_desc_aislist">Skrýva alebo označuje videá z kanálov, ktoré komunitný zoznam označuje ako zverejňujúce obsah vytvorený umelou inteligenciou</string>
+    <string name="card_desc_ai_filtering">Skrýva alebo označuje AI videá: z kanálov, ktoré označuje komunitný zoznam, a tie, ktoré YouTube označuje ako vytvorené pomocou AI</string>
     <string name="card_desc_auto_frame_rate">Prepína obnovovaciu frekvenciu televízora podľa videa, aby rýchle pohyby kamery nesekali</string>
     <string name="card_desc_network_engine">Vyberá sieťovú knižnicu, ktorá načítava videá. Ak sa videá stále načítavajú do vyrovnávacej pamäte alebo sa nenačítajú, skúste inú.</string>
     <string name="card_desc_client_order">Poradie, v ktorom aplikácia skúša klientov YouTube, aby získala streamy videa, kým ho jeden neprehrá</string>

@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Řazení sekce kanálu</string>
     <string name="sorting_by_new_content">Nový obsah</string>
     <string name="sorting_alphabetically">Abecedně</string>
-    <string name="sorting_last_viewed">Poslední zhlédnuté</string>
+    <string name="sorting_most_relevant">Nejrelevantnější</string>
     <string name="add_to_playlist_sorting">Řazení v „Přidat do playlistu“</string>
     <string name="playlists_section_sorting">Řazení sekce playlistů</string>
     <string name="sorting_last_edited">Naposledy upravené (jako na YouTube)</string>
@@ -214,6 +214,7 @@
     <string name="msg_applying">Aplikuji %s…</string>
     <string name="msg_done">Hotovo</string>
     <string name="msg_live_no_media">%s nemá nic, čím by tento živý přenos přehrál. Zkouší se jiný klient…</string>
+    <string name="msg_live_head_switch">Server živého přenosu neodpověděl: %s. Zkouší se jiný klient…</string>
     <string name="msg_live_head_wait">Živý přenos teď neposílá obraz. Čekám…</string>
     <string name="msg_live_no_rewind">Tento živý přenos nelze přetočit zpět</string>
     <string name="msg_subtitles_original_for_video">Přeložené titulky se nenačetly, proto se u tohoto videa zobrazují původní.</string>
@@ -264,6 +265,8 @@
     <string name="submit_data_on_startup_desc">Při spuštění aplikace odešle data na pozadí, pokud se od posledního odeslání zaznamenala selhání přehrávače</string>
     <string name="start_graph">Zobrazit spuštění videí</string>
     <string name="start_graph_desc">Tlačítko s broukem v přehrávači ukáže graf toho, kde se při spouštění videa ztratil čas</string>
+    <string name="super_logging">Super protokolování</string>
+    <string name="super_logging_desc">Každé 2 sekundy zaznamenává, co aplikace dělá a kolik paměti používá, aby data ukázala poslední sekundy před tím, než se aplikace sama zavře. Pro zařízení trochu více práce</string>
     <string name="start_graph_title">%1$d ms do spuštění · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms a stále nehraje · %2$s</string>
     <string name="start_graph_title_never">Nehraje ani po %1$d ms · %2$s</string>
@@ -377,10 +380,12 @@
     <string name="msg_player_error">Došlo k chybě přehrávače %s. Restartuji přehrávání…</string>
     <string name="msg_device_refuses_audio">Zařízení odmítá přehrávat zvuk. Opravíte to restartováním zařízení.</string>
     <string name="msg_attestation_sign_in">YouTube zastavil toto video na všech klientech, aby ověřil, že nejste bot. Přihlaste se, abyste ho přehráli.</string>
+    <string name="msg_protected_media">Toto video je chráněno pomocí DRM a v této aplikaci ho nelze přehrát.</string>
     <string name="msg_refused_on_every_client">YouTube toto video odmítl na všech vyzkoušených klientech: %s. Zkuste to později.</string>
     <string name="msg_servers_unreachable">Servery tohoto videa jsou teď z této sítě nedostupné. Zkouším znovu…</string>
     <string name="msg_too_slow_for_format">Připojení (%s) je pro zvolenou kvalitu příliš pomalé. Zvolte nižší, abyste ho přehráli.</string>
     <string name="msg_too_slow_for_minimum">Připojení (%1$s) je příliš pomalé pro minimální rozlišení (%2$s). Snižte ho v nastavení videa přehrávače, abyste toto video přehráli.</string>
+    <string name="msg_drops_at_minimum">%1$s při %2$s na tomto zařízení vynechává snímky. %3$s by se přehrávalo plynule, ale je pod minimálním rozlišením (%4$s): snižte ho v nastavení videa přehrávače, nebo snižte rychlost.</string>
     <string name="msg_drops_at_pick">Zvolená kvalita na tomto zařízení zahazuje snímky (%s): místo ní se přehrává nižší. Vyberte ji znovu, chcete-li ji ponechat.</string>
     <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovídá, takže ho může blokovat vaše síť, proxy nebo VPN. Zkouší se znovu…</string>
     <string name="msg_attestation_wall">YouTube zastavil toto video na všech klientech, aby ověřil, že nejste bot. Zkuste to později.</string>
@@ -473,10 +478,15 @@
     <string name="key_tester_while_playing">%s, když hraje video se skrytým ovládáním</string>
     <string name="key_tester_unknown">Zařízení tomuto tlačítku nedává název: aplikace ho dostávají jako neznámé tlačítko</string>
     <string name="key_tester_unknown_remapping">Žádné přenastavení tlačítek ho nemůže použít</string>
+    <string name="key_tester_read_as">čteno jako %s podle scan kódu</string>
     <string name="key_action_volume_up">Zesílit</string>
     <string name="key_action_volume_down">Zeslabit</string>
     <string name="key_action_speed_up">Zrychlit</string>
     <string name="key_action_speed_down">Zpomalit</string>
+    <string name="key_action_format_up">Video formát výš</string>
+    <string name="key_action_format_down">Video formát níž</string>
+    <string name="video_format_none_higher">Žádný vyšší formát %s</string>
+    <string name="video_format_none_lower">Žádný nižší formát %s</string>
     <string name="key_trace">Zobrazovat stisky tlačítek</string>
     <string name="key_trace_desc">Do restartu aplikace ukazuje horní část každé obrazovky poslední stisknutá tlačítka a co s nimi aplikace udělala</string>
     <string name="key_trace_waiting">Stisky tlačítek se zobrazí zde</string>
@@ -613,7 +623,7 @@
     <string name="quick_toggle_watch_later">Skrýt videa z Přehrát později</string>
     <string name="quick_toggle_watch_later_on">Videa z Přehrát později skryta</string>
     <string name="quick_toggle_watch_later_off">Videa z Přehrát později označena</string>
-    <string name="quick_toggle_ai">Skrýt AI videa (AiSList)</string>
+    <string name="quick_toggle_ai">Skrýt AI videa</string>
     <string name="quick_toggle_ai_on">AI videa skryta</string>
     <string name="quick_toggle_ai_off">AI videa označena</string>
     <string name="quick_toggle_streamed">Skrýt odvysílaná a živá videa</string>
@@ -739,6 +749,8 @@
     <string name="finish_on_disconnect">Ukončit aplikaci, když se telefon/tablet odpojí</string>
     <string name="update_error">Chyba aktualizace</string>
     <string name="update_try_again_later">zkuste to později</string>
+    <string name="update_not_enough_space">Pro aktualizaci není dost místa: volno %1$s, potřeba asi %2$s. Uvolněte místo a zkuste to znovu.</string>
+    <string name="update_downloading">Stahuje se aktualizace…</string>
     <string name="hide_shorts_from_search">Skrýt Shorts z výsledků vyhledávání</string>
     <string name="hide_shorts_history">Skrýt historii Shorts</string>
     <string name="hide_shorts_from_sports">Skrýt Shorts ze Sportů</string>
@@ -1071,7 +1083,7 @@
     <string name="autogenerated">Automaticky generované</string>
     <string name="player_auto_volume">Automatické nastavení hlasitosti</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Sjednotit zaměření mezi řadami tlačítek přehrávače</string>
+    <string name="player_global_focus">Sjednotit zaměření mezi řadami tlačítek přehrávače (pouze klasický přehrávač)</string>
     <string name="auto_history">Automaticky (použije nastavení účtu)</string>
     <string name="remember_position_subscriptions">Pamatovat si poslední zhlédnutou pozici v Odběrech</string>
     <string name="remember_position_pinned">Pamatovat si poslední zhlédnutou pozici v připnutých playlistech</string>
@@ -1129,6 +1141,7 @@
     <string name="hide_opened_videos_desc">Jakékoli video s postupem, i sebemenším, ve feedech. Ne ve vyhledávání, na kanálech, v Historii, Přehrát později, Playlistech ani Mých videích.</string>
     <string name="hide_unwanted_content">Skrýt obsah</string>
     <string name="hide_watched_from_home">Skrýt zhlédnutá videa ze sekce Domů</string>
+    <string name="remote_control_dial">Zobrazit v seznamu zařízení pro přenos YouTube (DIAL)</string>
     <string name="remote_control_permission">Dálkové ovládání na pozadí vyžaduje oprávnění pro překrytí přes okna</string>
     <string name="login_from_browser">Přihlášení přes prohlížeč</string>
     <string name="disable_remote_history">Zazázat historii při používání dálkového ovládání</string>
@@ -1450,6 +1463,10 @@
     <string name="aislist_report_as_account_name_desc">Každé hlášení nese název přihlášeného účtu, který může AiSList zobrazit ve svém veřejném žebříčku. Anonymně, když nejste přihlášeni.</string>
     <string name="aislist_block_on_report">Při nahlášení zablokovat kanál</string>
     <string name="aislist_block_on_report_desc">Jakmile AiSList hlášení přijme, stejně jako \"Blokovat kanál\"</string>
+    <string name="ai_filtering">Filtrování AI</string>
+    <string name="youtube_ai_label">Štítek AI od YouTube</string>
+    <string name="youtube_ai_label_desc">Skrývá nebo označuje videa, která YouTube označuje jako vytvořená pomocí AI. Každé video se ověří před zobrazením.</string>
+    <string name="ai_label_notification">Toast se štítkem AI od YouTube v přehrávači</string>
     <string name="mute_censored_words">Ztlumit cenzurovaná slova</string>
     <string name="mute_censored_words_desc">Ztlumí slova, která automatické titulky YouTube zobrazují jako [ __ ], se zapnutými i vypnutými titulky. Jen u videí s automatickými titulky.</string>
     <string name="subtitle_sentences">Jedna věta najednou</string>
@@ -1481,6 +1498,7 @@
     <string name="card_desc_hide_content">Skrývá Shorts, mixy a zhlédnutá, nadcházející, duplicitní, stará nebo klíčovým slovům odpovídající videa</string>
     <string name="card_desc_sponsorblock">Přeskakuje sponzory, úvody, sebepropagaci a další části videí, které komunita označila</string>
     <string name="card_desc_aislist">Skrývá nebo označuje videa z kanálů, které komunitní seznam označuje za zveřejňující obsah vytvořený umělou inteligencí</string>
+    <string name="card_desc_ai_filtering">Skrývá nebo označuje AI videa: z kanálů, které označuje komunitní seznam, a ta, která YouTube označuje jako vytvořená pomocí AI</string>
     <string name="card_desc_auto_frame_rate">Přepíná obnovovací frekvenci televizoru podle videa, aby rychlé pohyby kamery necukaly</string>
     <string name="card_desc_network_engine">Vybírá síťovou knihovnu, která načítá videa. Pokud se videa stále načítají do vyrovnávací paměti nebo se nenačtou, zkuste jinou.</string>
     <string name="card_desc_client_order">Pořadí, ve kterém aplikace zkouší klienty YouTube, aby získala streamy videa, dokud jeden video nepřehraje</string>

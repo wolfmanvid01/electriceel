@@ -148,7 +148,7 @@
   <string name="channels_section_sorting">頻道區塊排序</string>
   <string name="sorting_by_new_content">新內容</string>
   <string name="sorting_alphabetically">字母排序</string>
-  <string name="sorting_last_viewed">上次觀看</string>
+  <string name="sorting_most_relevant">最相關</string>
   <string name="add_to_playlist_sorting">新增/刪除播放清單排序</string>
   <string name="playlists_section_sorting">播放清單區塊排序</string>
   <string name="sorting_last_edited">最近編輯（同 YouTube）</string>
@@ -204,6 +204,7 @@
   <string name="msg_applying">套用 %s 中…</string>
   <string name="msg_done">結束</string>
   <string name="msg_live_no_media">%s 沒有可用來播放這場直播的內容。正在嘗試其他用戶端…</string>
+  <string name="msg_live_head_switch">直播伺服器沒有回應：%s。正在嘗試其他用戶端…</string>
   <string name="msg_live_head_wait">直播目前沒有傳送影片。正在等待…</string>
   <string name="msg_live_no_rewind">此直播無法倒轉</string>
   <string name="msg_subtitles_original_for_video">翻譯字幕無法載入，因此這部影片會顯示原始字幕。</string>
@@ -251,6 +252,8 @@
   <string name="submit_data_on_startup_desc">應用程式啟動時，如果自上次提交後記錄了播放器錯誤，就在背景傳送資料</string>
   <string name="start_graph">顯示影片啟動情形</string>
   <string name="start_graph_desc">播放器中的錯誤按鈕會顯示影片啟動期間時間花在哪裡的圖表</string>
+  <string name="super_logging">超級記錄</string>
+  <string name="super_logging_desc">每 2 秒記錄一次應用程式正在做什麼以及使用多少記憶體，讓資料顯示應用程式自行關閉前的最後幾秒。會稍微增加裝置的工作量</string>
   <string name="start_graph_title">%1$d 毫秒後開始 · %2$s</string>
   <string name="start_graph_title_waiting">已過 %1$d 毫秒，仍未播放 · %2$s</string>
   <string name="start_graph_title_never">%1$d 毫秒後仍未播放 · %2$s</string>
@@ -361,10 +364,12 @@
   <string name="msg_player_error">播放器發生錯誤 %s。正在重新啟動播放…</string>
   <string name="msg_device_refuses_audio">裝置拒絕播放聲音。重新啟動裝置即可修正。</string>
   <string name="msg_attestation_sign_in">YouTube 在所有用戶端停止了這部影片，以確認你不是機器人。請登入後播放。</string>
+  <string name="msg_protected_media">這部影片受 DRM 保護，無法在此應用程式中播放。</string>
   <string name="msg_refused_on_every_client">YouTube 在嘗試過的所有用戶端都拒絕了這部影片：%s。請稍後再試。</string>
   <string name="msg_servers_unreachable">目前無法從此網路連上這部影片的伺服器。正在重試…</string>
   <string name="msg_too_slow_for_format">連線（%s）對所選畫質來說太慢。請選擇較低的畫質來播放。</string>
   <string name="msg_too_slow_for_minimum">連線（%1$s）對最低解析度（%2$s）來說太慢。請在播放器的影片設定中調低，才能播放這部影片。</string>
+  <string name="msg_drops_at_minimum">%1$s 在 %2$s 速度下在此裝置上會掉格。%3$s 可以流暢播放，但低於最低解析度（%4$s）：請在播放器的影片設定中調低，或降低速度。</string>
   <string name="msg_drops_at_pick">所選畫質在此裝置上會掉格（%s），已改為播放較低畫質。再次選擇即可保留。</string>
   <string name="msg_server_unreachable">無法連線到影片伺服器：%s。YouTube 本身有回應，可能是你的網路、Proxy 或 VPN 封鎖了它。正在重試…</string>
   <string name="msg_attestation_wall">YouTube 在所有用戶端停止了這部影片，以確認你不是機器人。請稍後再試。</string>
@@ -441,10 +446,15 @@
   <string name="key_tester_while_playing">%s，在隱藏控制項播放影片時</string>
   <string name="key_tester_unknown">你的裝置沒有為此按鍵命名：應用程式會將它視為不明按鍵</string>
   <string name="key_tester_unknown_remapping">任何按鍵重新對應都無法使用它</string>
+  <string name="key_tester_read_as">依掃描碼識別為 %s</string>
   <string name="key_action_volume_up">調高音量</string>
   <string name="key_action_volume_down">調低音量</string>
   <string name="key_action_speed_up">加快</string>
   <string name="key_action_speed_down">放慢</string>
+  <string name="key_action_format_up">影片格式升高</string>
+  <string name="key_action_format_down">影片格式降低</string>
+  <string name="video_format_none_higher">沒有更高的 %s 格式</string>
+  <string name="video_format_none_lower">沒有更低的 %s 格式</string>
   <string name="key_trace">顯示按鍵操作</string>
   <string name="key_trace_desc">在應用程式重新啟動前，每個畫面頂端都會顯示你最近按下的按鍵，以及應用程式如何處理它們</string>
   <string name="key_trace_waiting">按鍵操作會顯示在這裡</string>
@@ -572,7 +582,7 @@
   <string name="quick_toggle_watch_later">隱藏稍後觀看中的影片</string>
   <string name="quick_toggle_watch_later_on">正在隱藏稍後觀看中的影片</string>
   <string name="quick_toggle_watch_later_off">正在標記稍後觀看中的影片</string>
-  <string name="quick_toggle_ai">隱藏 AI 影片（AiSList）</string>
+  <string name="quick_toggle_ai">隱藏 AI 影片</string>
   <string name="quick_toggle_ai_on">正在隱藏 AI 影片</string>
   <string name="quick_toggle_ai_off">正在標記 AI 影片</string>
   <string name="quick_toggle_streamed">隱藏直播過的影片和直播</string>
@@ -695,6 +705,8 @@
   <string name="finish_on_disconnect">手機 / 平板電腦中斷連線後，關閉應用程式</string>
   <string name="update_error">更新錯誤</string>
   <string name="update_try_again_later">請稍後再試</string>
+  <string name="update_not_enough_space">儲存空間不足，無法更新：可用 %1$s，約需 %2$s。請釋放空間後再試一次。</string>
+  <string name="update_downloading">正在下載更新…</string>
   <string name="disable_screensaver">關閉螢幕保護程式</string>
   <string name="description_not_found">沒有找到影片描述</string>
   <string name="proxy_port_hint">Proxy 連接埠</string>
@@ -982,7 +994,7 @@
   <string name="enable_history">啟用歷史紀錄</string>
   <string name="dialog_notification">彈出對話框通知更新</string>
   <string name="header_shorts">Shorts</string>
-  <string name="player_global_focus">在播放器按鈕行之間無縫切換</string>
+  <string name="player_global_focus">在播放器按鈕行之間無縫切換（僅限經典播放器）</string>
   <string name="auto_history">自動（使用帳戶設定）</string>
   <string name="remember_position_subscriptions">於訂閱頻道中記住上次觀看位置</string>
   <string name="msg_player_unknown_error">未知錯誤</string>
@@ -1014,6 +1026,7 @@
   <string name="hide_watched_from_subscriptions">從訂閱頻道中隱藏已觀看的影片</string>
   <string name="hide_unwanted_content">隱藏內容</string>
   <string name="hide_watched_from_home">從首頁隱藏已觀看的影片</string>
+  <string name="remote_control_dial">在 YouTube 投放清單中顯示 (DIAL)</string>
   <string name="remote_control_permission">背景遙控功能需要「顯示在其他應用程式上層」的權限。</string>
   <string name="login_from_browser">從瀏覽器登入</string>
   <string name="disable_remote_history">使用遙控器時停用觀看紀錄</string>
@@ -1387,6 +1400,10 @@
     <string name="aislist_report_as_account_name_desc">每次檢舉都會附上已登入帳戶的名稱，AiSList 可能會顯示在公開排行榜上。未登入時為匿名。</string>
     <string name="aislist_block_on_report">檢舉時封鎖頻道</string>
     <string name="aislist_block_on_report_desc">AiSList 接受檢舉後，會像「封鎖頻道」一樣封鎖</string>
+    <string name="ai_filtering">AI 篩選</string>
+    <string name="youtube_ai_label">YouTube 的 AI 標籤</string>
+    <string name="youtube_ai_label_desc">隱藏或標示 YouTube 標示為 AI 製作的影片。每部影片會在顯示前查詢。</string>
+    <string name="ai_label_notification">播放器中的 YouTube AI 標籤 Toast</string>
     <string name="mute_censored_words">將遭審查的字詞靜音</string>
     <string name="mute_censored_words_desc">無論字幕是否開啟，都會將 YouTube 自動字幕顯示為 [ __ ] 的字詞靜音。僅適用於有自動字幕的影片。</string>
     <string name="subtitle_sentences">一次一句</string>
@@ -1418,6 +1435,7 @@
     <string name="card_desc_hide_content">隱藏 Shorts、合輯，以及已觀看、即將推出、重複、過舊或符合關鍵字的影片</string>
     <string name="card_desc_sponsorblock">略過社群標示的贊助、片頭、自我宣傳及影片的其他部分</string>
     <string name="card_desc_aislist">隱藏或標示社群清單認定發布 AI 生成內容之頻道的影片</string>
+    <string name="card_desc_ai_filtering">隱藏或標示 AI 影片：社群清單認定之頻道的影片，以及 YouTube 標示為 AI 製作的影片</string>
     <string name="card_desc_auto_frame_rate">依影片切換電視的更新頻率，讓快速的鏡頭移動不再卡頓</string>
     <string name="card_desc_network_engine">選擇載入影片的網路程式庫。如果影片一直緩衝或無法載入，請換一個試試。</string>
     <string name="card_desc_client_order">應用程式依序嘗試各個 YouTube 用戶端以取得影片串流的順序，直到有一個能播放</string>

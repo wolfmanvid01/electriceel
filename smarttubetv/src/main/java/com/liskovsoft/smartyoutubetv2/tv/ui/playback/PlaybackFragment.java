@@ -707,6 +707,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private void createPlayer() {
         // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
         DefaultTrackSelector trackSelector = new RestoreTrackSelector(new AdaptiveTrackSelection.Factory());
+        // The surface this player is made for (made again when the mirror or a rotation swaps it): no tunneling in a TextureView
+        mExoPlayerController.setTextureView(isTextureView());
         mExoPlayerController.setTrackSelector(trackSelector);
 
         CustomOverridesRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
@@ -822,6 +824,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mDebugInfoManager == null) {
             mDebugInfoManager = new DebugInfoManager(getView().findViewById(R.id.debug_view_group), mPlayer, mPlayerInitializer);
             mDebugInfoManager.setVideoRenderer(mExoPlayerController.getVideoRenderer());
+            mDebugInfoManager.setPlayerController(mExoPlayerController);
         }
     }
 
@@ -993,6 +996,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getVideo().getAuthor());
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, Helpers.toString(getVideo().getSecondTitleFull()));
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, getVideo().getCardImageUrl());
+            // The same picture, for what reads the session's icon by this key and not the album art's
+            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI, getVideo().getCardImageUrl());
             metadataBuilder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, getDurationMs());
 
             return metadataBuilder.build();
@@ -2258,6 +2263,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         return (LeanbackActivity) getActivity();
     }
 
+    @Override
+    public void releaseVideoDecoderOnReset() {
+        mExoPlayerController.releaseVideoDecoderOnReset();
+    }
+
     /**
      * Simply recreates exoplayer objects (silently) if prev track (current from this perspective) isn't empty<br/>
      * Fixes video artifacts when switching to the next video.<br/>
@@ -2281,6 +2291,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public boolean isEmbed() {
+        return false;
+    }
+
+    @Override
+    public boolean isEmbedMuted() {
         return false;
     }
 

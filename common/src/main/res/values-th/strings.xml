@@ -146,7 +146,7 @@
     <string name="channels_section_sorting">การเรียงลำดับรายชื่อช่อง</string>
     <string name="sorting_by_new_content">เนื้อหาใหม่</string>
     <string name="sorting_alphabetically">ตามตัวอักษร</string>
-    <string name="sorting_last_viewed">ดูล่าสุด</string>
+    <string name="sorting_most_relevant">เกี่ยวข้องที่สุด</string>
     <string name="add_to_playlist_sorting">การเรียงลำดับใน บันทึกไปยังเพลย์ลิสต์</string>
     <string name="playlists_section_sorting">การเรียงลำดับส่วนเพลย์ลิสต์</string>
     <string name="sorting_last_edited">แก้ไขล่าสุด (เหมือนใน YouTube)</string>
@@ -202,6 +202,7 @@
     <string name="msg_applying">กำลังใช้ %s…</string>
     <string name="msg_done">เสร็จแล้ว</string>
     <string name="msg_live_no_media">%s ไม่มีอะไรให้เล่นไลฟ์สตรีมนี้ กำลังลองไคลเอนต์อื่น…</string>
+    <string name="msg_live_head_switch">เซิร์ฟเวอร์ของไลฟ์สตรีมไม่ตอบกลับ: %s กำลังลองไคลเอนต์อื่น…</string>
     <string name="msg_live_head_wait">ไลฟ์สตรีมไม่ได้ส่งวิดีโอในขณะนี้ กำลังรอ…</string>
     <string name="msg_live_no_rewind">ไลฟ์สตรีมนี้ย้อนกลับไม่ได้</string>
     <string name="msg_subtitles_original_for_video">คำบรรยายที่แปลแล้วโหลดไม่ได้ จึงแสดงคำบรรยายต้นฉบับสำหรับวิดีโอนี้</string>
@@ -249,6 +250,8 @@
     <string name="submit_data_on_startup_desc">เมื่อแอปเริ่มทำงาน จะส่งข้อมูลในเบื้องหลังหากมีความล้มเหลวของเครื่องเล่นถูกบันทึกตั้งแต่การส่งครั้งล่าสุด</string>
     <string name="start_graph">แสดงการเริ่มวิดีโอ</string>
     <string name="start_graph_desc">ปุ่มบั๊กในเครื่องเล่นจะแสดงกราฟว่าเวลาถูกใช้ไปกับอะไรบ้างขณะที่วิดีโอเริ่มเล่น</string>
+    <string name="super_logging">การบันทึกขั้นสูงสุด</string>
+    <string name="super_logging_desc">บันทึกทุก 2 วินาทีว่าแอปกำลังทำอะไรและใช้หน่วยความจำเท่าใด เพื่อให้ข้อมูลแสดงวินาทีสุดท้ายก่อนที่แอปจะปิดไปเอง ทำให้อุปกรณ์ทำงานมากขึ้นเล็กน้อย</string>
     <string name="start_graph_title">%1$d ms กว่าจะเริ่ม · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms และยังไม่เล่น · %2$s</string>
     <string name="start_graph_title_never">ไม่เล่นหลังจาก %1$d ms · %2$s</string>
@@ -359,10 +362,12 @@
     <string name="msg_player_error">เกิดข้อผิดพลาดของเครื่องเล่น %s กำลังเริ่มเล่นใหม่…</string>
     <string name="msg_device_refuses_audio">อุปกรณ์ปฏิเสธการเล่นเสียง รีสตาร์ทอุปกรณ์เพื่อแก้ไข</string>
     <string name="msg_attestation_sign_in">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลงชื่อเข้าใช้เพื่อเล่น</string>
+    <string name="msg_protected_media">วิดีโอนี้ได้รับการป้องกันด้วย DRM และไม่สามารถเล่นในแอปนี้ได้</string>
     <string name="msg_refused_on_every_client">YouTube ปฏิเสธวิดีโอนี้ในทุกไคลเอ็นต์ที่ลอง: %s ลองใหม่ภายหลัง</string>
     <string name="msg_servers_unreachable">เข้าถึงเซิร์ฟเวอร์ของวิดีโอนี้จากเครือข่ายนี้ไม่ได้ในขณะนี้ กำลังลองใหม่…</string>
     <string name="msg_too_slow_for_format">การเชื่อมต่อ (%s) ช้าเกินไปสำหรับคุณภาพที่เลือก เลือกคุณภาพที่ต่ำกว่าเพื่อเล่น</string>
     <string name="msg_too_slow_for_minimum">การเชื่อมต่อ (%1$s) ช้าเกินไปสำหรับความละเอียดต่ำสุด (%2$s) ลดลงในการตั้งค่าวิดีโอของเครื่องเล่นเพื่อเล่นวิดีโอนี้</string>
+    <string name="msg_drops_at_minimum">%1$s ที่ %2$s ทำให้เฟรมตกบนอุปกรณ์นี้ %3$s จะเล่นได้ลื่นไหล แต่ต่ำกว่าความละเอียดต่ำสุด (%4$s) ลดค่านี้ในการตั้งค่าวิดีโอของเครื่องเล่น หรือลดความเร็ว</string>
     <string name="msg_drops_at_pick">คุณภาพที่เลือกทำให้เฟรมตกบนอุปกรณ์นี้ (%s): จึงเล่นคุณภาพที่ต่ำกว่าแทน เลือกอีกครั้งเพื่อคงไว้</string>
     <string name="msg_server_unreachable">ไม่สามารถเข้าถึงเซิร์ฟเวอร์วิดีโอได้: %s YouTube เองตอบกลับอยู่ ดังนั้นเครือข่าย พร็อกซี หรือ VPN ของคุณอาจบล็อกไว้ กำลังลองอีกครั้ง…</string>
     <string name="msg_attestation_wall">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลองใหม่ภายหลัง</string>
@@ -439,10 +444,15 @@
     <string name="key_tester_while_playing">%s ขณะเล่นวิดีโอโดยซ่อนปุ่มควบคุม</string>
     <string name="key_tester_unknown">อุปกรณ์ไม่ได้ตั้งชื่อให้ปุ่มนี้: แอปได้รับเป็นปุ่มที่ไม่รู้จัก</string>
     <string name="key_tester_unknown_remapping">ไม่มีการกำหนดปุ่มใหม่ใดใช้ปุ่มนี้ได้</string>
+    <string name="key_tester_read_as">อ่านเป็น %s จากรหัสสแกน</string>
     <string name="key_action_volume_up">เพิ่มเสียง</string>
     <string name="key_action_volume_down">ลดเสียง</string>
     <string name="key_action_speed_up">เร็วขึ้น</string>
     <string name="key_action_speed_down">ช้าลง</string>
+    <string name="key_action_format_up">รูปแบบวิดีโอสูงขึ้น</string>
+    <string name="key_action_format_down">รูปแบบวิดีโอต่ำลง</string>
+    <string name="video_format_none_higher">ไม่มีรูปแบบ %s ที่สูงกว่า</string>
+    <string name="video_format_none_lower">ไม่มีรูปแบบ %s ที่ต่ำกว่า</string>
     <string name="key_trace">แสดงการกดปุ่ม</string>
     <string name="key_trace_desc">จนกว่าแอปจะรีสตาร์ต ด้านบนของทุกหน้าจอจะแสดงปุ่มล่าสุดที่คุณกดและสิ่งที่แอปทำกับปุ่มเหล่านั้น</string>
     <string name="key_trace_waiting">การกดปุ่มจะแสดงที่นี่</string>
@@ -568,7 +578,7 @@
     <string name="quick_toggle_watch_later">ซ่อนวิดีโอในดูภายหลัง</string>
     <string name="quick_toggle_watch_later_on">กำลังซ่อนวิดีโอในดูภายหลัง</string>
     <string name="quick_toggle_watch_later_off">กำลังทำเครื่องหมายวิดีโอในดูภายหลัง</string>
-    <string name="quick_toggle_ai">ซ่อนวิดีโอ AI (AiSList)</string>
+    <string name="quick_toggle_ai">ซ่อนวิดีโอ AI</string>
     <string name="quick_toggle_ai_on">กำลังซ่อนวิดีโอ AI</string>
     <string name="quick_toggle_ai_off">กำลังทำเครื่องหมายวิดีโอ AI</string>
     <string name="quick_toggle_streamed">ซ่อนวิดีโอที่สตรีมแล้วและวิดีโอสด</string>
@@ -691,6 +701,8 @@
     <string name="finish_on_disconnect">ปิดแอปเมื่อยกเลิกการเชื่อมโยงกับโทรศัพท์</string>
     <string name="update_error">อัปเดตข้อผิดพลาด</string>
     <string name="update_try_again_later">ลองอีกครั้งในภายหลัง</string>
+    <string name="update_not_enough_space">พื้นที่ไม่พอสำหรับการอัปเดต: ว่าง %1$s ต้องการประมาณ %2$s เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
+    <string name="update_downloading">กำลังดาวน์โหลดการอัปเดต…</string>
     <string name="disable_screensaver">ปิดภาพพักหน้าจอ</string>
     <string name="not_supported_by_device">อุปกรณ์ไม่รองรับฟีเจอร์นี้</string>
     <string name="video_buffer_size_none">ไม่มี</string>
@@ -999,6 +1011,10 @@
     <string name="aislist_report_as_account_name_desc">ทุกรายงานจะมีชื่อของบัญชีที่ลงชื่อเข้าใช้ ซึ่ง AiSList อาจแสดงบนกระดานผู้นำสาธารณะ ไม่ระบุชื่อเมื่อออกจากระบบ</string>
     <string name="aislist_block_on_report">บล็อกช่องเมื่อรายงาน</string>
     <string name="aislist_block_on_report_desc">ทันทีที่ AiSList รับรายงาน เหมือนกับที่ บล็อกช่อง ทำ</string>
+    <string name="ai_filtering">การกรอง AI</string>
+    <string name="youtube_ai_label">ป้ายกำกับ AI ของ YouTube</string>
+    <string name="youtube_ai_label_desc">ซ่อนหรือทำเครื่องหมายวิดีโอที่ YouTube ติดป้ายกำกับว่าสร้างด้วย AI วิดีโอแต่ละรายการจะถูกตรวจสอบก่อนแสดง</string>
+    <string name="ai_label_notification">ข้อความสั้นของป้ายกำกับ AI ของ YouTube ในเครื่องเล่น</string>
     <string name="mute_censored_words">ปิดเสียงคำที่ถูกเซ็นเซอร์</string>
     <string name="mute_censored_words_desc">ปิดเสียงคำที่คำบรรยายอัตโนมัติของ YouTube แสดงเป็น [ __ ] ไม่ว่าจะเปิดหรือปิดคำบรรยาย เฉพาะวิดีโอที่มีคำบรรยายอัตโนมัติ</string>
     <string name="subtitle_sentences">ทีละประโยค</string>
@@ -1109,7 +1125,7 @@
     <string name="autogenerated">สร้างอัตโนมัติ</string>
     <string name="player_auto_volume">ปรับระดับเสียงอัตโนมัติ</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">ซิงค์โฟกัสระหว่างแถวปุ่มของเครื่องเล่น</string>
+    <string name="player_global_focus">ซิงค์โฟกัสระหว่างแถวปุ่มของเครื่องเล่น (เฉพาะเครื่องเล่นคลาสสิก)</string>
     <string name="auto_history">อัตโนมัติ (ใช้การตั้งค่าบัญชี)</string>
     <string name="remember_position_subscriptions">จำตำแหน่งที่ดูล่าสุดในการสมัครสมาชิก</string>
     <string name="remember_position_pinned">จำตำแหน่งที่ดูล่าสุดในเพลย์ลิสต์ที่ปักหมุด</string>
@@ -1167,6 +1183,7 @@
     <string name="hide_opened_videos_desc">วิดีโอใดก็ตามที่มีความคืบหน้า แม้เพียงเล็กน้อย ในฟีด ไม่รวมการค้นหา ช่อง ประวัติการเข้าชม ดูภายหลัง เพลย์ลิสต์ หรือวิดีโอของฉัน</string>
     <string name="hide_unwanted_content">ซ่อนเนื้อหา</string>
     <string name="hide_watched_from_home">ซ่อนวิดีโอที่ดูแล้วจากหน้าหลัก</string>
+    <string name="remote_control_dial">แสดงในรายการแคสต์ของ YouTube (DIAL)</string>
     <string name="remote_control_permission">การควบคุมระยะไกลในเบื้องหลังต้องใช้สิทธิ์การแสดงทับ</string>
     <string name="login_from_browser">เข้าสู่ระบบจากเบราว์เซอร์</string>
     <string name="disable_remote_history">ปิดประวัติเมื่อใช้การควบคุมระยะไกล</string>
@@ -1418,6 +1435,7 @@
     <string name="card_desc_hide_content">ซ่อน Shorts มิกซ์ และวิดีโอที่ดูแล้ว ที่กำลังจะมา ที่ซ้ำ ที่เก่า หรือที่ตรงกับคีย์เวิร์ด</string>
     <string name="card_desc_sponsorblock">ข้ามสปอนเซอร์ อินโทร การโปรโมตตัวเอง และส่วนอื่นๆ ของวิดีโอที่ชุมชนทำเครื่องหมายไว้</string>
     <string name="card_desc_aislist">ซ่อนหรือทำเครื่องหมายวิดีโอจากช่องที่รายชื่อของชุมชนระบุว่าโพสต์เนื้อหาที่สร้างโดย AI</string>
+    <string name="card_desc_ai_filtering">ซ่อนหรือทำเครื่องหมายวิดีโอ AI: วิดีโอจากช่องที่รายชื่อของชุมชนระบุ และวิดีโอที่ YouTube ติดป้ายกำกับว่าสร้างด้วย AI</string>
     <string name="card_desc_auto_frame_rate">สลับอัตรารีเฟรชของทีวีให้ตรงกับวิดีโอ เพื่อให้การเคลื่อนกล้องเร็วๆ ไม่กระตุก</string>
     <string name="card_desc_network_engine">เลือกไลบรารีเครือข่ายที่ใช้โหลดวิดีโอ ลองตัวอื่นหากวิดีโอบัฟเฟอร์หรือโหลดไม่ขึ้น</string>
     <string name="card_desc_client_order">ลำดับที่แอปลองใช้ไคลเอ็นต์ของ YouTube เพื่อรับสตรีมของวิดีโอ จนกว่าจะมีตัวหนึ่งเล่นได้</string>

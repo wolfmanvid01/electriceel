@@ -3,8 +3,11 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.Context;
 
 import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
+import com.liskovsoft.appupdatechecker2.InstallSpace;
+import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.leanbackassistant.channels.UpdateRunLimit;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
@@ -99,6 +102,8 @@ public class DiagnosticsContractTest {
         VideoStartLog.useForTesting(null);
         VideoStarts.resetForTesting();
         AudioTracksSinceBoot.resetForTesting();
+        // And the workers told with it (see BackgroundWork)
+        LastState.resetForTesting(getContext());
         PlayerTweaksData.instance(getContext()).setPlayerDataSource(mSavedEngine);
         DebuggingData.instance(getContext()).setLastSubmission(mSavedLastId, mSavedLastFailureTs, mSavedLastStartTs, mSavedLastTime);
     }
@@ -112,13 +117,16 @@ public class DiagnosticsContractTest {
         // The failures have their process's age
         VideoStarts.sProcessStart = () -> 4_000;
         VideoStarts.sClock = () -> 94_000;
+        // Before the failures: the crash among them tells the same workers
+        saveLastStateOfTheProcessBefore();
         recordEveryKind();
         recordVideoStarts();
         // One was sent before: the submission it follows
         DebuggingData.instance(getContext()).setLastSubmission("Q447CKS5", 0, 0, System.currentTimeMillis() - 60_000);
 
-        JSONObject report = DiagnosticsReport.build(getContext(), account(), 2, mLog.readAll(), mVideoStarts.readAll(),
-                System.currentTimeMillis());
+        // One signed in to the VR app too, whose authorization failed last
+        JSONObject report = DiagnosticsReport.build(getContext(), account(), 2, 1, "AuthError: invalid_grant (www.youtube.com)",
+                mLog.readAll(), mVideoStarts.readAll(), System.currentTimeMillis());
 
         assertEquals(Collections.emptyList(), validator.validate(report));
 
@@ -162,6 +170,16 @@ public class DiagnosticsContractTest {
                 AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR)), kinds);
         // The E-AC3 that failed and the AAC that played
         assertEquals(2, report.getJSONObject("playbackStats").getJSONArray("formats").length());
+        // Counted by the client too: TV's, over SABR, signed in
+        JSONObject clientPlays = report.getJSONObject("playbackStats").getJSONArray("clients").getJSONObject(0);
+        assertEquals("TV", clientPlays.getString("client"));
+        assertEquals(clientPlays.getLong("plays"), clientPlays.getLong("sabrPlays"));
+        assertEquals(clientPlays.getLong("plays"), clientPlays.getLong("signedInPlays"));
+        JSONObject accounts = report.getJSONObject("app").getJSONObject("accounts");
+        assertEquals(1, accounts.getInt("vrSignedIn"));
+        assertEquals("AuthError: invalid_grant (www.youtube.com)", accounts.getString("vrSignInError"));
+        assertTrue(report.getJSONArray("videoStarts").toString().contains("\"signedIn\":true"));
+        assertTrue(failures.toString().contains("\"signedIn\":true"));
         assertEquals(5, report.getJSONArray("videoStarts").length());
         // The run's first start's warm-ups, where a start that never played had the device, one paused: checked too
         String starts = report.getJSONArray("videoStarts").toString();
@@ -199,6 +217,67 @@ public class DiagnosticsContractTest {
         assertTrue(failures.toString().contains("\"connectionError\":\"" + ConnectionErrors.NO_ADDRESS + "\""));
         assertTrue(failures.toString().contains("\"retryInMs\":20000"));
         assertTrue(failures.toString().contains("\"version\":\"32.90.1\""));
+        // An install refused for want of storage: the storage's numbers
+        assertTrue(failures.toString().contains("\"trigger\":\"" + UpdateErrors.TRIGGER_INSTALL + "\""));
+        assertTrue(failures.toString().contains("\"space\":{\"apkBytes\":43095571"));
+        // A crash's process: what it was started for, the worker running, the last one's heap, and its other threads
+        JSONObject crash = null;
+
+        for (int i = 0; i < failures.length(); i++) {
+            if (AppExits.KIND_CRASH.equals(failures.getJSONObject(i).getString("kind"))) {
+                crash = failures.getJSONObject(i).getJSONObject("details");
+            }
+        }
+
+        assertEquals("worker UpdateChannelsWorker", crash.getString("startedBy"));
+        assertEquals("GDriveBackupWorker", crash.getJSONArray("workers").getJSONObject(0).getString("name"));
+        assertEquals(UpdateRunLimit.REACHED_TIME_LIMIT, crash.getJSONObject("lastWork").getString("ended"));
+        assertEquals(352, crash.getJSONObject("lastWork").getInt("heapUsedMb"));
+        // The test's own thread runs code that isn't the platform's
+        assertTrue(crash.getJSONArray("threads").length() > 0);
+        assertTrue(crash.getJSONArray("threads").getJSONObject(0).getJSONArray("frames").length() > 0);
+        assertTrue(crash.has("threadsIdle"));
+        // The process before's last state, with the run's first start: what ran in it and its memory by kind, checked against the
+        // schema (a field of it not declared there fails, see aFieldNotInTheContractFails)
+        JSONObject lastState = null;
+        JSONArray videoStarts = report.getJSONArray("videoStarts");
+
+        for (int i = 0; i < videoStarts.length(); i++) {
+            JSONObject previousExit = videoStarts.getJSONObject(i).optJSONObject("previousExit");
+
+            if (previousExit != null) {
+                lastState = previousExit.getJSONObject("lastState");
+            }
+        }
+
+        assertEquals("worker UpdateChannelsWorker", lastState.getString("startedBy"));
+        assertTrue(lastState.has("startedByAfterMs"));
+        assertEquals("GDriveBackupWorker", lastState.getJSONArray("workers").getJSONObject(0).getString("name"));
+        assertEquals(7, lastState.getJSONObject("lastWork").getInt("rows"));
+        assertEquals(384, lastState.getJSONObject("lastWork").getInt("heapMaxMb"));
+        assertEquals(391, lastState.getJSONObject("memory").getInt("pssMb"));
+        assertEquals(53, lastState.getJSONObject("memory").getInt("javaMb"));
+        assertEquals(41, lastState.getJSONObject("memory").getInt("graphicsMb"));
+        assertTrue(lastState.has("savedAgoMs"));
+    }
+
+    /**
+     * A process before this one with no screen (3VJH4Y29 #1): one worker ended at its time limit, another runs, and its last state is
+     * saved with them and its memory by kind (9XMZ646Y #1), taken for the worker's start or end. The run's first start tells it (see
+     * AppExits#describePreviousExit).
+     */
+    private void saveLastStateOfTheProcessBefore() throws JSONException {
+        LastState.resetForTesting(getContext());
+        LastState.sPid = () -> 4242;
+        JSONObject memory = new JSONObject().put("pssMb", 391).put("javaMb", 53).put("nativeMb", 210).put("codeMb", 62)
+                .put("stackMb", 1).put("graphicsMb", 41).put("privateOtherMb", 14).put("systemMb", 10);
+        LastState.sMemorySummary = () -> memory;
+        BackgroundWork.sHeap = () -> new long[]{352, 384};
+        BackgroundWork.start(null, "UpdateChannelsWorker").end(UpdateRunLimit.REACHED_TIME_LIMIT, 7);
+        BackgroundWork.start(null, "GDriveBackupWorker");
+        LastState.onBackgroundWork(getContext());
+        // This process's from here
+        LastState.sPid = android.os.Process::myPid;
     }
 
     /**
@@ -294,6 +373,8 @@ public class DiagnosticsContractTest {
                 new WarmUps.Step("translation languages", VideoStartFixture.T0 + 100, WarmUps.OPEN, null))));
         // The device's, as a start that never played has it
         VideoStarts.sState = () -> DeviceCapabilities.buildStartState(getContext());
+        // The process before's last state, as the run's first start has it (see #saveLastStateOfTheProcessBefore)
+        VideoStarts.sPreviousExit = () -> AppExits.describePreviousExit(getContext());
         fixture.slowStart();
         VideoStarts.sProtection = (videoId, fromMs, toMs) -> Collections.emptyList();
         VideoStarts.onFrames(new PlaybackHealth.StartFrames(VideoStartFixture.VIDEO_ID, 10_000, 40, 120, 1, 4_500,
@@ -355,6 +436,7 @@ public class DiagnosticsContractTest {
         VideoStarts.onFetch("resumed");
         fixture.at(50_200);
         VideoStarts.onFormats("resumed", "TV");
+        VideoStarts.onSignedIn("resumed", true);
         VideoStarts.onPrepare();
         fixture.at(52_700);
         VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(41_200, "3840x2160 vp09 60fps", 25_000, 297, VideoStartFixture.T0 + 51_000));
@@ -399,7 +481,7 @@ public class DiagnosticsContractTest {
         assertEquals(new HashSet<>(Arrays.asList(FormatAttempts.REASON_FIRST, FormatAttempts.REASON_FORMATS_CHANGED,
                 FormatAttempts.REASON_AFTER_FAILURE, FormatAttempts.REASON_USER_SELECTED, FormatAttempts.REASON_SPEED_CODEC,
                 FormatAttempts.REASON_SPEED_QUALITY, FormatAttempts.REASON_DISPLAY_SIZE, FormatAttempts.REASON_LOWERED,
-                FormatAttempts.REASON_RAISED)),
+                FormatAttempts.REASON_RAISED, FormatAttempts.REASON_PREVIEW)),
                 schemaReasons);
     }
 
@@ -462,7 +544,7 @@ public class DiagnosticsContractTest {
         // A video playing: formats tried, offered, decoders, frames, a stall, segments loaded
         FormatAttempts.onNewVideo(getContext(), "video");
         FormatAttempts.onPrepare();
-        FormatAttempts.onSource("TV", PlayerFailure.PROTOCOL_SABR);
+        FormatAttempts.onSource("TV", PlayerFailure.PROTOCOL_SABR, true);
         FormatAttempts.onRequest("rr1---sn-a.googlevideo.com");
         FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_51_EC3);
         FormatAttempts.onOffered(Arrays.asList(VP9_4K, AVC_FHD), Collections.singletonList(FormatItem.AUDIO_HQ_MP4A));
@@ -486,8 +568,9 @@ public class DiagnosticsContractTest {
         PlayerCommands.onState(com.google.android.exoplayer2.Player.STATE_BUFFERING, 211_000);
         PlayerCommands.onState(com.google.android.exoplayer2.Player.STATE_ENDED, 212_000);
         PlayerCommands.onPlayWhenReady(true, PlayerCommands.SOURCE_MEDIA_SESSION, "com.android.bluetooth", 212_000);
-        // Told to play other formats (the user's pick in the quality menu)
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, 212_000);
+        // Told to play other formats (the user's pick in the quality menu), with what and why; the user picked the player's engine
+        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, VP9_4K, 212_000);
+        PlayerCommands.onEngine("cronet", PlayerCommands.SOURCE_APP, 212_000);
         // Streamed by SABR: the server took the poToken, then wanted it again
         ProtectionStatuses.onStatus("video", PoTokenStatus.OK);
         ProtectionStatuses.onStatus("video", PoTokenStatus.PENDING);
@@ -541,7 +624,7 @@ public class DiagnosticsContractTest {
                 ClientAttempts.Attempt.unplayable("WEB", "LOGIN_REQUIRED", "Sign in to confirm your age"),
                 ClientAttempts.Attempt.exception("IOS", new IllegalStateException("timeout")),
                 ClientAttempts.Attempt.nullResponse("INNERTUBE"), ClientAttempts.Attempt.noRegularFormats("MWEB"),
-                ClientAttempts.Attempt.ok("ANDROID_VR"));
+                ClientAttempts.Attempt.ok("ANDROID_VR_PICO").withSignedIn(true));
         PlayerFailure.create(getContext(), PlayerFailure.KIND_FORMAT_ERROR).video(other).playback(0, 0, false)
                 .error(new IllegalStateException("fromNullable result is null")).clientAttempts(attempts).action("reload_video").record();
         PlayerFailure.create(getContext(), PlayerFailure.KIND_UNPLAYABLE).video(other).playability("LOGIN_REQUIRED", "Sign in")
@@ -568,6 +651,12 @@ public class DiagnosticsContractTest {
                 Collections.singletonList(new UpdateCheckException.Try("https://github.com/app.apk", 60_000, 200,
                         "application/vnd.android.package-archive", 5_000_000, null, new IllegalStateException("Cut after 60 s"))), "32.90.1"),
                 UpdateErrors.TRIGGER_MANUAL, 2, 20_000, true).record();
+        // Install update refused: 37 MiB free, all of it in the system's reserve
+        InstallSpace.useForTesting(new InstallSpace.Disk(37L * 1024 * 1024, 6_240_665_600L, 0));
+        InstallSpace space = InstallSpace.forInstall(getContext(), 43_095_571, 21_068_332);
+        InstallSpace.useForTesting(null);
+        UpdateErrors.create(getContext(), new UpdateCheckException(UpdateCheckException.STAGE_INSTALL, "Not enough space to install the update",
+                Collections.emptyList(), "32.97", new NotEnoughSpaceException(space)), UpdateErrors.TRIGGER_INSTALL, 1, -1, true).record();
 
         FormatAttempts.end(getContext());
     }

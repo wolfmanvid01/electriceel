@@ -137,7 +137,7 @@
   <string name="channels_section_sorting">Kanavien lajittelu</string>
   <string name="sorting_by_new_content">Uusi sisältö</string>
   <string name="sorting_alphabetically">Aakkosittain</string>
-  <string name="sorting_last_viewed">Viimeksi katsotut</string>
+  <string name="sorting_most_relevant">Osuvimmat</string>
   <string name="add_to_playlist_sorting">Lisää/poista soittolistasta -lajittelu</string>
   <string name="playlists_section_sorting">Soittolistojen lajittelu</string>
   <string name="sorting_last_edited">Viimeksi muokatut (kuten YouTubessa)</string>
@@ -192,6 +192,7 @@
   <string name="msg_applying">Muutetaan %s…</string>
   <string name="msg_done">Valmis</string>
   <string name="msg_live_no_media">%s ei pysty toistamaan tätä suoraa lähetystä. Kokeillaan toista asiakasta…</string>
+  <string name="msg_live_head_switch">Suoran lähetyksen palvelin ei vastannut: %s. Kokeillaan toista asiakasta…</string>
   <string name="msg_live_head_wait">Livelähetys ei lähetä videota juuri nyt. Odotetaan…</string>
   <string name="msg_live_no_rewind">Tätä livelähetystä ei voi kelata taaksepäin</string>
   <string name="msg_subtitles_original_for_video">Käännetyt tekstitykset eivät latautuneet, joten tälle videolle näytetään alkuperäiset.</string>
@@ -240,6 +241,8 @@
   <string name="submit_data_on_startup_desc">Kun sovellus käynnistyy, lähettää tiedot taustalla, jos soittimen virheitä on tallennettu edellisen lähetyksen jälkeen</string>
   <string name="start_graph">Näytä videoiden käynnistykset</string>
   <string name="start_graph_desc">Soittimen bugipainike näyttää kaavion siitä, mihin aika kului videon käynnistyessä</string>
+  <string name="super_logging">Superlokitus</string>
+  <string name="super_logging_desc">Tallentaa 2 sekunnin välein, mitä sovellus tekee ja kuinka paljon muistia se käyttää, jotta tiedot näyttävät viimeiset sekunnit ennen kuin sovellus sulkeutuu itsestään. Hieman enemmän työtä laitteelle</string>
   <string name="start_graph_title">%1$d ms käynnistykseen · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms eikä vielä toistu · %2$s</string>
   <string name="start_graph_title_never">Ei toistu %1$d ms:n jälkeen · %2$s</string>
@@ -350,10 +353,12 @@
   <string name="msg_player_error">Soittimen virhe %s. Uudelleen käynnistetään toistoa…</string>
   <string name="msg_device_refuses_audio">Laite kieltäytyy toistamasta ääntä. Korjaa tämä käynnistämällä laite uudelleen.</string>
   <string name="msg_attestation_sign_in">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Kirjaudu sisään toistaaksesi sen.</string>
+  <string name="msg_protected_media">Tämä video on DRM-suojattu, eikä sitä voi toistaa tässä sovelluksessa.</string>
   <string name="msg_refused_on_every_client">YouTube hylkäsi tämän videon kaikissa kokeilluissa asiakkaissa: %s. Yritä myöhemmin uudelleen.</string>
   <string name="msg_servers_unreachable">Tämän videon palvelimia ei tavoiteta tästä verkosta juuri nyt. Yritetään uudelleen…</string>
   <string name="msg_too_slow_for_format">Yhteys (%s) on liian hidas valitulle laadulle. Valitse pienempi toistaaksesi sen.</string>
   <string name="msg_too_slow_for_minimum">Yhteys (%1$s) on liian hidas pienimmälle resoluutiolle (%2$s). Laske sitä soittimen videoasetuksista toistaaksesi tämän videon.</string>
+  <string name="msg_drops_at_minimum">%1$s nopeudella %2$s pudottaa kuvia tällä laitteella. %3$s toistuisi sujuvasti, mutta se on pienimmän resoluution (%4$s) alapuolella: laske sitä soittimen videoasetuksista tai hidasta nopeutta.</string>
   <string name="msg_drops_at_pick">Valittu laatu pudottaa ruutuja tällä laitteella (%s): sen sijaan toistetaan alempi. Valitse se uudelleen pitääksesi sen.</string>
   <string name="msg_server_unreachable">Videopalvelimeen ei saada yhteyttä: %s. YouTube itse vastaa, joten verkkosi, välityspalvelin tai VPN saattaa estää sen. Yritetään uudelleen…</string>
   <string name="msg_attestation_wall">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Yritä myöhemmin uudelleen.</string>
@@ -437,10 +442,15 @@
   <string name="key_tester_while_playing">%s, kun video toistuu säätimet piilotettuina</string>
   <string name="key_tester_unknown">Laitteesi ei anna tälle näppäimelle nimeä: sovellukset saavat sen tuntemattomana näppäimenä</string>
   <string name="key_tester_unknown_remapping">Mikään näppäinten uudelleenohjelmointi ei voi käyttää sitä</string>
+  <string name="key_tester_read_as">luetaan näppäinkoodista: %s</string>
   <string name="key_action_volume_up">Äänenvoimakkuus ylös</string>
   <string name="key_action_volume_down">Äänenvoimakkuus alas</string>
   <string name="key_action_speed_up">Nopeammin</string>
   <string name="key_action_speed_down">Hitaammin</string>
+  <string name="key_action_format_up">Videoformaatti ylös</string>
+  <string name="key_action_format_down">Videoformaatti alas</string>
+  <string name="video_format_none_higher">Ei korkeampaa %s-formaattia</string>
+  <string name="video_format_none_lower">Ei matalampaa %s-formaattia</string>
   <string name="key_trace">Näytä näppäinpainallukset</string>
   <string name="key_trace_desc">Sovelluksen uudelleenkäynnistykseen asti jokaisen näkymän yläreuna näyttää viimeksi painetut näppäimet ja mitä sovellus teki niille</string>
   <string name="key_trace_waiting">Näppäinpainallukset näkyvät tässä</string>
@@ -567,7 +577,7 @@
   <string name="quick_toggle_watch_later">Piilota Katso myöhemmin -videot</string>
   <string name="quick_toggle_watch_later_on">Katso myöhemmin -videot piilotetaan</string>
   <string name="quick_toggle_watch_later_off">Katso myöhemmin -videot merkitään</string>
-  <string name="quick_toggle_ai">Piilota tekoälyvideot (AiSList)</string>
+  <string name="quick_toggle_ai">Piilota tekoälyvideot</string>
   <string name="quick_toggle_ai_on">Tekoälyvideot piilotetaan</string>
   <string name="quick_toggle_ai_off">Tekoälyvideot merkitään</string>
   <string name="quick_toggle_streamed">Piilota striimatut ja suorat videot</string>
@@ -691,6 +701,8 @@
   <string name="finish_on_disconnect">Lopeta sovellus kun laite irroitetaan</string>
   <string name="update_error">Päivitys ei onnistunut</string>
   <string name="update_try_again_later">yritä myöhemmin uudelleen</string>
+  <string name="update_not_enough_space">Päivitykselle ei ole tilaa: vapaana %1$s, tarvitaan noin %2$s. Vapauta tilaa ja yritä uudelleen.</string>
+  <string name="update_downloading">Ladataan päivitystä…</string>
   <string name="unpin_from_sidebar">Poista sivuvalikosta</string>
   <string name="player_show_ending_time">Näytä loppuaika</string>
   <string name="disable_screensaver">Älä käytä näytönsäästäjää</string>
@@ -989,7 +1001,7 @@
   <string name="player_auto_volume">Automaattinen äänenvoimakkuuden säätö</string>
   <string name="header_shorts">Short-videot</string>
   <string name="amazon_frame_drop_fix">Frame drop korjaus #2</string>
-  <string name="player_global_focus">Saumaton navigointi soittimen painikerivien välillä</string>
+  <string name="player_global_focus">Saumaton navigointi soittimen painikerivien välillä (vain klassinen soitin)</string>
   <string name="dialog_notification">Ilmoita päivityksestä ponnahdusikkunassa</string>
   <string name="open_comments">Näytä kommentit</string>
   <string name="msg_player_error_video_source">Videon URL-osoite ei toimi tai laitteen aika on väärä.\nYleensä sovellusongelma.</string>
@@ -1024,6 +1036,7 @@
   <string name="hide_watched_from_subscriptions">Piilota katsotut tilauksista</string>
   <string name="hide_unwanted_content">Piilota ei-toivottu sisältö</string>
   <string name="hide_watched_from_home">Piilota katsotut videot pääsivulta</string>
+  <string name="remote_control_dial">Näytä YouTuben lähetysluettelossa (DIAL)</string>
   <string name="remote_control_permission">Taustakauko-ohjaus vaatii Overlay-luvan</string>
   <string name="login_from_browser">Sisäänkirjautuminen selaimella</string>
   <string name="disable_remote_history">Poista historia käytöstä kaukosäädintä käytettäessä</string>
@@ -1315,6 +1328,10 @@
     <string name="aislist_report_as_account_name_desc">Jokaisessa ilmoituksessa on kirjautuneen tilin nimi, jonka AiSList voi näyttää julkisella tulostaulullaan. Anonyymi, kun olet kirjautunut ulos.</string>
     <string name="aislist_block_on_report">Estä kanava ilmoitettaessa</string>
     <string name="aislist_block_on_report_desc">Kun AiSList hyväksyy ilmoituksen, kuten Estä kanava tekee</string>
+    <string name="ai_filtering">Tekoälysuodatus</string>
+    <string name="youtube_ai_label">YouTuben tekoälymerkintä</string>
+    <string name="youtube_ai_label_desc">Piilottaa tai merkitsee videot, jotka YouTube merkitsee tekoälyllä tehdyiksi. Jokainen video tarkistetaan ennen kuin se näytetään.</string>
+    <string name="ai_label_notification">YouTuben tekoälymerkinnän ponnahdusilmoitus soittimessa</string>
     <string name="mute_censored_words">Mykistä sensuroidut sanat</string>
     <string name="mute_censored_words_desc">Mykistää sanat, jotka YouTuben automaattiset tekstitykset näyttävät muodossa [ __ ], tekstitykset päällä tai pois. Vain videoissa, joissa on automaattiset tekstitykset.</string>
     <string name="subtitle_sentences">Yksi lause kerrallaan</string>
@@ -1439,6 +1456,7 @@
     <string name="card_desc_hide_content">Piilottaa Short-videot, miksaukset sekä katsotut, tulevat, kaksoiskappaleet, vanhat tai avainsanoja vastaavat videot</string>
     <string name="card_desc_sponsorblock">Ohittaa sponsorit, introt, oman mainonnan ja muut videoiden osat, jotka yhteisö on merkinnyt</string>
     <string name="card_desc_aislist">Piilottaa tai merkitsee videot kanavilta, jotka yhteisön lista merkitsee tekoälyllä tuotetun sisällön julkaisijoiksi</string>
+    <string name="card_desc_ai_filtering">Piilottaa tai merkitsee tekoälyvideot: yhteisön listan merkitsemien kanavien videot ja ne, jotka YouTube merkitsee tekoälyllä tehdyiksi</string>
     <string name="card_desc_auto_frame_rate">Vaihtaa television virkistystaajuuden videon mukaiseksi, jotta nopeat kameranliikkeet eivät nyi</string>
     <string name="card_desc_network_engine">Valitsee verkkokirjaston, joka lataa videot. Kokeile toista, jos videot puskuroivat tai eivät lataudu.</string>
     <string name="card_desc_client_order">Järjestys, jossa sovellus kokeilee YouTuben asiakasohjelmia videon striimien saamiseksi, kunnes yksi toistaa sen</string>

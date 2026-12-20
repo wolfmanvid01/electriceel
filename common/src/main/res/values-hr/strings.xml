@@ -148,7 +148,7 @@
     <string name="channels_section_sorting">Razvrstavanje odjeljka kanala</string>
     <string name="sorting_by_new_content">Novi sadržaj</string>
     <string name="sorting_alphabetically">Abecedno</string>
-    <string name="sorting_last_viewed">Posljednje gledano</string>
+    <string name="sorting_most_relevant">Najrelevantnije</string>
     <string name="add_to_playlist_sorting">Razvrstavanje za „Dodaj/Ukloni iz popisa izvođenja”</string>
     <string name="playlists_section_sorting">Razvrstavanje odjeljka popisa izvođenja</string>
     <string name="sorting_last_edited">Posljednje uređeno (kao na YouTubeu)</string>
@@ -204,6 +204,7 @@
     <string name="msg_applying">Primijenjujem %s…</string>
     <string name="msg_done">Završeno</string>
     <string name="msg_live_no_media">%s nema ništa za reprodukciju ovog prijenosa uživo. Pokušava se drugi klijent…</string>
+    <string name="msg_live_head_switch">Poslužitelj prijenosa uživo nije odgovorio: %s. Pokušava se drugi klijent…</string>
     <string name="msg_live_head_wait">Prijenos uživo trenutno ne šalje video. Čekam…</string>
     <string name="msg_live_no_rewind">Ovaj prijenos uživo ne može se premotati unatrag</string>
     <string name="msg_subtitles_original_for_video">Prevedeni podnaslovi nisu se učitali, pa se za ovaj videozapis prikazuju izvorni.</string>
@@ -253,6 +254,8 @@
     <string name="submit_data_on_startup_desc">Pri pokretanju aplikacije šalje podatke u pozadini ako su od zadnjeg slanja zabilježene greške reproduktora</string>
     <string name="start_graph">Prikaži pokretanja videa</string>
     <string name="start_graph_desc">Gumb s bubom u reproduktoru prikazuje grafikon na što je otišlo vrijeme dok se video pokretao</string>
+    <string name="super_logging">Super zapisivanje</string>
+    <string name="super_logging_desc">Svake 2 sekunde bilježi što aplikacija radi i koliko memorije koristi, kako bi podaci pokazali posljednje sekunde prije nego što se aplikacija sama zatvori. Malo više posla za uređaj</string>
     <string name="start_graph_title">%1$d ms do pokretanja · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms i još ne svira · %2$s</string>
     <string name="start_graph_title_never">Ne svira nakon %1$d ms · %2$s</string>
@@ -365,10 +368,12 @@
     <string name="msg_player_error">Greška reproduktora %s. Ponovno pokretanje reprodukcije…</string>
     <string name="msg_device_refuses_audio">Uređaj odbija reproducirati zvuk. Ponovno pokrenite uređaj da biste to popravili.</string>
     <string name="msg_attestation_sign_in">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Prijavi se da ga reproduciraš.</string>
+    <string name="msg_protected_media">Ovaj je videozapis zaštićen DRM-om i ne može se reproducirati u ovoj aplikaciji.</string>
     <string name="msg_refused_on_every_client">YouTube je odbio ovaj videozapis na svim isprobanim klijentima: %s. Pokušaj ponovno kasnije.</string>
     <string name="msg_servers_unreachable">Poslužitelji ovog videozapisa trenutno nisu dostupni s ove mreže. Pokušavam ponovno…</string>
     <string name="msg_too_slow_for_format">Veza (%s) je prespora za odabranu kvalitetu. Odaberi nižu da ga reproduciraš.</string>
     <string name="msg_too_slow_for_minimum">Veza (%1$s) je prespora za najmanju razlučivost (%2$s). Smanji je u postavkama videozapisa reproduktora da reproduciraš ovaj videozapis.</string>
+    <string name="msg_drops_at_minimum">%1$s pri %2$s ispušta sličice na ovom uređaju. %3$s bi se reproducirao glatko, ali je ispod najmanje razlučivosti (%4$s): smanji je u postavkama videozapisa reproduktora ili smanji brzinu.</string>
     <string name="msg_drops_at_pick">Odabrana kvaliteta na ovom uređaju gubi sličice (%s): umjesto nje reproducira se niža. Odaberite je ponovno da biste je zadržali.</string>
     <string name="msg_server_unreachable">Poslužitelj videozapisa nije dostupan: %s. Sam YouTube odgovara, pa ga možda blokira vaša mreža, proxy ili VPN. Ponovni pokušaj…</string>
     <string name="msg_attestation_wall">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Pokušaj ponovno kasnije.</string>
@@ -447,10 +452,15 @@
     <string name="key_tester_while_playing">%s, dok se video reproducira sa skrivenim kontrolama</string>
     <string name="key_tester_unknown">Uređaj ovoj tipki ne daje naziv: aplikacije je dobivaju kao nepoznatu tipku</string>
     <string name="key_tester_unknown_remapping">Nijedno mapiranje tipki ne može je koristiti</string>
+    <string name="key_tester_read_as">čita se kao %s prema kôdu skeniranja</string>
     <string name="key_action_volume_up">Glasnije</string>
     <string name="key_action_volume_down">Tiše</string>
     <string name="key_action_speed_up">Brže</string>
     <string name="key_action_speed_down">Sporije</string>
+    <string name="key_action_format_up">Video format gore</string>
+    <string name="key_action_format_down">Video format dolje</string>
+    <string name="video_format_none_higher">Nema višeg formata %s</string>
+    <string name="video_format_none_lower">Nema nižeg formata %s</string>
     <string name="key_trace">Prikaži pritiske tipki</string>
     <string name="key_trace_desc">Do ponovnog pokretanja aplikacije vrh svakog zaslona prikazuje zadnje pritisnute tipke i što je aplikacija s njima napravila</string>
     <string name="key_trace_waiting">Pritisci tipki pojavljuju se ovdje</string>
@@ -579,7 +589,7 @@
     <string name="quick_toggle_watch_later">Sakrij videe iz Pogledaj kasnije</string>
     <string name="quick_toggle_watch_later_on">Videi iz Pogledaj kasnije su skriveni</string>
     <string name="quick_toggle_watch_later_off">Videi iz Pogledaj kasnije su označeni</string>
-    <string name="quick_toggle_ai">Sakrij UI videe (AiSList)</string>
+    <string name="quick_toggle_ai">Sakrij UI videe</string>
     <string name="quick_toggle_ai_on">UI videi su skriveni</string>
     <string name="quick_toggle_ai_off">UI videi su označeni</string>
     <string name="quick_toggle_streamed">Sakrij emitirane videe i videe uživo</string>
@@ -704,6 +714,8 @@
     <string name="finish_on_disconnect">Zatvori aplikaciju nakon prekida povezivanje s telefonom/tabletom</string>
     <string name="update_error">Greška ažuriranja</string>
     <string name="update_try_again_later">pokušajte ponovno kasnije</string>
+    <string name="update_not_enough_space">Premalo prostora za ažuriranje: slobodno %1$s, treba oko %2$s. Oslobodite prostor i pokušajte opet.</string>
+    <string name="update_downloading">Preuzimanje ažuriranja…</string>
     <string name="disable_screensaver">Onemogući čuvara zaslona</string>
     <string name="description_not_found">Opis nije pronađen</string>
     <string name="proxy_port_hint">Proxy ulaz</string>
@@ -1023,6 +1035,10 @@
     <string name="aislist_report_as_account_name_desc">Svaka prijava nosi naziv prijavljenog računa, koji AiSList može prikazati na svojoj javnoj ljestvici. Anonimno kad niste prijavljeni.</string>
     <string name="aislist_block_on_report">Blokiraj kanal pri prijavi</string>
     <string name="aislist_block_on_report_desc">Čim AiSList prihvati prijavu, kao što to čini Blokiraj kanal</string>
+    <string name="ai_filtering">Filtriranje UI-ja</string>
+    <string name="youtube_ai_label">YouTubeova oznaka UI-ja</string>
+    <string name="youtube_ai_label_desc">Skriva ili označava videozapise koje YouTube označava kao izrađene pomoću umjetne inteligencije. Svaki se videozapis provjerava prije prikaza.</string>
+    <string name="ai_label_notification">Plivajuća obavijest o YouTubeovoj oznaci UI-ja u reproduktoru</string>
     <string name="mute_censored_words">Utišaj cenzurirane riječi</string>
     <string name="mute_censored_words_desc">Utišava riječi koje YouTubeovi automatski titlovi prikazuju kao [ __ ], s uključenim ili isključenim titlovima. Samo na videima s automatskim titlovima.</string>
     <string name="subtitle_sentences">Jedna rečenica odjednom</string>
@@ -1128,7 +1144,7 @@
     <string name="autogenerated">automatski generirano</string>
     <string name="player_auto_volume">Automatsko podešavanje glasnoće</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Sinkroniziraj fokus između redaka tipki playera</string>
+    <string name="player_global_focus">Sinkroniziraj fokus između redaka tipki playera (samo klasični reproduktor)</string>
     <string name="auto_history">Automatski (koristi postavke računa)</string>
     <string name="remember_position_subscriptions">Zapamti zadnje pogledani položaj u Pretplatama</string>
     <string name="remember_position_pinned">Zapamti zadnje pogledani položaj u prikvačenim popisima za reprodukciju</string>
@@ -1186,6 +1202,7 @@
     <string name="hide_opened_videos_desc">Svaki video s napretkom, koliko god malim, u feedovima. Ne u pretraživanju, kanalima, Povijesti, Pogledaj kasnije, popisima izvođenja ni Mojim videima.</string>
     <string name="hide_unwanted_content">Sakrij sadržaj</string>
     <string name="hide_watched_from_home">Sakrij pogledane videe s početne</string>
+    <string name="remote_control_dial">Prikaži na YouTube popisu za emitiranje (DIAL)</string>
     <string name="remote_control_permission">Daljinsko upravljanje u pozadini zahtijeva dopuštenje za prekrivanje</string>
     <string name="login_from_browser">Prijava putem preglednika</string>
     <string name="disable_remote_history">Onemogući povijest pri korištenju daljinskog upravljanja</string>
@@ -1462,6 +1479,7 @@
     <string name="card_desc_hide_content">Skriva Shorts, mikseve te pogledane, nadolazeće, duplicirane, stare ili videozapise koji odgovaraju ključnim riječima</string>
     <string name="card_desc_sponsorblock">Preskače sponzore, uvode, samopromociju i druge dijelove videozapisa koje je označila zajednica</string>
     <string name="card_desc_aislist">Skriva ili označava videozapise s kanala koje popis zajednice označava kao objavljivače sadržaja generiranog umjetnom inteligencijom</string>
+    <string name="card_desc_ai_filtering">Skriva ili označava UI videe: one s kanala koje označava popis zajednice i one koje YouTube označava kao izrađene pomoću umjetne inteligencije</string>
     <string name="card_desc_auto_frame_rate">Mijenja frekvenciju osvježavanja televizora prema videozapisu, kako brzi pokreti kamere ne bi trzali</string>
     <string name="card_desc_network_engine">Bira mrežnu biblioteku koja učitava videozapise. Pokušajte drugu ako se videozapisi stalno međuspremaju ili se ne učitavaju.</string>
     <string name="card_desc_client_order">Redoslijed kojim aplikacija isprobava YouTubeove klijente kako bi dobila streamove videozapisa, dok ga jedan ne reproducira</string>

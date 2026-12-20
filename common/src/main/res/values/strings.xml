@@ -67,6 +67,13 @@
     <string name="dialog_account_none">None</string>
     <string name="dialog_remove_account">Sign out</string>
     <string name="dialog_add_account">Sign in</string>
+    <string name="vr_sign_in">VR client sign-in</string>
+    <string name="vr_signed_in">%s (signed in)</string>
+    <string name="vr_sign_out">Sign out of the VR client</string>
+    <string name="drive_sign_in">Google Drive sign-in</string>
+    <string name="drive_signed_in">%s (signed in)</string>
+    <string name="drive_sign_out">Sign out of Google Drive</string>
+    <string name="drive_needs_account">Sign in to a YouTube account first: each one has its own Google Drive</string>
     <string name="default_lang">Default</string>
     <string name="original_lang">Original</string>
     <string name="dialog_select_language">Language</string>
@@ -156,7 +163,7 @@
     <string name="channels_section_sorting">Channels section sorting</string>
     <string name="sorting_by_new_content">New content</string>
     <string name="sorting_alphabetically">Alphabetically</string>
-    <string name="sorting_last_viewed">Last viewed</string>
+    <string name="sorting_most_relevant">Most relevant</string>
     <string name="add_to_playlist_sorting">Add/Remove from playlist sorting</string>
     <string name="playlists_section_sorting">Playlists section sorting</string>
     <string name="sorting_last_edited">Last edited (as on YouTube)</string>
@@ -223,6 +230,7 @@
     <string name="msg_applying">Applying %s…</string>
     <string name="msg_done">Done</string>
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
+    <string name="msg_live_head_switch">The live stream\'s server didn\'t answer: %s. Trying another client…</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
     <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
     <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load, so the original ones are shown for this video.</string>
@@ -271,6 +279,8 @@
     <string name="submit_data_on_startup_desc">When the app starts, sends the data in the background if player failures were recorded since the last submission</string>
     <string name="start_graph">Show video starts</string>
     <string name="start_graph_desc">The bug button in the player shows a graph of where the time went while the video started</string>
+    <string name="super_logging">Super logging</string>
+    <string name="super_logging_desc">Records what the app is doing and the memory it uses every 2 seconds, so the data shows the last seconds before the app closes by itself. A little more work for the device</string>
     <string name="start_graph_title">%1$d ms to start · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms and not playing yet · %2$s</string>
     <string name="start_graph_title_never">Not playing after %1$d ms · %2$s</string>
@@ -382,11 +392,13 @@
     <string name="msg_player_error">Player error occurred %s. Restarting playback…</string>
     <string name="msg_device_refuses_audio">The device refuses to play sound. Restart the device to fix it.</string>
     <string name="msg_attestation_sign_in">YouTube stopped this video on every client to check that you\'re not a bot. Sign in to play it.</string>
+    <string name="msg_protected_media">This video is DRM-protected and can\'t be played in this app.</string>
     <string name="msg_refused_on_every_client">YouTube refused this video on every client tried: %s. Try it again later.</string>
     <string name="msg_servers_unreachable">This video\'s servers can\'t be reached from this network right now. Trying again…</string>
     <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
     <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p" -->
     <string name="msg_too_slow_for_minimum">The connection (%1$s) is too slow for the minimum resolution (%2$s). Lower it in the player\'s Video settings to play this video.</string>
+    <string name="msg_drops_at_minimum">%1$s at %2$s drops frames on this device. %3$s would play smoothly, but it\'s below the minimum resolution (%4$s): lower it in the player\'s Video settings, or the speed.</string>
     <!-- The quality playing, e.g. "1080p60", and the playback's speed when faster than 1x, e.g. "1080p60 · 2x" -->
     <string name="msg_drops_at_pick">The quality picked drops frames on this device (%s): a lower one plays instead. Pick it again to keep it.</string>
     <!-- Why and the server's host, e.g. "timed out (www.youtube.com)" -->
@@ -489,10 +501,18 @@
     <string name="key_tester_while_playing">%s, while a video plays with the controls hidden</string>
     <string name="key_tester_unknown">Your device gives this key no name: apps get it as an unknown key</string>
     <string name="key_tester_unknown_remapping">No key remapping can use it</string>
+    <!-- A key the device gives no Android key code, that the app names from its scan code, e.g. "UNKNOWN · 0 · read as CHANNEL_UP from its scan code" -->
+    <string name="key_tester_read_as">read as %s from its scan code</string>
     <string name="key_action_volume_up">Volume up</string>
     <string name="key_action_volume_down">Volume down</string>
     <string name="key_action_speed_up">Speed up</string>
     <string name="key_action_speed_down">Speed down</string>
+    <!-- Channel Up/Down as Video format Up/Down (Key remapping): the video's format a resolution up or down, in the codec that plays -->
+    <string name="key_action_format_up">Video format up</string>
+    <string name="key_action_format_down">Video format down</string>
+    <!-- Video format up (down) by a key, at the highest (lowest) resolution of the codec that plays, e.g. "No higher vp9 format" -->
+    <string name="video_format_none_higher">No higher %s format</string>
+    <string name="video_format_none_lower">No lower %s format</string>
     <!-- Show key presses (Key remapping, Debugging): the last keys, at the top of every screen, until the app restarts -->
     <string name="key_trace">Show key presses</string>
     <string name="key_trace_desc">Until the app restarts, the top of every screen shows the last keys you pressed and what the app did with them</string>
@@ -632,7 +652,7 @@
     <string name="quick_toggle_watch_later">Hide Watch later videos</string>
     <string name="quick_toggle_watch_later_on">Hiding Watch later videos</string>
     <string name="quick_toggle_watch_later_off">Marking Watch later videos</string>
-    <string name="quick_toggle_ai">Hide AI videos (AiSList)</string>
+    <string name="quick_toggle_ai">Hide AI videos</string>
     <string name="quick_toggle_ai_on">Hiding AI videos</string>
     <string name="quick_toggle_ai_off">Marking AI videos</string>
     <string name="quick_toggle_streamed">Hide streamed and live videos</string>
@@ -756,6 +776,9 @@
     <string name="finish_on_disconnect">Close the app after disconnecting the phone/tablet</string>
     <string name="update_error">Update error</string>
     <string name="update_try_again_later">try again later</string>
+    <!-- A toast: Android 12 and up show it in 2 lines at most, about 105 characters with the sizes on a 1080p TV -->
+    <string name="update_not_enough_space">Not enough storage for the update: %1$s free, about %2$s needed. Free up space and try again.</string>
+    <string name="update_downloading">Downloading the update…</string>
     <string name="hide_shorts_from_search">Hide shorts from the search result</string>
     <string name="hide_shorts_history">Hide Shorts History</string>
     <string name="hide_shorts_from_sports">Hide shorts from Sports</string>
@@ -1041,6 +1064,14 @@
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
     <string name="enable_master_password">Enable master password</string>
     <string name="enter_master_password">Enter master password</string>
+    <string name="password_style_keyboard">Keyboard</string>
+    <string name="password_style_remote">Arrow keys</string>
+    <string name="password_style_hint">The arrow keys show only a dot per press, so nobody watching the screen can read it. Back takes a press back.</string>
+    <string name="remote_pin_hint">Arrow keys or numbers, then OK</string>
+    <plurals name="remote_pin_too_short">
+        <item quantity="one">Press at least %d key</item>
+        <item quantity="other">Press at least %d keys</item>
+    </plurals>
     <string name="disable_stream_buffer">Disable buffer on streams</string>
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="sony_frame_drop_fix">Frame drop fix #1</string>
@@ -1082,7 +1113,7 @@
     <string name="autogenerated">autogenerated</string>
     <string name="player_auto_volume">Auto volume adjustment</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Sync focus between player button rows</string>
+    <string name="player_global_focus">Sync focus between player button rows (Classic player only)</string>
     <string name="auto_history">Auto (use account settings)</string>
     <string name="remember_position_subscriptions">Remember last viewed position in Subscriptions</string>
     <string name="remember_position_pinned">Remember last viewed position in the pinned playlists</string>
@@ -1140,6 +1171,7 @@
     <string name="hide_opened_videos_desc">Any video with progress on it, however little, in the feeds. Not search, channels, History, Watch later, Playlists or My videos.</string>
     <string name="hide_unwanted_content">Hide content</string>
     <string name="hide_watched_from_home">Hide watched videos from Home</string>
+    <string name="remote_control_dial">Show in YouTube cast list (DIAL)</string>
     <string name="remote_control_permission">Background Remote control requires Overlay permission</string>
     <string name="login_from_browser">Login from browser</string>
     <string name="disable_remote_history">Disable history when using remote control</string>
@@ -1349,6 +1381,10 @@
     <string name="aislist_report_as_account_name_desc">Each report carries the name of the signed-in account, which AiSList can show on its public leaderboard. Anonymous while signed out.</string>
     <string name="aislist_block_on_report">Block the channel when reporting</string>
     <string name="aislist_block_on_report_desc">Once AiSList takes the report, as Block the channel does</string>
+    <string name="ai_filtering">AI filtering</string>
+    <string name="youtube_ai_label">YouTube\'s AI label</string>
+    <string name="youtube_ai_label_desc">Hides or marks the videos YouTube labels as made with AI. Each video is looked up before it\'s shown.</string>
+    <string name="ai_label_notification">YouTube AI label toast in Player</string>
     <string name="mute_censored_words">Mute censored words</string>
     <string name="mute_censored_words_desc">Mutes the words YouTube\'s automatic captions show as [ __ ], with subtitles on or off. Only on videos with automatic captions.</string>
     <string name="subtitle_sentences">One sentence at a time</string>
@@ -1411,6 +1447,39 @@
         <item quantity="one">%s year ago</item>
         <item quantity="other">%s years ago</item>
     </plurals>
+    <!-- Screenshots (Settings → System → Screenshots): Back and Up at once take one, on any screen -->
+    <string name="screenshots">Screenshots</string>
+    <string name="screenshots_desc">Hold Back, then press Up, on any screen</string>
+    <string name="screenshots_save_to">Save screenshots to</string>
+    <string name="screenshots_local">Local</string>
+    <string name="screenshots_remote">Remote</string>
+    <string name="screenshots_pictures">Pictures</string>
+    <string name="screenshots_pictures_desc">%s on this device</string>
+    <string name="screenshots_google_drive">Google Drive</string>
+    <string name="screenshots_google_drive_desc">%s in your Drive. Only you can see them.</string>
+    <string name="screenshots_imgur_desc">A hidden link: anyone who has it can open it</string>
+    <string name="screenshots_upload">Upload a screenshot</string>
+    <string name="screenshots_upload_desc">From %s</string>
+    <string name="screenshots_upload_to">Upload to %s</string>
+    <string name="screenshots_none">No screenshots in %s</string>
+    <string name="screenshots_delete">Delete</string>
+    <string name="screenshots_delete_confirm">Delete %s?</string>
+    <string name="screenshots_delete_from">Delete from %s</string>
+    <string name="screenshots_remove_from_list">Remove from the list</string>
+    <string name="screenshots_uploads">Uploads</string>
+    <string name="screenshots_uploads_desc">Their links as QR codes, to open on a phone</string>
+    <string name="screenshots_link_qr">Scan to open it on a phone</string>
+    <string name="screenshots_copy_link">Copy link</string>
+    <string name="screenshots_link_copied">Copied %s</string>
+    <string name="screenshot_saved">Screenshot saved to %s</string>
+    <string name="screenshot_saved_upload_failed">Saved to %1$s. Couldn\'t upload it to %2$s</string>
+    <string name="screenshot_uploading">Uploading the screenshot to %s…</string>
+    <string name="screenshot_uploaded">Screenshot uploaded to %1$s: %2$s</string>
+    <string name="screenshot_upload_failed">Couldn\'t upload the screenshot to %1$s: %2$s</string>
+    <string name="screenshot_not_signed_in">not signed in</string>
+    <string name="screenshot_failed">Couldn\'t take the screenshot: %s</string>
+    <string name="screenshot_not_saved_permission">Screenshot not saved: the storage permission was refused</string>
+    <string name="screenshot_delete_failed">Couldn\'t delete it: %s</string>
     <!-- Storage sync (Settings → System → Storage sync): the settings shared through an electriceel-storage server -->
     <string name="storage_sync">Storage sync</string>
     <string name="storage_sync_desc">Shares the settings with your other devices through an electriceel-storage server</string>
@@ -1463,6 +1532,7 @@
     <string name="card_desc_hide_content">Hides Shorts, mixes, and watched, upcoming, duplicate, old or keyword-matched videos</string>
     <string name="card_desc_sponsorblock">Skips sponsors, intros, self-promotion and other parts of videos that the community has marked</string>
     <string name="card_desc_aislist">Hides or marks videos from channels that a community list flags as posting AI-generated content</string>
+    <string name="card_desc_ai_filtering">Hides or marks AI videos: the ones from channels a community list flags, and the ones YouTube labels as made with AI</string>
     <string name="card_desc_auto_frame_rate">Switches the TV\'s refresh rate to match the video, so fast camera moves don\'t judder</string>
     <string name="card_desc_network_engine">Picks the network library that loads videos. Try another if videos buffer or won\'t load.</string>
     <string name="card_desc_client_order">The order the app tries YouTube\'s clients in to get the streams of a video, until one plays</string>

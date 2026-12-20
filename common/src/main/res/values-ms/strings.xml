@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Pengisihan bahagian Saluran</string>
     <string name="sorting_by_new_content">Kandungan baharu</string>
     <string name="sorting_alphabetically">Mengikut abjad</string>
-    <string name="sorting_last_viewed">Terakhir ditonton</string>
+    <string name="sorting_most_relevant">Paling relevan</string>
     <string name="add_to_playlist_sorting">Pengisihan Tambah/Alih keluar dari senarai main</string>
     <string name="playlists_section_sorting">Pengisihan bahagian Senarai main</string>
     <string name="sorting_last_edited">Terakhir disunting (seperti di YouTube)</string>
@@ -214,6 +214,7 @@
     <string name="msg_applying">Menggunakan %s…</string>
     <string name="msg_done">Selesai</string>
     <string name="msg_live_no_media">%s tiada apa-apa untuk memainkan strim langsung ini. Mencuba klien lain…</string>
+    <string name="msg_live_head_switch">Pelayan strim langsung tidak menjawab: %s. Mencuba klien lain…</string>
     <string name="msg_live_head_wait">Strim langsung tidak menghantar video sekarang. Menunggu…</string>
     <string name="msg_live_no_rewind">Strim langsung ini tidak boleh diundur</string>
     <string name="msg_subtitles_original_for_video">Sari kata terjemahan tidak dimuatkan, jadi sari kata asal ditunjukkan untuk video ini.</string>
@@ -261,6 +262,8 @@
     <string name="submit_data_on_startup_desc">Apabila apl dimulakan, menghantar data di latar belakang jika kegagalan pemain direkodkan sejak penghantaran terakhir</string>
     <string name="start_graph">Tunjukkan permulaan video</string>
     <string name="start_graph_desc">Butang pepijat dalam pemain menunjukkan graf ke mana masa pergi semasa video dimulakan</string>
+    <string name="super_logging">Pengelogan super</string>
+    <string name="super_logging_desc">Setiap 2 saat merekodkan apa yang dilakukan apl dan berapa banyak memori yang digunakannya, supaya data menunjukkan saat-saat terakhir sebelum apl tertutup sendiri. Sedikit lagi kerja untuk peranti</string>
     <string name="start_graph_title">%1$d ms untuk bermula · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms dan masih belum dimainkan · %2$s</string>
     <string name="start_graph_title_never">Tidak dimainkan selepas %1$d ms · %2$s</string>
@@ -371,10 +374,12 @@
     <string name="msg_player_error">Ralat pemain berlaku %s. Memulakan semula main balik…</string>
     <string name="msg_device_refuses_audio">Peranti enggan memainkan bunyi. Mulakan semula peranti untuk membetulkannya.</string>
     <string name="msg_attestation_sign_in">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Log masuk untuk memainkannya.</string>
+    <string name="msg_protected_media">Video ini dilindungi DRM dan tidak boleh dimainkan dalam apl ini.</string>
     <string name="msg_refused_on_every_client">YouTube menolak video ini pada setiap klien yang dicuba: %s. Cuba lagi kemudian.</string>
     <string name="msg_servers_unreachable">Pelayan video ini tidak dapat dicapai dari rangkaian ini sekarang. Mencuba lagi…</string>
     <string name="msg_too_slow_for_format">Sambungan (%s) terlalu perlahan untuk kualiti yang dipilih. Pilih yang lebih rendah untuk memainkannya.</string>
     <string name="msg_too_slow_for_minimum">Sambungan (%1$s) terlalu perlahan untuk resolusi minimum (%2$s). Rendahkannya dalam tetapan video pemain untuk memainkan video ini.</string>
+    <string name="msg_drops_at_minimum">%1$s pada %2$s menggugurkan bingkai pada peranti ini. %3$s akan dimainkan dengan lancar, tetapi ia di bawah resolusi minimum (%4$s): rendahkannya dalam tetapan video pemain, atau rendahkan kelajuan.</string>
     <string name="msg_drops_at_pick">Kualiti yang dipilih menggugurkan bingkai pada peranti ini (%s): kualiti yang lebih rendah dimainkan sebaliknya. Pilihnya sekali lagi untuk mengekalkannya.</string>
     <string name="msg_server_unreachable">Pelayan video tidak dapat dicapai: %s. YouTube sendiri menjawab, jadi rangkaian anda, proksi atau VPN mungkin menyekatnya. Mencuba lagi…</string>
     <string name="msg_attestation_wall">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Cuba lagi kemudian.</string>
@@ -471,10 +476,15 @@
     <string name="key_tester_while_playing">%s, semasa video dimainkan dengan kawalan tersembunyi</string>
     <string name="key_tester_unknown">Peranti anda tidak memberi nama kepada kekunci ini: apl menerimanya sebagai kekunci tidak diketahui</string>
     <string name="key_tester_unknown_remapping">Tiada pemetaan semula kekunci boleh menggunakannya</string>
+    <string name="key_tester_read_as">dibaca sebagai %s daripada kod imbasannya</string>
     <string name="key_action_volume_up">Kuatkan</string>
     <string name="key_action_volume_down">Perlahankan</string>
     <string name="key_action_speed_up">Lebih laju</string>
     <string name="key_action_speed_down">Lebih perlahan</string>
+    <string name="key_action_format_up">Format video naik</string>
+    <string name="key_action_format_down">Format video turun</string>
+    <string name="video_format_none_higher">Tiada format %s yang lebih tinggi</string>
+    <string name="video_format_none_lower">Tiada format %s yang lebih rendah</string>
     <string name="key_trace">Tunjukkan tekanan kekunci</string>
     <string name="key_trace_desc">Sehingga apl dimulakan semula, bahagian atas setiap skrin menunjukkan kekunci terakhir yang anda tekan dan apa yang dilakukan apl dengannya</string>
     <string name="key_trace_waiting">Tekanan kekunci muncul di sini</string>
@@ -611,7 +621,7 @@
     <string name="quick_toggle_watch_later">Sembunyikan video Tonton kemudian</string>
     <string name="quick_toggle_watch_later_on">Menyembunyikan video Tonton kemudian</string>
     <string name="quick_toggle_watch_later_off">Menandakan video Tonton kemudian</string>
-    <string name="quick_toggle_ai">Sembunyikan video AI (AiSList)</string>
+    <string name="quick_toggle_ai">Sembunyikan video AI</string>
     <string name="quick_toggle_ai_on">Menyembunyikan video AI</string>
     <string name="quick_toggle_ai_off">Menandakan video AI</string>
     <string name="quick_toggle_streamed">Sembunyikan video yang telah distrim dan langsung</string>
@@ -734,6 +744,8 @@
     <string name="finish_on_disconnect">Tutup aplikasi selepas memutuskan sambungan telefon/tablet</string>
     <string name="update_error">Ralat kemas kini</string>
     <string name="update_try_again_later">cuba lagi nanti</string>
+    <string name="update_not_enough_space">Storan tidak cukup untuk kemas kini: %1$s kosong, perlu kira-kira %2$s. Kosongkan ruang.</string>
+    <string name="update_downloading">Memuat turun kemas kini…</string>
     <string name="hide_shorts_from_search">Sembunyikan Shorts daripada hasil carian</string>
     <string name="hide_shorts_history">Sembunyikan Sejarah Shorts</string>
     <string name="hide_shorts_from_sports">Sembunyikan Shorts daripada Sukan</string>
@@ -1057,7 +1069,7 @@
     <string name="autogenerated">dijana automatik</string>
     <string name="player_auto_volume">Pelarasan volum automatik</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Segerakkan fokus antara baris butang pemain</string>
+    <string name="player_global_focus">Segerakkan fokus antara baris butang pemain (pemain klasik sahaja)</string>
     <string name="auto_history">Auto (guna tetapan akaun)</string>
     <string name="remember_position_subscriptions">Ingat kedudukan tontonan terakhir dalam Langganan</string>
     <string name="remember_position_pinned">Ingat kedudukan tontonan terakhir dalam senarai main yang disemat</string>
@@ -1115,6 +1127,7 @@
     <string name="hide_opened_videos_desc">Sebarang video yang ada kemajuan, walau sedikit, dalam suapan. Bukan dalam carian, saluran, Sejarah, Tonton kemudian, Senarai main atau Video saya.</string>
     <string name="hide_unwanted_content">Sembunyikan kandungan</string>
     <string name="hide_watched_from_home">Sembunyikan video yang ditonton daripada Laman Utama</string>
+    <string name="remote_control_dial">Tunjukkan dalam senarai cast YouTube (DIAL)</string>
     <string name="remote_control_permission">Kawalan jauh latar belakang memerlukan kebenaran Overlay</string>
     <string name="login_from_browser">Log masuk dari pelayar</string>
     <string name="disable_remote_history">Lumpuhkan sejarah semasa menggunakan kawalan jauh</string>
@@ -1320,6 +1333,10 @@
     <string name="aislist_report_as_account_name_desc">Setiap laporan membawa nama akaun yang log masuk, yang boleh ditunjukkan AiSList pada papan pendahulu awamnya. Tanpa nama apabila log keluar.</string>
     <string name="aislist_block_on_report">Sekat saluran semasa melaporkan</string>
     <string name="aislist_block_on_report_desc">Sebaik sahaja AiSList menerima laporan, seperti yang dilakukan Sekat saluran</string>
+    <string name="ai_filtering">Penapisan AI</string>
+    <string name="youtube_ai_label">Label AI YouTube</string>
+    <string name="youtube_ai_label_desc">Menyembunyikan atau menandakan video yang dilabelkan oleh YouTube sebagai dibuat dengan AI. Setiap video disemak sebelum dipaparkan.</string>
+    <string name="ai_label_notification">Toast label AI YouTube dalam pemain</string>
     <string name="mute_censored_words">Senyapkan perkataan yang ditapis</string>
     <string name="mute_censored_words_desc">Menyenyapkan perkataan yang ditunjukkan oleh sari kata automatik YouTube sebagai [ __ ], dengan sari kata hidup atau mati. Hanya pada video dengan sari kata automatik.</string>
     <string name="subtitle_sentences">Satu ayat pada satu masa</string>
@@ -1418,6 +1435,7 @@
     <string name="card_desc_hide_content">Menyembunyikan Shorts, mix, dan video yang telah ditonton, akan datang, pendua, lama atau sepadan dengan kata kunci</string>
     <string name="card_desc_sponsorblock">Melangkau penaja, intro, promosi diri dan bahagian video lain yang telah ditandakan oleh komuniti</string>
     <string name="card_desc_aislist">Menyembunyikan atau menandakan video daripada saluran yang ditandakan oleh senarai komuniti sebagai menyiarkan kandungan janaan AI</string>
+    <string name="card_desc_ai_filtering">Menyembunyikan atau menandakan video AI: video daripada saluran yang ditandakan oleh senarai komuniti, dan video yang dilabelkan oleh YouTube sebagai dibuat dengan AI</string>
     <string name="card_desc_auto_frame_rate">Menukar kadar segar semula TV agar sepadan dengan video, supaya pergerakan kamera yang pantas tidak tersentak</string>
     <string name="card_desc_network_engine">Memilih pustaka rangkaian yang memuatkan video. Cuba yang lain jika video menimbal atau tidak dimuatkan.</string>
     <string name="card_desc_client_order">Susunan apl mencuba klien YouTube untuk mendapatkan strim video, sehingga salah satunya memainkannya</string>

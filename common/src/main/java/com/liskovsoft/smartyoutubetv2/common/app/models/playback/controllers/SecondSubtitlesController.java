@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.text.Subtitle;
+import com.google.android.exoplayer2.text.SubtitleDecoderException;
 import com.google.android.exoplayer2.util.Util;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
@@ -21,12 +22,17 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SecondSubtitles;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleAligner;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SecondSubtitlesData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
+import java.io.IOException;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -71,6 +77,9 @@ public class SecondSubtitlesController extends BasePlayerController implements O
     // Of mKey, null till loaded
     @Nullable
     private Subtitle mLoaded;
+    // Of mLoaded, its file's languages and format, e.g. English to Slovak (vtt) (see SubtitleLoads#describeFile): for the stats overlay
+    @Nullable
+    private String mLoadedDescription;
     private Disposable mLoadAction;
 
     /**
@@ -101,10 +110,38 @@ public class SecondSubtitlesController extends BasePlayerController implements O
     static final class Source {
         final String url;
         final String mimeType;
+        /**
+         * The first's file too, to put these in step with it: a translation of it (see SubtitleAligner#align), or the video's own
+         * captions under a caption track (see SubtitleAligner#shift). Null otherwise.
+         */
+        @Nullable
+        final String firstUrl;
+        @Nullable
+        final String firstMimeType;
+        /**
+         * The first are automatic captions, whose WebVTT cues roll (see SubtitleAligner#align)
+         */
+        final boolean isFirstRolling;
+        /**
+         * The video's own captions: shifted into step with the first when they're off by one time, not paired by sentences
+         */
+        final boolean isOwn;
 
         Source(String url, String mimeType) {
+            this(url, mimeType, null);
+        }
+
+        Source(String url, String mimeType, @Nullable MediaSubtitle firstOfTranslation) {
+            this(url, mimeType, firstOfTranslation, false);
+        }
+
+        Source(String url, String mimeType, @Nullable MediaSubtitle first, boolean isOwn) {
             this.url = url;
             this.mimeType = mimeType;
+            this.firstUrl = first != null ? first.getBaseUrl() : null;
+            this.firstMimeType = first != null ? first.getMimeType() : null;
+            this.isFirstRolling = first != null && TYPE_ASR.equals(first.getType()) && !isTranslation(first);
+            this.isOwn = isOwn;
         }
     }
 
@@ -165,6 +202,15 @@ public class SecondSubtitlesController extends BasePlayerController implements O
         return listLanguages(mSubtitles);
     }
 
+    /**
+     * The second subtitles shown, for the stats overlay (see DebugInfoManager#appendSubtitles): their file's languages and format, e.g.
+     * English to Slovak (vtt). Null while none show (off, loading or failed).
+     */
+    @Nullable
+    public String getShownSubtitles() {
+        return mLoaded != null ? mLoadedDescription : null;
+    }
+
     private void reset(@Nullable String videoId) {
         RxHelper.disposeActions(mLoadAction);
         mVideoId = videoId;
@@ -214,11 +260,14 @@ public class SecondSubtitlesController extends BasePlayerController implements O
         String videoId = mVideoId;
         String visitorCookie = mVisitorCookie;
         Context context = getContext();
+        // E.g. English to Slovak (vtt), for the stats overlay (see #getShownSubtitles)
+        String description = SubtitleLoads.describeFile(source.url, source.mimeType);
 
-        mLoadAction = RxHelper.fromCallable(() -> SecondSubtitles.load(source.url, source.mimeType, visitorCookie))
+        mLoadAction = RxHelper.fromCallable(() -> load(source, visitorCookie))
                 .subscribe(subtitle -> {
                     Log.d(TAG, "%s: %s second subtitle events", videoId, subtitle.getEventTimeCount());
                     mLoaded = subtitle;
+                    mLoadedDescription = description;
                     apply();
                 }, error -> {
                     // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
@@ -226,9 +275,80 @@ public class SecondSubtitlesController extends BasePlayerController implements O
                     Log.e(TAG, "%s: can't load the second subtitles: %s", videoId, reason);
 
                     if (context != null) {
+                        createFailure(context, videoId, source.url, error).record();
                         MessageHelpers.showMessage(context, context.getString(R.string.second_subtitles_failed, reason));
                     }
                 });
+    }
+
+    /**
+     * For the player failure log, as the player's subtitle failures are (see ExoPlayerController#onHttpError): the second subtitles'
+     * file is loaded apart from the player, and its failures were only told to the user (#214: "Can't load the second subtitle: HTTP
+     * 429 (www.youtube.com)", and nothing in the report). They stay off for the video till they're picked again.
+     *
+     * @param url the second subtitles' file's (see Source#url)
+     */
+    @VisibleForTesting
+    static PlayerFailure createFailure(Context context, @Nullable String videoId, @Nullable String url, Throwable error) {
+        PlayerFailure failure = PlayerFailure.create(context, PlayerFailure.KIND_TRACK_LOAD_ERROR)
+                .videoId(videoId)
+                .source(FormatAttempts.getClient(), FormatAttempts.getProtocol())
+                .detail("secondSubtitles", true);
+        SecondSubtitles.HttpError http = findHttpError(error);
+        // E.g. "en asr to sk": which subtitles, and whether they were YouTube's translation
+        String subtitles = SubtitleLoads.describe(url);
+
+        if (http != null) {
+            failure.http(http.code, PlayerFailure.TRACK_TEXT, PlayerFailure.describeHost(http.host), null, subtitles);
+        } else {
+            // E.g. "timed out (www.youtube.com)", or a file that isn't subtitles
+            failure.error(error).detail("subtitles", subtitles);
+        }
+
+        FormatAttempts.addFormatsAge(failure);
+        SubtitleLoads.addDetails(failure);
+
+        return failure.action("second_subtitles_off");
+    }
+
+    @Nullable
+    private static SecondSubtitles.HttpError findHttpError(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SecondSubtitles.HttpError) {
+                return (SecondSubtitles.HttpError) cause;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The second subtitles, a translation put in step with the first, or the video's own shifted into step when they're off by one
+     * time (see SubtitleAligner). Ones that can't be, or whose first can't be loaded, as they came.
+     */
+    private static Subtitle load(Source source, @Nullable String visitorCookie) throws IOException, SubtitleDecoderException {
+        Subtitle second = SecondSubtitles.load(source.url, source.mimeType, visitorCookie);
+
+        if (source.firstUrl == null || source.firstMimeType == null) {
+            return second;
+        }
+
+        try {
+            Subtitle first = SecondSubtitles.load(source.firstUrl, source.firstMimeType, visitorCookie);
+            Subtitle inStep = source.isOwn ? SubtitleAligner.shift(first, second, source.isFirstRolling)
+                    : SubtitleAligner.align(first, second, source.isFirstRolling);
+
+            if (inStep != null) {
+                return inStep;
+            }
+
+            Log.d(TAG, source.isOwn ? "The video's own second subtitles aren't off from the first by one time: shown as they came"
+                    : "The translation can't be put in step with the first subtitles: shown as it came");
+        } catch (IOException | SubtitleDecoderException e) {
+            Log.e(TAG, "Can't load the first subtitles to put the second in step with them: %s", ErrorMessages.describe(e));
+        }
+
+        return second;
     }
 
     private void apply() {
@@ -259,23 +379,28 @@ public class SecondSubtitlesController extends BasePlayerController implements O
             return null;
         }
 
-        // The video's own in that language: written by people, not translated
+        // The video's own in that language: written by people, not translated. Shifted into step with a first caption track when
+        // they're off by one time (measured under people's captions only, see SubtitleAligner#shift).
         for (MediaSubtitle subtitle : subtitles) {
             if (subtitle != first && subtitle.getBaseUrl() != null && !isTranslation(subtitle) && !TYPE_ASR.equals(subtitle.getType())
                     && language.equalsIgnoreCase(subtitle.getLanguageCode())) {
-                return new Source(subtitle.getBaseUrl(), subtitle.getMimeType());
+                boolean isCaptionTrack = !TYPE_ASR.equals(first.getType()) && !isTranslation(first);
+                return new Source(subtitle.getBaseUrl(), subtitle.getMimeType(), isCaptionTrack ? first : null, true);
             }
         }
 
-        // The first's translation: the same lines, at the same times
+        // The first's translation: its times, put in step with its lines (see SubtitleAligner)
         if (first.isTranslatable()) {
-            return new Source(translate(first.getBaseUrl(), language), first.getMimeType());
+            String url = translate(first.getBaseUrl(), language);
+            // The original under its translation: as it was made, not a translation
+            return new Source(url, first.getMimeType(), url.contains(PARAM_TRANSLATED + "=") ? first : null);
         }
 
         // Any other in that language, e.g. the translation of the automatic captions
         for (MediaSubtitle subtitle : subtitles) {
             if (subtitle != first && subtitle.getBaseUrl() != null && language.equalsIgnoreCase(subtitle.getLanguageCode())) {
-                return new Source(subtitle.getBaseUrl(), subtitle.getMimeType());
+                // Put in step only with the first it's a translation of: one of the automatic captions has other sentences
+                return new Source(subtitle.getBaseUrl(), subtitle.getMimeType(), isTranslationOf(subtitle, first) ? first : null);
             }
         }
 
@@ -385,6 +510,15 @@ public class SecondSubtitlesController extends BasePlayerController implements O
         }
 
         return query.toString();
+    }
+
+    /**
+     * A translation of the first's file (see TranslatedCaptionTrack#getBaseUrl)
+     */
+    private static boolean isTranslationOf(MediaSubtitle subtitle, MediaSubtitle first) {
+        String url = subtitle.getBaseUrl();
+        String firstUrl = first.getBaseUrl();
+        return url != null && firstUrl != null && url.startsWith(firstUrl + "&" + PARAM_TRANSLATED + "=");
     }
 
     private static boolean isTranslation(MediaSubtitle subtitle) {

@@ -152,7 +152,7 @@
   <string name="channels_section_sorting">Kanalen sorteren</string>
   <string name="sorting_by_new_content">Nieuwe video\'s</string>
   <string name="sorting_alphabetically">Alfabetisch</string>
-  <string name="sorting_last_viewed">Laatst bekeken</string>
+  <string name="sorting_most_relevant">Meest relevant</string>
   <string name="add_to_playlist_sorting">Sortering van Voeg toe/Verwijder uit afspeellijst</string>
   <string name="playlists_section_sorting">Afspeellijsten sorteren</string>
   <string name="sorting_last_edited">Laatst bewerkt (zoals op YouTube)</string>
@@ -210,6 +210,7 @@
   <string name="msg_applying">Bezig met toepassen van %s</string>
   <string name="msg_done">Voltooid</string>
   <string name="msg_live_no_media">%s heeft niets om deze livestream af te spelen. Een andere client wordt geprobeerd…</string>
+  <string name="msg_live_head_switch">De server van de livestream antwoordde niet: %s. Een andere client wordt geprobeerd…</string>
   <string name="msg_live_head_wait">De livestream stuurt nu geen video. Wachten…</string>
   <string name="msg_live_no_rewind">Deze livestream kan niet worden teruggespoeld</string>
   <string name="msg_subtitles_original_for_video">De vertaalde ondertiteling is niet geladen, dus de originele wordt getoond voor deze video.</string>
@@ -258,6 +259,8 @@
   <string name="submit_data_on_startup_desc">Verstuurt bij het starten van de app de gegevens op de achtergrond als er sinds de laatste verzending spelerfouten zijn vastgelegd</string>
   <string name="start_graph">Videostarts tonen</string>
   <string name="start_graph_desc">De bugknop in de speler toont een grafiek van waar de tijd bleef terwijl de video startte</string>
+  <string name="super_logging">Superlogboek</string>
+  <string name="super_logging_desc">Legt elke 2 seconden vast wat de app doet en hoeveel geheugen hij gebruikt, zodat de gegevens de laatste seconden tonen voordat de app vanzelf sluit. Iets meer werk voor het apparaat</string>
   <string name="start_graph_title">%1$d ms tot start · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms en speelt nog niet · %2$s</string>
   <string name="start_graph_title_never">Speelt niet na %1$d ms · %2$s</string>
@@ -369,10 +372,12 @@
   <string name="msg_player_error">\‘%s\’ kan niet worden afgespeeld - er wordt opnieuw gestart</string>
   <string name="msg_device_refuses_audio">Het apparaat weigert geluid af te spelen. Start het apparaat opnieuw op om dit op te lossen.</string>
   <string name="msg_attestation_sign_in">YouTube heeft deze video op elke client gestopt om te controleren dat je geen bot bent. Log in om hem af te spelen.</string>
+  <string name="msg_protected_media">Deze video is beveiligd met DRM en kan niet worden afgespeeld in deze app.</string>
   <string name="msg_refused_on_every_client">YouTube heeft deze video op elke geprobeerde client geweigerd: %s. Probeer het later opnieuw.</string>
   <string name="msg_servers_unreachable">De servers van deze video zijn nu niet bereikbaar vanaf dit netwerk. Opnieuw proberen…</string>
   <string name="msg_too_slow_for_format">De verbinding (%s) is te traag voor de gekozen kwaliteit. Kies een lagere om hem af te spelen.</string>
   <string name="msg_too_slow_for_minimum">De verbinding (%1$s) is te traag voor de minimale resolutie (%2$s). Verlaag die in de video-instellingen van de speler om deze video af te spelen.</string>
+  <string name="msg_drops_at_minimum">%1$s op %2$s laat beelden vallen op dit apparaat. %3$s zou soepel spelen, maar ligt onder de minimale resolutie (%4$s): verlaag die in de video-instellingen van de speler, of verlaag de snelheid.</string>
   <string name="msg_drops_at_pick">De gekozen kwaliteit verliest beelden op dit apparaat (%s): er wordt een lagere afgespeeld. Kies hem opnieuw om hem te houden.</string>
   <string name="msg_server_unreachable">De videoserver is niet bereikbaar: %s. YouTube zelf antwoordt, dus je netwerk, een proxy of een VPN blokkeert hem misschien. Opnieuw proberen…</string>
   <string name="msg_attestation_wall">YouTube heeft deze video op elke client gestopt om te controleren dat je geen bot bent. Probeer het later opnieuw.</string>
@@ -462,10 +467,15 @@
   <string name="key_tester_while_playing">%s, terwijl een video speelt met de bediening verborgen</string>
   <string name="key_tester_unknown">Je apparaat geeft deze toets geen naam: apps krijgen hem als een onbekende toets</string>
   <string name="key_tester_unknown_remapping">Geen toetstoewijzing kan hem gebruiken</string>
+  <string name="key_tester_read_as">gelezen als %s via de scancode</string>
   <string name="key_action_volume_up">Volume omhoog</string>
   <string name="key_action_volume_down">Volume omlaag</string>
   <string name="key_action_speed_up">Sneller</string>
   <string name="key_action_speed_down">Langzamer</string>
+  <string name="key_action_format_up">Videoformaat omhoog</string>
+  <string name="key_action_format_down">Videoformaat omlaag</string>
+  <string name="video_format_none_higher">Geen hoger %s-formaat</string>
+  <string name="video_format_none_lower">Geen lager %s-formaat</string>
   <string name="key_trace">Toetsaanslagen tonen</string>
   <string name="key_trace_desc">Tot de app herstart, toont de bovenkant van elk scherm de laatste toetsen die je indrukte en wat de app ermee deed</string>
   <string name="key_trace_waiting">Toetsaanslagen verschijnen hier</string>
@@ -602,7 +612,7 @@
   <string name="quick_toggle_watch_later">Video\'s in Later bekijken verbergen</string>
   <string name="quick_toggle_watch_later_on">Video\'s in Later bekijken worden verborgen</string>
   <string name="quick_toggle_watch_later_off">Video\'s in Later bekijken worden gemarkeerd</string>
-  <string name="quick_toggle_ai">AI-video\'s verbergen (AiSList)</string>
+  <string name="quick_toggle_ai">AI-video\'s verbergen</string>
   <string name="quick_toggle_ai_on">AI-video\'s worden verborgen</string>
   <string name="quick_toggle_ai_off">AI-video\'s worden gemarkeerd</string>
   <string name="quick_toggle_streamed">Gestreamde en live video\'s verbergen</string>
@@ -726,6 +736,8 @@
   <string name="finish_on_disconnect">Voltooi de app nadat de telefoon/tablet is losgekoppeld</string>
   <string name="update_error">Update fout</string>
   <string name="update_try_again_later">probeer het later opnieuw</string>
+  <string name="update_not_enough_space">Te weinig ruimte voor de update: %1$s vrij, ongeveer %2$s nodig. Maak ruimte vrij en probeer opnieuw.</string>
+  <string name="update_downloading">Update downloaden…</string>
   <string name="disable_screensaver">Schermbeveiliging uitschakelen</string>
   <string name="description_not_found">Beschrijving niet gevonden</string>
   <string name="proxy_port_hint">Proxy poort</string>
@@ -1039,7 +1051,7 @@
   <string name="autogenerated">automatisch gegenereerd</string>
   <string name="player_auto_volume">Automatische volumeregeling</string>
   <string name="header_shorts">Shorts</string>
-  <string name="player_global_focus">Naadloze navigatie tussen spelerknoprijen</string>
+  <string name="player_global_focus">Naadloze navigatie tussen spelerknoprijen (alleen klassieke speler)</string>
   <string name="auto_history">Automatisch (gebruik accountinstellingen)</string>
   <string name="remember_position_subscriptions">Onthoud de laatst bekeken positie in Abonnementen</string>
   <string name="remember_position_pinned">Onthoud de laatst bekeken positie in de vastgezette afspeellijsten</string>
@@ -1068,6 +1080,7 @@
   <string name="hide_opened_videos_desc">Elke video met voortgang, hoe weinig ook, in de feeds. Niet in zoekresultaten, kanalen, Geschiedenis, Later bekijken, Afspeellijsten of Mijn video\'s.</string>
   <string name="hide_unwanted_content">Ongewenste inhoud verbergen</string>
   <string name="hide_watched_from_home">Verberg bekeken video\'s van Home</string>
+  <string name="remote_control_dial">Tonen in YouTube cast-lijst (DIAL)</string>
   <string name="remote_control_permission">Achtergrond Afstandsbediening vereist Overlay-machtiging</string>
   <string name="login_from_browser">Inloggen via browser</string>
   <string name="disable_remote_history">Geschiedenis uitschakelen bij gebruik van afstandsbediening</string>
@@ -1408,6 +1421,10 @@
     <string name="aislist_report_as_account_name_desc">Elke melding bevat de naam van het ingelogde account, die AiSList op zijn openbare ranglijst kan tonen. Anoniem als je bent uitgelogd.</string>
     <string name="aislist_block_on_report">Kanaal blokkeren bij melden</string>
     <string name="aislist_block_on_report_desc">Zodra AiSList de melding aanneemt, zoals \"Blokkeer kanaal\" doet</string>
+    <string name="ai_filtering">AI-filter</string>
+    <string name="youtube_ai_label">AI-label van YouTube</string>
+    <string name="youtube_ai_label_desc">Verbergt of markeert de video\'s die YouTube labelt als gemaakt met AI. Elke video wordt opgezocht voordat die wordt getoond.</string>
+    <string name="ai_label_notification">Toast-melding van het AI-label van YouTube in de speler</string>
     <string name="mute_censored_words">Gecensureerde woorden dempen</string>
     <string name="mute_censored_words_desc">Dempt de woorden die de automatische ondertiteling van YouTube als [ __ ] toont, met ondertiteling aan of uit. Alleen bij video\'s met automatische ondertiteling.</string>
     <string name="subtitle_sentences">Eén zin tegelijk</string>
@@ -1439,6 +1456,7 @@
     <string name="card_desc_hide_content">Verbergt Shorts, mixen en bekeken, aankomende, dubbele, oude of op trefwoorden passende video\'s</string>
     <string name="card_desc_sponsorblock">Slaat sponsors, intro\'s, zelfpromotie en andere delen van video\'s over die de community heeft gemarkeerd</string>
     <string name="card_desc_aislist">Verbergt of markeert video\'s van kanalen die een communitylijst aanmerkt als plaatsers van door AI gegenereerde content</string>
+    <string name="card_desc_ai_filtering">Verbergt of markeert AI-video\'s: die van kanalen die een communitylijst aanmerkt, en die YouTube labelt als gemaakt met AI</string>
     <string name="card_desc_auto_frame_rate">Schakelt de verversingssnelheid van de tv naar die van de video, zodat snelle camerabewegingen niet haperen</string>
     <string name="card_desc_network_engine">Kiest de netwerkbibliotheek die video\'s laadt. Probeer een andere als video\'s bufferen of niet laden.</string>
     <string name="card_desc_client_order">De volgorde waarin de app de YouTube-clients probeert om de streams van een video te krijgen, totdat er één afspeelt</string>

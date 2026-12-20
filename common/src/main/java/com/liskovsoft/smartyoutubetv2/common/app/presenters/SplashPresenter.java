@@ -7,6 +7,7 @@ import android.view.Choreographer;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
@@ -33,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -41,7 +43,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.LocaleData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -51,6 +53,10 @@ import java.util.List;
 public class SplashPresenter extends BasePresenter<SplashView> {
     private static final String TAG = SplashPresenter.class.getSimpleName();
     private static final long APP_INIT_DELAY_MS = 10_000;
+    /**
+     * After the start's background tasks (see APP_INIT_DELAY_MS), not with them: they don't all run at once
+     */
+    private static final long UPDATES_CHECK_DELAY_MS = 20_000;
     /**
      * The longest wait for the frame that lays out the player's window (see runPerViewTasksAfterLayout): it took up to 0.4 s on a
      * Shield and 0.75 s on an onn 4K Pro, while the display switched modes
@@ -103,7 +109,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     public static void unhold() {
         if (sInstance != null) {
-            Utils.removeCallbacks(sInstance.mRunBackgroundTasks, sInstance.mRunPendingPerViewTasks);
+            Utils.removeCallbacks(sInstance.mRunBackgroundTasks, sInstance.mCheckForUpdates, sInstance.mRunPendingPerViewTasks);
         }
         sInstance = null;
     }
@@ -255,7 +261,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     private void runPerViewTasks() {
-        Utils.postDelayed(mCheckForUpdates, APP_INIT_DELAY_MS);
+        Utils.postDelayed(mCheckForUpdates, UPDATES_CHECK_DELAY_MS);
         Utils.updateRemoteControlService(getContext());
 
         checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
@@ -268,6 +274,9 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         YouTubeServiceManager.instance().refreshCacheIfNeeded(); // warm up player engine
         Utils.updateChannels(getContext());
         GDriveBackupWorker.schedule(getContext());
+        // The Drive sign-in of before each account had its own goes to its accounts now, on a thread of its own (see
+        // OAuth2AccountManager#moveSharedSignIns): not once Settings are opened, which would show those accounts not signed in to Drive
+        GoogleSignInService.instance();
         LocalDriveBackupWorker.schedule(getContext());
         if (getContext() != null) {
             Context context = getContext().getApplicationContext();
@@ -450,6 +459,9 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                     return true;
                 }
 
+                // What the video's fetch waits for (the TV poToken, the player's data) is got ready from now, not once the player
+                // screen is up (see MediaServiceManager#warmUpPlaybackForLink)
+                MediaServiceManager.instance().warmUpPlaybackForLink(videoId);
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
                 // The intent the app was started with: the video's start is timed from the start of the process (see VideoStarts)
@@ -536,10 +548,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             onSuccess.run();
             getView().finishView(); // critical part, fix black screen on app exit
         } else {
-            SimpleEditDialog.showPassword(
+            PasswordDialog.showCheck(
                     getContext(),
                     getContext().getString(R.string.enter_master_password),
-                    null,
+                    password,
                     newValue -> {
                         if (Utils.passwordMatch(password, newValue)) {
                             onSuccess.run();

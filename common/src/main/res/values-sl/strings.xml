@@ -136,7 +136,7 @@
   <string name="channels_section_sorting">Sortiranje v kategoriji kanalov</string>
   <string name="sorting_by_new_content">Nova vsebina</string>
   <string name="sorting_alphabetically">Po abecedi</string>
-  <string name="sorting_last_viewed">Nazadnje gledano</string>
+  <string name="sorting_most_relevant">Najustreznejši</string>
   <string name="add_to_playlist_sorting">Razvrščanje v »Dodaj na seznam predvajanja«</string>
   <string name="playlists_section_sorting">Sortiranje seznamov predvajanja</string>
   <string name="sorting_last_edited">Nazadnje urejeno (kot na YouTubu)</string>
@@ -244,6 +244,8 @@
   <string name="submit_data_on_startup_desc">Ob zagonu aplikacije pošlje podatke v ozadju, če so bile od zadnjega pošiljanja zabeležene napake predvajalnika</string>
   <string name="start_graph">Prikaži zagone videoposnetkov</string>
   <string name="start_graph_desc">Gumb s hroščem v predvajalniku pokaže graf, kam je šel čas med zagonom videoposnetka</string>
+  <string name="super_logging">Super beleženje</string>
+  <string name="super_logging_desc">Vsaki 2 sekundi zabeleži, kaj aplikacija počne in koliko pomnilnika uporablja, da podatki pokažejo zadnje sekunde, preden se aplikacija sama zapre. Malo več dela za napravo</string>
   <string name="start_graph_title">%1$d ms do zagona · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms in se še ne predvaja · %2$s</string>
   <string name="start_graph_title_never">Se ne predvaja po %1$d ms · %2$s</string>
@@ -334,6 +336,7 @@
   <string name="content_filtering_filtering">Skrij ali označi vsebino</string>
   <string name="msg_done">Končano</string>
   <string name="msg_live_no_media">%s nima ničesar za predvajanje tega prenosa v živo. Poskušam z drugim odjemalcem…</string>
+  <string name="msg_live_head_switch">Strežnik prenosa v živo ni odgovoril: %s. Poskušam z drugim odjemalcem…</string>
   <string name="msg_live_head_wait">Prenos v živo trenutno ne pošilja videa. Čakam…</string>
   <string name="msg_live_no_rewind">Tega prenosa v živo ni mogoče previti nazaj</string>
   <string name="msg_subtitles_original_for_video">Prevedeni podnapisi se niso naložili, zato so za ta videoposnetek prikazani izvirni.</string>
@@ -539,10 +542,12 @@
   <string name="msg_player_error">Prišlo je do napake predvajalnika %s. Ponovni zagon predvajanja…</string>
   <string name="msg_device_refuses_audio">Naprava zavrača predvajanje zvoka. Za odpravo težave znova zaženite napravo.</string>
   <string name="msg_attestation_sign_in">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Prijavite se, da ga predvajate.</string>
+  <string name="msg_protected_media">Ta videoposnetek je zaščiten z DRM in ga v tej aplikaciji ni mogoče predvajati.</string>
   <string name="msg_refused_on_every_client">YouTube je zavrnil ta videoposnetek na vseh preizkušenih odjemalcih: %s. Poskusite znova pozneje.</string>
   <string name="msg_servers_unreachable">Strežniki tega videoposnetka trenutno niso dosegljivi iz tega omrežja. Poskušam znova…</string>
   <string name="msg_too_slow_for_format">Povezava (%s) je prepočasna za izbrano kakovost. Izberite nižjo, da ga predvajate.</string>
   <string name="msg_too_slow_for_minimum">Povezava (%1$s) je prepočasna za najmanjšo ločljivost (%2$s). Znižajte jo v nastavitvah videa predvajalnika, da predvajate ta videoposnetek.</string>
+  <string name="msg_drops_at_minimum">%1$s pri %2$s v tej napravi izpušča sličice. %3$s bi se predvajal tekoče, vendar je pod najmanjšo ločljivostjo (%4$s): znižajte jo v nastavitvah videa predvajalnika ali znižajte hitrost.</string>
   <string name="msg_drops_at_pick">Izbrana kakovost na tej napravi izgublja sličice (%s): namesto nje se predvaja nižja. Izberite jo znova, da jo obdržite.</string>
   <string name="msg_server_unreachable">Strežnik videoposnetka ni dosegljiv: %s. Sam YouTube odgovarja, zato ga morda blokira vaše omrežje, proxy ali VPN. Poskušam znova…</string>
   <string name="msg_attestation_wall">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Poskusite znova pozneje.</string>
@@ -598,10 +603,15 @@
   <string name="key_tester_while_playing">%s, medtem ko se video predvaja s skritimi kontrolniki</string>
   <string name="key_tester_unknown">Naprava tej tipki ne da imena: aplikacije jo dobijo kot neznano tipko</string>
   <string name="key_tester_unknown_remapping">Nobena preslikava tipk je ne more uporabiti</string>
+  <string name="key_tester_read_as">prebrano kot %s iz kode skeniranja</string>
   <string name="key_action_volume_up">Glasneje</string>
   <string name="key_action_volume_down">Tiše</string>
   <string name="key_action_speed_up">Hitreje</string>
   <string name="key_action_speed_down">Počasneje</string>
+  <string name="key_action_format_up">Video format gor</string>
+  <string name="key_action_format_down">Video format dol</string>
+  <string name="video_format_none_higher">Ni višjega formata %s</string>
+  <string name="video_format_none_lower">Ni nižjega formata %s</string>
   <string name="key_trace">Prikaži pritiske tipk</string>
   <string name="key_trace_desc">Do ponovnega zagona aplikacije vrh vsakega zaslona pokaže zadnje pritisnjene tipke in kaj je aplikacija z njimi naredila</string>
   <string name="key_trace_waiting">Pritiski tipk se pojavijo tukaj</string>
@@ -667,7 +677,7 @@
   <string name="quick_toggle_watch_later">Skrij videoposnetke iz Za poznejši ogled</string>
   <string name="quick_toggle_watch_later_on">Videoposnetki iz Za poznejši ogled so skriti</string>
   <string name="quick_toggle_watch_later_off">Videoposnetki iz Za poznejši ogled so označeni</string>
-  <string name="quick_toggle_ai">Skrij videoposnetke UI (AiSList)</string>
+  <string name="quick_toggle_ai">Skrij videoposnetke UI</string>
   <string name="quick_toggle_ai_on">Videoposnetki UI so skriti</string>
   <string name="quick_toggle_ai_off">Videoposnetki UI so označeni</string>
   <string name="quick_toggle_streamed">Skrij predvajane prenose in prenose v živo</string>
@@ -792,6 +802,8 @@
   <string name="data_api_key_fails">Ključ YouTube Data API ne deluje: %s</string>
   <string name="update_error">Napaka pri posodobitvi</string>
   <string name="update_try_again_later">poskusi znova pozneje</string>
+  <string name="update_not_enough_space">Za posodobitev ni dovolj prostora: prosto %1$s, potrebno približno %2$s. Sprosti prostor in poskusi.</string>
+  <string name="update_downloading">Prenašanje posodobitve…</string>
   <string name="hide_shorts_from_search">Skrij Shorts iz rezultatov iskanja</string>
   <string name="hide_shorts_history">Skrij zgodovino Shorts</string>
   <string name="hide_shorts_from_sports">Skrij Shorts iz Športa</string>
@@ -1020,6 +1032,10 @@
     <string name="aislist_report_as_account_name_desc">Vsaka prijava nosi ime prijavljenega računa, ki ga AiSList lahko pokaže na svoji javni lestvici. Anonimno, ko nisi prijavljen.</string>
     <string name="aislist_block_on_report">Ob prijavi blokiraj kanal</string>
     <string name="aislist_block_on_report_desc">Takoj ko AiSList sprejme prijavo, tako kot to stori Blokiraj kanal</string>
+    <string name="ai_filtering">Filtriranje UI</string>
+    <string name="youtube_ai_label">Oznaka UI storitve YouTube</string>
+    <string name="youtube_ai_label_desc">Skrije ali označi videoposnetke, ki jih YouTube označi kot ustvarjene z UI. Vsak videoposnetek se preveri pred prikazom.</string>
+    <string name="ai_label_notification">Obvestilo toast o oznaki UI storitve YouTube v predvajalniku</string>
     <string name="mute_censored_words">Utišaj cenzurirane besede</string>
     <string name="mute_censored_words_desc">Utiša besede, ki jih samodejni podnapisi YouTuba prikažejo kot [ __ ], z vklopljenimi ali izklopljenimi podnapisi. Samo pri videoposnetkih s samodejnimi podnapisi.</string>
     <string name="subtitle_sentences">Ena poved naenkrat</string>
@@ -1130,7 +1146,7 @@
     <string name="autogenerated">samodejno ustvarjeno</string>
     <string name="player_auto_volume">Samodejno prilagajanje glasnosti</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Sinhroniziraj fokus med vrsticami gumbov predvajalnika</string>
+    <string name="player_global_focus">Sinhroniziraj fokus med vrsticami gumbov predvajalnika (samo klasični predvajalnik)</string>
     <string name="auto_history">Samodejno (uporabi nastavitve računa)</string>
     <string name="remember_position_subscriptions">Zapomni si zadnji ogledani položaj v Naročninah</string>
     <string name="remember_position_pinned">Zapomni si zadnji ogledani položaj v pripetih seznamih predvajanja</string>
@@ -1188,6 +1204,7 @@
     <string name="hide_opened_videos_desc">Vsak videoposnetek z napredkom, še tako majhnim, v virih. Ne v iskanju, kanalih, Zgodovini, Za poznejši ogled, Seznamih predvajanja ali Mojih videih.</string>
     <string name="hide_unwanted_content">Skrij vsebino</string>
     <string name="hide_watched_from_home">Skrij ogledane videe z domače strani</string>
+    <string name="remote_control_dial">Pokaži na seznamu za predvajanje YouTube (DIAL)</string>
     <string name="remote_control_permission">Daljinsko upravljanje v ozadju zahteva dovoljenje za prekrivanje</string>
     <string name="login_from_browser">Prijava iz brskalnika</string>
     <string name="disable_remote_history">Onemogoči zgodovino pri uporabi daljinskega upravljanja</string>
@@ -1481,6 +1498,7 @@
     <string name="card_desc_hide_content">Skrije Shorts, mikse ter ogledane, prihajajoče, podvojene, stare ali s ključnimi besedami ujemajoče se videoposnetke</string>
     <string name="card_desc_sponsorblock">Preskoči sponzorje, uvode, samopromocijo in druge dele videoposnetkov, ki jih je označila skupnost</string>
     <string name="card_desc_aislist">Skrije ali označi videoposnetke s kanalov, ki jih seznam skupnosti označuje kot objavljalce vsebine, ustvarjene z UI</string>
+    <string name="card_desc_ai_filtering">Skrije ali označi videoposnetke UI: tiste s kanalov, ki jih označuje seznam skupnosti, in tiste, ki jih YouTube označi kot ustvarjene z UI</string>
     <string name="card_desc_auto_frame_rate">Preklopi hitrost osveževanja televizorja glede na videoposnetek, da se hitri premiki kamere ne zatikajo</string>
     <string name="card_desc_network_engine">Izbere omrežno knjižnico, ki nalaga videoposnetke. Poskusi drugo, če se videoposnetki medpomnijo ali ne naložijo.</string>
     <string name="card_desc_client_order">Vrstni red, v katerem aplikacija preizkuša odjemalce YouTube, da dobi tokove videoposnetka, dokler ga eden ne predvaja</string>

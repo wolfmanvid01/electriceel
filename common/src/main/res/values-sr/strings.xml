@@ -153,7 +153,7 @@
     <string name="channels_section_sorting">Ређање у одељку канала</string>
     <string name="sorting_by_new_content">Нови садржај</string>
     <string name="sorting_alphabetically">Абецедно</string>
-    <string name="sorting_last_viewed">Последње гледано</string>
+    <string name="sorting_most_relevant">Најрелевантнији</string>
     <string name="add_to_playlist_sorting">Ређање у „Додај/уклони са листе”</string>
     <string name="playlists_section_sorting">Ређање у одељку листе пуштања</string>
     <string name="sorting_last_edited">Последње уређено (као на YouTube-у)</string>
@@ -211,6 +211,7 @@
     <string name="msg_applying">Примењујем „%s“</string>
     <string name="msg_done">Завршено</string>
     <string name="msg_live_no_media">%s нема ништа за пуштање овог преноса уживо. Покушава се други клијент…</string>
+    <string name="msg_live_head_switch">Сервер преноса уживо није одговорио: %s. Покушава се други клијент…</string>
     <string name="msg_live_head_wait">Пренос уживо тренутно не шаље видео. Чекам…</string>
     <string name="msg_live_no_rewind">Овај пренос уживо не може да се премота уназад</string>
     <string name="msg_subtitles_original_for_video">Преведени титлови се нису учитали, па се за овај видео приказују оригинални.</string>
@@ -260,6 +261,8 @@
     <string name="submit_data_on_startup_desc">При покретању апликације шаље податке у позадини ако су од последњег слања забележене грешке плејера</string>
     <string name="start_graph">Прикажи покретања видеа</string>
     <string name="start_graph_desc">Дугме са бубом у плејеру приказује графикон на шта је отишло време док се видео покретао</string>
+    <string name="super_logging">Супер бележење</string>
+    <string name="super_logging_desc">Сваке 2 секунде бележи шта апликација ради и колико меморије користи, како би подаци показали последње секунде пре него што се апликација сама затвори. Мало више посла за уређај</string>
     <string name="start_graph_title">%1$d ms до покретања · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms и још не свира · %2$s</string>
     <string name="start_graph_title_never">Не свира после %1$d ms · %2$s</string>
@@ -372,10 +375,12 @@
     <string name="msg_player_error">Дошло је до грешке %s. Поново покрећем …</string>
     <string name="msg_device_refuses_audio">Уређај одбија да репродукује звук. Поново покрените уређај да бисте то поправили.</string>
     <string name="msg_attestation_sign_in">YouTube је зауставио овај видео на свим клијентима да провери да нисте бот. Пријавите се да бисте га пустили.</string>
+    <string name="msg_protected_media">Овај видео је заштићен DRM-ом и не може да се репродукује у овој апликацији.</string>
     <string name="msg_refused_on_every_client">YouTube је одбио овај видео на свим испробаним клијентима: %s. Покушајте поново касније.</string>
     <string name="msg_servers_unreachable">Сервери овог видеа тренутно нису доступни са ове мреже. Покушавам поново…</string>
     <string name="msg_too_slow_for_format">Веза (%s) је преспора за изабрани квалитет. Изаберите нижи да бисте га пустили.</string>
     <string name="msg_too_slow_for_minimum">Веза (%1$s) је преспора за најмању резолуцију (%2$s). Смањите је у видео подешавањима плејера да бисте пустили овај видео.</string>
+    <string name="msg_drops_at_minimum">%1$s при %2$s испушта кадрове на овом уређају. %3$s би се пуштао глатко, али је испод најмање резолуције (%4$s): смањите је у видео подешавањима плејера или смањите брзину.</string>
     <string name="msg_drops_at_pick">Изабрани квалитет губи кадрове на овом уређају (%s): уместо њега се пушта нижи. Изаберите га поново да бисте га задржали.</string>
     <string name="msg_server_unreachable">Сервер видеа није доступан: %s. Сам YouTube одговара, па га можда блокира ваша мрежа, прокси или VPN. Нови покушај…</string>
     <string name="msg_attestation_wall">YouTube је зауставио овај видео на свим клијентима да провери да нисте бот. Покушајте поново касније.</string>
@@ -503,7 +508,7 @@
     <string name="quick_toggle_watch_later">Сакриј видее из Гледај касније</string>
     <string name="quick_toggle_watch_later_on">Видеи из Гледај касније су скривени</string>
     <string name="quick_toggle_watch_later_off">Видеи из Гледај касније су означени</string>
-    <string name="quick_toggle_ai">Сакриј ВИ видее (AiSList)</string>
+    <string name="quick_toggle_ai">Сакриј ВИ видее</string>
     <string name="quick_toggle_ai_on">ВИ видеи су скривени</string>
     <string name="quick_toggle_ai_off">ВИ видеи су означени</string>
     <string name="quick_toggle_streamed">Сакриј емитоване видее и видее уживо</string>
@@ -628,6 +633,8 @@
     <string name="finish_on_disconnect">Затвори апликацију при искључењу телефона/таблета</string>
     <string name="update_error">Грешка ажурирања</string>
     <string name="update_try_again_later">покушајте поново касније</string>
+    <string name="update_not_enough_space">Нема довољно простора за ажурирање: слободно %1$s, треба око %2$s. Ослободите простор.</string>
+    <string name="update_downloading">Преузимање ажурирања…</string>
     <string name="hide_shorts_from_search">Сакриј кратке са резултата претраге</string>
     <string name="hide_shorts_history">Сакриј историју кратких видеа</string>
     <string name="hide_shorts_from_sports">Сакриј кратке видее из Спортова</string>
@@ -821,10 +828,15 @@
     <string name="key_tester_while_playing">%s, док се видео пушта са скривеним контролама</string>
     <string name="key_tester_unknown">Уређај овом тастеру не даје назив: апликације га добијају као непознат тастер</string>
     <string name="key_tester_unknown_remapping">Ниједно мапирање тастера не може да га користи</string>
+    <string name="key_tester_read_as">чита се као %s према скен коду</string>
     <string name="key_action_volume_up">Јачи звук</string>
     <string name="key_action_volume_down">Тиши звук</string>
     <string name="key_action_speed_up">Брже</string>
     <string name="key_action_speed_down">Спорије</string>
+    <string name="key_action_format_up">Видео формат горе</string>
+    <string name="key_action_format_down">Видео формат доле</string>
+    <string name="video_format_none_higher">Нема вишег формата %s</string>
+    <string name="video_format_none_lower">Нема нижег формата %s</string>
     <string name="key_trace">Прикажи притиске тастера</string>
     <string name="key_trace_desc">До поновног покретања апликације врх сваког екрана приказује последње притиснуте тастере и шта је апликација урадила с њима</string>
     <string name="key_trace_waiting">Притисци тастера се појављују овде</string>
@@ -1055,7 +1067,7 @@
     <string name="autogenerated">ауто-генерисано</string>
     <string name="player_auto_volume">Аутоматско подешавање јачине звука</string>
     <string name="header_shorts">Кратке</string>
-    <string name="player_global_focus">Несметана навигација кроз редове дугмади плејера</string>
+    <string name="player_global_focus">Несметана навигација кроз редове дугмади плејера (само класични плејер)</string>
     <string name="auto_history">Аутоматски (користи поставке налога)</string>
     <string name="remember_position_subscriptions">Памти последњу гледану позицију у Претплатама</string>
     <string name="remember_position_pinned">Памти последњу гледану позицију у закаченим листама</string>
@@ -1084,6 +1096,7 @@
     <string name="hide_opened_videos_desc">Сваки видео са напретком, ма колико малим, у фидовима. Не у претрази, каналима, Историји, Гледај касније, Листама ни Мојим видеима.</string>
     <string name="hide_unwanted_content">Сакриј видее</string>
     <string name="hide_watched_from_home">Сакриј одгледане видее са Почетне</string>
+    <string name="remote_control_dial">Прикажи на листи за пребацивање на YouTube (DIAL)</string>
     <string name="remote_control_permission">Даљинско управљање у позадини захтева дозволу за преклапање</string>
     <string name="login_from_browser">Пријави се преко прегледача</string>
     <string name="disable_remote_history">Искључи историју при коришћењу даљинског управљача</string>
@@ -1429,6 +1442,10 @@
     <string name="aislist_report_as_account_name_desc">Свака пријава носи назив пријављеног налога, који AiSList може да прикаже на својој јавној табели. Анонимно када нисте пријављени.</string>
     <string name="aislist_block_on_report">Блокирај канал при пријави</string>
     <string name="aislist_block_on_report_desc">Чим AiSList прихвати пријаву, као што то ради Блокирај канал</string>
+    <string name="ai_filtering">Филтрирање ВИ</string>
+    <string name="youtube_ai_label">YouTube ознака ВИ</string>
+    <string name="youtube_ai_label_desc">Скрива или означава видео снимке које YouTube означава као направљене помоћу вештачке интелигенције. Сваки видео се проверава пре приказа.</string>
+    <string name="ai_label_notification">Пливајуће обавештење о YouTube ознаци ВИ у плејеру</string>
     <string name="mute_censored_words">Утишај цензурисане речи</string>
     <string name="mute_censored_words_desc">Утишава речи које YouTube аутоматски титлови приказују као [ __ ], са укљученим или искљученим титловима. Само на видеима са аутоматским титловима.</string>
     <string name="subtitle_sentences">Једна реченица одједном</string>
@@ -1460,6 +1477,7 @@
     <string name="card_desc_hide_content">Скрива кратке снимке, миксеве и одгледане, предстојеће, дуплиране, старе или кључним речима одговарајуће видео снимке</string>
     <string name="card_desc_sponsorblock">Прескаче спонзоре, уводе, самопромоцију и друге делове видео снимака које је означила заједница</string>
     <string name="card_desc_aislist">Скрива или означава видео снимке са канала које списак заједнице означава као објављиваче садржаја генерисаног вештачком интелигенцијом</string>
+    <string name="card_desc_ai_filtering">Скрива или означава ВИ видее: оне са канала које означава списак заједнице и оне које YouTube означава као направљене помоћу вештачке интелигенције</string>
     <string name="card_desc_auto_frame_rate">Мења учесталост освежавања телевизора према видео снимку, да брзи покрети камере не би трзали</string>
     <string name="card_desc_network_engine">Бира мрежну библиотеку која учитава видео снимке. Пробајте другу ако се видео снимци баферују или се не учитавају.</string>
     <string name="card_desc_client_order">Редослед којим апликација испробава YouTube клијенте да би добила токове видео снимка, док га један не пусти</string>

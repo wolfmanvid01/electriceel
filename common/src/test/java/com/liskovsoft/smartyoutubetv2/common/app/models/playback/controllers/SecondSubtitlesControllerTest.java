@@ -6,11 +6,18 @@ import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Language;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Source;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SecondSubtitles;
+
+import org.json.JSONObject;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+
+import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -39,6 +46,49 @@ public class SecondSubtitlesControllerTest {
     private static final Subtitle FRENCH = translation(ENGLISH_AUTO, "fr", "French");
     private static final List<MediaSubtitle> SUBTITLES = Arrays.asList(ENGLISH_AUTO, SPANISH, ENGLISH, FRENCH, GERMAN);
 
+    /**
+     * Refused, it's recorded as the player's subtitle failures are: the server's code and domain, and which subtitles, here YouTube's
+     * translation (#214: only a toast told "HTTP 429 (www.youtube.com)")
+     */
+    @Test
+    public void aRefusedFile_isRecorded() throws Exception {
+        PlayerFailure failure = SecondSubtitlesController.createFailure(RuntimeEnvironment.getApplication(), "dQw4w9WgXcQ",
+                GERMAN.getBaseUrl(), new SecondSubtitles.HttpError(429, "www.youtube.com"));
+
+        JSONObject http = failure.getHttp();
+        assertNotNull(http);
+        assertEquals(429, http.getInt("code"));
+        assertEquals(PlayerFailure.TRACK_TEXT, http.getString("track"));
+        assertEquals("youtube.com", http.getString("host"));
+        assertEquals("en asr to de", http.getString("format"));
+        assertEquals(PlayerFailure.KIND_TRACK_LOAD_ERROR, failure.getKind());
+        assertEquals(true, failure.getDetail("secondSubtitles"));
+        assertNotNull(failure.getDetail("translatedRefused"));
+        assertNotNull(failure.getDetail("translatedLoadedAgoMs"));
+        assertEquals(Arrays.asList("second_subtitles_off"), failure.getActions());
+    }
+
+    /**
+     * Not the server's answer (e.g. a timeout): the error as it was, naming the server, and which subtitles
+     */
+    @Test
+    public void aFailedRequest_isRecordedWithItsError() {
+        PlayerFailure failure = SecondSubtitlesController.createFailure(RuntimeEnvironment.getApplication(), "dQw4w9WgXcQ",
+                SPANISH.getBaseUrl(), new IOException("timed out (www.youtube.com)"));
+
+        assertNull(failure.getHttp());
+        assertEquals("es", failure.getDetail("subtitles"));
+        assertEquals(true, failure.getDetail("secondSubtitles"));
+    }
+
+    /**
+     * The message the user is shown stays as it was, the server named (see ErrorMessages)
+     */
+    @Test
+    public void aRefusal_namesItsServer() {
+        assertEquals("HTTP 429 (www.youtube.com)", new SecondSubtitles.HttpError(429, "www.youtube.com").getMessage());
+    }
+
     @Test
     public void translation_ofTheFirst() {
         Source source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "de");
@@ -49,6 +99,53 @@ public class SecondSubtitlesControllerTest {
         assertEquals("en", query.get("lang"));
         assertEquals("asr", query.get("kind"));
         assertEquals(VTT, source.mimeType);
+    }
+
+    /**
+     * A translation is put in step with the first (see SubtitleAligner): the first's file is loaded too
+     */
+    @Test
+    public void aTranslation_isAlignedWithTheFirst() {
+        Source source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "de");
+
+        assertNotNull(source);
+        assertEquals(ENGLISH_AUTO.getBaseUrl(), source.firstUrl);
+        assertEquals(VTT, source.firstMimeType);
+        // Automatic captions roll
+        assertTrue(source.isFirstRolling);
+
+        Source underSpanish = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(SPANISH), "de");
+        assertNotNull(underSpanish);
+        assertEquals(SPANISH.getBaseUrl(), underSpanish.firstUrl);
+        assertFalse(underSpanish.isFirstRolling);
+    }
+
+    /**
+     * The video's own captions under automatic captions, and the original under its translation, are timed as made: shown as they
+     * come
+     */
+    @Test
+    public void notATranslation_isntAligned() {
+        assertNull(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "es").firstUrl);
+        assertNull(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(GERMAN), "en").firstUrl);
+    }
+
+    /**
+     * The video's own captions under a caption track: shifted into step with it when they're off by one time (see
+     * SubtitleAligner#shift), not paired by sentences
+     */
+    @Test
+    public void theVideosOwn_underACaptionTrack_shiftedIntoStep() {
+        Subtitle english = new Subtitle(BASE + "&lang=en&name=&fmt=vtt", "en", "English", null, true);
+        Source source = SecondSubtitlesController.findSource(Arrays.asList(english, SPANISH), firstLanguageOf(english), "es");
+
+        assertNotNull(source);
+        assertEquals(SPANISH.getBaseUrl(), source.url);
+        assertEquals(english.getBaseUrl(), source.firstUrl);
+        assertTrue(source.isOwn);
+        assertFalse(source.isFirstRolling);
+        assertTrue(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "es").isOwn);
+        assertFalse(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "de").isOwn);
     }
 
     @Test

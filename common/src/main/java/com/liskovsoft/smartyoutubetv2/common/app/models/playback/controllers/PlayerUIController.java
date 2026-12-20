@@ -163,6 +163,8 @@ public class PlayerUIController extends BasePlayerController {
             getPlayer().setZoomPercents(getPlayerData().getZoomPercents());
             getPlayer().setAspectRatio(getPlayerData().getAspectRatio());
             getPlayer().setRotationAngle(getPlayerData().getRotationAngle());
+            // Saved, and shown mirrored again when the player opens: it wasn't, and the button's first press only turned the saved one off
+            getPlayer().setVideoFlipEnabled(getPlayerData().isVideoFlipEnabled());
         }
     }
 
@@ -699,6 +701,7 @@ public class PlayerUIController extends BasePlayerController {
         getPlayer().updateEndingTime();
         applySoundOffButtonState();
         applyAudioOnlyButtonState();
+        applyFlipButtonState();
     }
 
     @Override
@@ -1004,7 +1007,8 @@ public class PlayerUIController extends BasePlayerController {
             return;
         }
 
-        String description = video.description;
+        // With YouTube's "How this was made" of it, e.g. "Made with AI"
+        String description = video.getFullDescription();
 
         if (description == null || description.isEmpty()) {
             MessageHelpers.showMessage(getContext(), R.string.description_not_found);
@@ -1658,11 +1662,18 @@ public class PlayerUIController extends BasePlayerController {
             return;
         }
 
-        boolean flipEnabled = getPlayerData().isVideoFlipEnabled();
-        boolean newFlipEnabled = !flipEnabled;
-        getPlayer().setVideoFlipEnabled(newFlipEnabled);
-        getPlayer().setButtonState(R.id.action_flip, newFlipEnabled ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-        getPlayerData().setVideoFlipEnabled(newFlipEnabled);
+        getPlayerData().setVideoFlipEnabled(!getPlayerData().isVideoFlipEnabled());
+        getPlayer().setVideoFlipEnabled(getPlayerData().isVideoFlipEnabled());
+        applyFlipButtonState();
+    }
+
+    /**
+     * On (highlighted) while the video is mirrored, read from the settings
+     */
+    private void applyFlipButtonState() {
+        if (getPlayer() != null) {
+            getPlayer().setButtonState(R.id.action_flip, getPlayerData().isVideoFlipEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        }
     }
 
     private void onSubscribe(int buttonState) {

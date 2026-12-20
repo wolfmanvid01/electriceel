@@ -135,7 +135,7 @@
     <string name="channels_section_sorting">Ալիքի բաժնի դասավորությունը</string>
     <string name="sorting_by_new_content">Նոր կոնտենտ</string>
     <string name="sorting_alphabetically">Այբբենական կարգով</string>
-    <string name="sorting_last_viewed">Վերջին դիտվածը</string>
+    <string name="sorting_most_relevant">Ամենահամապատասխանները</string>
     <string name="add_to_playlist_sorting">Երգացանկին ավելացնելու դասավորությունը</string>
     <string name="playlists_section_sorting">Երգացանկերի բաժնի դասավորությունը</string>
     <string name="sorting_last_edited">Վերջին խմբագրվածը (ինչպես YouTube-ում)</string>
@@ -213,6 +213,7 @@
     <string name="msg_applying">Կիրառվում է %s…</string>
     <string name="msg_done">Պատրաստ է</string>
     <string name="msg_live_no_media">%s-ը չունի ոչինչ այս ուղիղ հեռարձակումը նվագարկելու համար։ Փորձվում է մեկ այլ սպասառու…</string>
+    <string name="msg_live_head_switch">Ուղիղ հեռարձակման սերվերը չպատասխանեց՝ %s։ Փորձվում է մեկ այլ սպասառու…</string>
     <string name="msg_live_head_wait">Ուղիղ եթերը հիմա տեսանյութ չի ուղարկում։ Սպասում…</string>
     <string name="msg_live_no_rewind">Այս ուղիղ եթերը հնարավոր չէ ետ տալ</string>
     <string name="msg_subtitles_original_for_video">Թարգմանված ենթագրերը չբեռնվեցին, ուստի այս տեսանյութի համար ցուցադրվում են բնօրինակները։</string>
@@ -261,6 +262,8 @@
     <string name="submit_data_on_startup_desc">Հավելվածի մեկնարկին ֆոնային ռեժիմում ուղարկում է տվյալները, եթե վերջին ուղարկումից հետո նվագարկչի խափանումներ են գրանցվել</string>
     <string name="start_graph">Ցույց տալ տեսանյութերի մեկնարկները</string>
     <string name="start_graph_desc">Նվագարկչի սխալների կոճակը ցույց է տալիս գրաֆիկ, թե ուր գնաց ժամանակը տեսանյութի մեկնարկի ընթացքում</string>
+    <string name="super_logging">Սուպեր գրանցում</string>
+    <string name="super_logging_desc">Յուրաքանչյուր 2 վայրկյանը մեկ գրանցում է, թե ինչ է անում հավելվածը և որքան հիշողություն է օգտագործում, որպեսզի տվյալները ցույց տան վերջին վայրկյանները՝ նախքան հավելվածի ինքնաբերաբար փակվելը։ Մի փոքր ավելի շատ աշխատանք սարքի համար</string>
     <string name="start_graph_title">%1$d մվ մինչև մեկնարկ · %2$s</string>
     <string name="start_graph_title_waiting">%1$d մվ և դեռ չի նվագարկվում · %2$s</string>
     <string name="start_graph_title_never">Չի նվագարկվում %1$d մվ անց · %2$s</string>
@@ -372,10 +375,12 @@
     <string name="msg_player_error">Տեղի ունեցավ նվագարկիչի սխալ %s: Նվագարկումը վերսկսվում է…</string>
     <string name="msg_device_refuses_audio">Սարքը հրաժարվում է ձայն նվագարկել։ Ուղղելու համար վերագործարկեք սարքը։</string>
     <string name="msg_attestation_sign_in">YouTube-ը կանգնեցրեց այս տեսանյութը բոլոր կլիենտներում՝ ստուգելու, որ դուք բոտ չեք։ Մուտք գործեք՝ այն նվագարկելու համար։</string>
+    <string name="msg_protected_media">Այս տեսանյութը պաշտպանված է DRM-ով և չի կարող նվագարկվել այս հավելվածում։</string>
     <string name="msg_refused_on_every_client">YouTube-ը մերժեց այս տեսանյութը բոլոր փորձված կլիենտներում․ %s։ Փորձեք ավելի ուշ։</string>
     <string name="msg_servers_unreachable">Այս տեսանյութի սերվերները հիմա հասանելի չեն այս ցանցից։ Նոր փորձ…</string>
     <string name="msg_too_slow_for_format">Կապը (%s) չափազանց դանդաղ է ընտրված որակի համար։ Ընտրեք ավելի ցածրը՝ այն նվագարկելու համար։</string>
     <string name="msg_too_slow_for_minimum">Կապը (%1$s) չափազանց դանդաղ է նվազագույն կետայնության (%2$s) համար։ Իջեցրեք այն նվագարկիչի տեսանյութի կարգավորումներում՝ այս տեսանյութը նվագարկելու համար։</string>
+    <string name="msg_drops_at_minimum">%1$s-ը %2$s արագությամբ այս սարքում կադրեր է բաց թողնում։ %3$s-ը սահուն կնվագարկվեր, բայց այն նվազագույն կետայնությունից (%4$s) ցածր է․ իջեցրեք այն նվագարկիչի տեսանյութի կարգավորումներում կամ իջեցրեք արագությունը։</string>
     <string name="msg_drops_at_pick">Ընտրված որակը այս սարքում կադրեր է կորցնում (%s)․ փոխարենը ավելի ցածրն է նվագարկվում։ Ընտրեք այն կրկին՝ այն պահելու համար։</string>
     <string name="msg_server_unreachable">Տեսանյութի սերվերը հասանելի չէ՝ %s։ YouTube-ն ինքը պատասխանում է, ուստի այն կարող է արգելափակել ձեր ցանցը, պրոքսին կամ VPN-ը։ Նորից փորձում ենք…</string>
     <string name="msg_attestation_wall">YouTube-ը կանգնեցրեց այս տեսանյութը բոլոր կլիենտներում՝ ստուգելու, որ դուք բոտ չեք։ Փորձեք ավելի ուշ։</string>
@@ -466,10 +471,15 @@
     <string name="key_tester_while_playing">%s, երբ տեսանյութը նվագում է թաքցված կառավարներով</string>
     <string name="key_tester_unknown">Սարքը այս ստեղնին անուն չի տալիս․ հավելվածները ստանում են այն որպես անհայտ ստեղն</string>
     <string name="key_tester_unknown_remapping">Ստեղների ոչ մի վերանշանակում չի կարող օգտագործել այն</string>
+    <string name="key_tester_read_as">սկանավորման կոդից կարդացվում է որպես %s</string>
     <string name="key_action_volume_up">Ձայնն ավելացնել</string>
     <string name="key_action_volume_down">Ձայնը նվազեցնել</string>
     <string name="key_action_speed_up">Ավելի արագ</string>
     <string name="key_action_speed_down">Ավելի դանդաղ</string>
+    <string name="key_action_format_up">Վիդեոֆորմատ վեր</string>
+    <string name="key_action_format_down">Վիդեոֆորմատ վար</string>
+    <string name="video_format_none_higher">Ավելի բարձր %s ֆորմատ չկա</string>
+    <string name="video_format_none_lower">Ավելի ցածր %s ֆորմատ չկա</string>
     <string name="key_trace">Ցույց տալ ստեղնասեղմումները</string>
     <string name="key_trace_desc">Մինչև հավելվածի վերագործարկումը յուրաքանչյուր էկրանի վերևում երևում են վերջին սեղմված ստեղները և ինչ է արել հավելվածը դրանց հետ</string>
     <string name="key_trace_waiting">Ստեղնասեղմումները հայտնվում են այստեղ</string>
@@ -606,7 +616,7 @@
     <string name="quick_toggle_watch_later">Թաքցնել Դիտել ավելի ուշ տեսանյութերը</string>
     <string name="quick_toggle_watch_later_on">Դիտել ավելի ուշ տեսանյութերը թաքցվում են</string>
     <string name="quick_toggle_watch_later_off">Դիտել ավելի ուշ տեսանյութերը նշվում են</string>
-    <string name="quick_toggle_ai">Թաքցնել AI տեսանյութերը (AiSList)</string>
+    <string name="quick_toggle_ai">Թաքցնել AI տեսանյութերը</string>
     <string name="quick_toggle_ai_on">AI տեսանյութերը թաքցվում են</string>
     <string name="quick_toggle_ai_off">AI տեսանյութերը նշվում են</string>
     <string name="quick_toggle_streamed">Թաքցնել հեռարձակված և ուղիղ տեսանյութերը</string>
@@ -730,6 +740,8 @@
     <string name="finish_on_disconnect">Փակել հավելվածը հեռախոսն/պլանշետն անջատելուց հետո</string>
     <string name="update_error">Թարմացման սխալ</string>
     <string name="update_try_again_later">փորձեք ավելի ուշ</string>
+    <string name="update_not_enough_space">Թարմացման համար տեղ չկա: ազատ է %1$s, անհրաժեշտ է մոտ %2$s։ Ազատեք տեղ և փորձեք կրկին։</string>
+    <string name="update_downloading">Թարմացումը ներբեռնվում է…</string>
     <string name="hide_shorts_from_search">Թաքցնել Shorts-ը որոնման արդյունքներից</string>
     <string name="hide_shorts_history">Թաքցնել Shorts-ի պատմությունը</string>
     <string name="hide_shorts_from_sports">Թաքցնել Shorts-ը Սպորտից</string>
@@ -1005,6 +1017,10 @@
     <string name="aislist_report_as_account_name_desc">Յուրաքանչյուր հաղորդում պարունակում է մուտք գործած հաշվի անունը, որը AiSList-ը կարող է ցույց տալ իր հանրային առաջատարների աղյուսակում։ Անանուն՝ երբ դուրս եք եկել։</string>
     <string name="aislist_block_on_report">Արգելափակել ալիքը հաղորդելիս</string>
     <string name="aislist_block_on_report_desc">Հենց որ AiSList-ն ընդունի հաղորդումը, ինչպես անում է Արգելափակել ալիքը</string>
+    <string name="ai_filtering">AI զտում</string>
+    <string name="youtube_ai_label">YouTube-ի AI պիտակ</string>
+    <string name="youtube_ai_label_desc">Թաքցնում կամ նշում է այն տեսանյութերը, որոնք YouTube-ը պիտակում է որպես AI-ով ստեղծված։ Յուրաքանչյուր տեսանյութ ստուգվում է ցուցադրելուց առաջ։</string>
+    <string name="ai_label_notification">YouTube-ի AI պիտակի կարճ ծանուցում նվագարկիչում</string>
     <string name="mute_censored_words">Խլացնել գրաքննված բառերը</string>
     <string name="mute_censored_words_desc">Խլացնում է այն բառերը, որոնք YouTube-ի ավտոմատ ենթագրերը ցույց են տալիս որպես [ __ ], ենթագրերը միացված լինեն, թե ոչ։ Միայն ավտոմատ ենթագրերով տեսանյութերում։</string>
     <string name="subtitle_sentences">Մեկ նախադասություն միանգամից</string>
@@ -1115,7 +1131,7 @@
     <string name="autogenerated">ավտոմատ ստեղծված</string>
     <string name="player_auto_volume">Ձայնի ավտոմատ կարգավորում</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Համաժամացնել ֆոկուսը նվագարկիչի կոճակների շարքերի միջև</string>
+    <string name="player_global_focus">Համաժամացնել ֆոկուսը նվագարկիչի կոճակների շարքերի միջև (միայն դասական նվագարկիչ)</string>
     <string name="auto_history">Ավտոմատ (օգտագործել հաշվի կարգավորումները)</string>
     <string name="remember_position_subscriptions">Հիշել վերջին դիտված դիրքը Բաժանորդագրություններում</string>
     <string name="remember_position_pinned">Հիշել վերջին դիտված դիրքը ամրացված նվագացանկերում</string>
@@ -1173,6 +1189,7 @@
     <string name="hide_opened_videos_desc">Ցանկացած տեսանյութ, որն ունի դիտման առաջընթաց, որքան էլ փոքր, լրահոսերում։ Ոչ որոնման, ալիքների, Պատմության, Դիտել ավելի ուշ, Նվագացանկերի կամ Իմ տեսանյութերի մեջ։</string>
     <string name="hide_unwanted_content">Թաքցնել բովանդակությունը</string>
     <string name="hide_watched_from_home">Թաքցնել դիտված տեսանյութերը գլխավոր էջից</string>
+    <string name="remote_control_dial">Ցուցադրել YouTube-ի հեռարձակման ցանկում (DIAL)</string>
     <string name="remote_control_permission">Հետին պլանի հեռակառավարումը պահանջում է վերադրման թույլտվություն</string>
     <string name="login_from_browser">Մուտք գործել դիտարկիչից</string>
     <string name="disable_remote_history">Անջատել պատմությունը հեռակառավարում օգտագործելիս</string>
@@ -1438,6 +1455,7 @@
     <string name="card_desc_hide_content">Թաքցնում է Shorts-ը, միքսերը և դիտված, սպասվող, կրկնվող, հին կամ բանալի բառերին համապատասխանող տեսանյութերը</string>
     <string name="card_desc_sponsorblock">Բաց է թողնում հովանավորությունները, ներածությունները, ինքնագովազդը և տեսանյութերի այլ մասեր, որոնք նշել է համայնքը</string>
     <string name="card_desc_aislist">Թաքցնում կամ նշում է այն ալիքների տեսանյութերը, որոնք համայնքային ցանկը նշում է որպես արհեստական բանականությամբ ստեղծված բովանդակություն հրապարակող</string>
+    <string name="card_desc_ai_filtering">Թաքցնում կամ նշում է AI տեսանյութերը՝ համայնքային ցանկում նշված ալիքների տեսանյութերը և նրանք, որոնք YouTube-ը պիտակում է որպես AI-ով ստեղծված</string>
     <string name="card_desc_auto_frame_rate">Փոխում է հեռուստացույցի թարմացման հաճախականությունը՝ տեսանյութին համապատասխան, որպեսզի տեսախցիկի արագ շարժումները չցնցվեն</string>
     <string name="card_desc_network_engine">Ընտրում է ցանցային գրադարանը, որը բեռնում է տեսանյութերը։ Փորձեք մեկ այլը, եթե տեսանյութերը բուֆերացվում են կամ չեն բեռնվում։</string>
     <string name="card_desc_client_order">Այն հերթականությունը, որով հավելվածը փորձում է YouTube-ի հաճախորդները տեսանյութի հոսքերը ստանալու համար, մինչև մեկը նվագարկի</string>

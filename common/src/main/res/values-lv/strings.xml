@@ -135,7 +135,7 @@
     <string name="channels_section_sorting">Kanālu sadaļu šķirošana</string>
     <string name="sorting_by_new_content">Jauns saturs</string>
     <string name="sorting_alphabetically">Alfabētiski</string>
-    <string name="sorting_last_viewed">Pēdējais skatītais</string>
+    <string name="sorting_most_relevant">Visatbilstošākie</string>
     <string name="add_to_playlist_sorting">Pievienošanas atskaņošanas sarakstam šķirošana</string>
     <string name="playlists_section_sorting">Atskaņošanas sarakstu sadaļas šķirošana</string>
     <string name="sorting_last_edited">Pēdējie rediģētie (kā YouTube)</string>
@@ -213,6 +213,7 @@
     <string name="msg_applying">Tiek lietots %s…</string>
     <string name="msg_done">Gatavs</string>
     <string name="msg_live_no_media">%s nav nekā, ar ko atskaņot šo tiešraidi. Tiek mēģināts cits klients…</string>
+    <string name="msg_live_head_switch">Tiešraides serveris neatbildēja: %s. Tiek mēģināts cits klients…</string>
     <string name="msg_live_head_wait">Tiešraide pašlaik nesūta video. Gaida…</string>
     <string name="msg_live_no_rewind">Šo tiešraidi nevar attīt atpakaļ</string>
     <string name="msg_subtitles_original_for_video">Tulkotie subtitri netika ielādēti, tāpēc šim video tiek rādīti oriģinālie.</string>
@@ -262,6 +263,8 @@
     <string name="submit_data_on_startup_desc">Kad lietotne startē, fonā nosūta datus, ja kopš pēdējā sūtījuma ir reģistrētas atskaņotāja kļūmes</string>
     <string name="start_graph">Rādīt video palaišanas</string>
     <string name="start_graph_desc">Atskaņotāja kļūdu poga parāda grafiku par to, kur pagāja laiks, kamēr video startēja</string>
+    <string name="super_logging">Superreģistrēšana</string>
+    <string name="super_logging_desc">Ik pēc 2 sekundēm reģistrē, ko lietotne dara un cik daudz atmiņas tā izmanto, lai dati parādītu pēdējās sekundes, pirms lietotne aizveras pati. Nedaudz vairāk darba ierīcei</string>
     <string name="start_graph_title">%1$d ms līdz startam · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms, un vēl netiek atskaņots · %2$s</string>
     <string name="start_graph_title_never">Netiek atskaņots pēc %1$d ms · %2$s</string>
@@ -374,10 +377,12 @@
     <string name="msg_player_error">Radās atskaņotāja kļūda %s. Atskaņošana tiek restartēta…</string>
     <string name="msg_device_refuses_audio">Ierīce atsakās atskaņot skaņu. Lai to novērstu, restartējiet ierīci.</string>
     <string name="msg_attestation_sign_in">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Pierakstieties, lai to atskaņotu.</string>
+    <string name="msg_protected_media">Šis video ir aizsargāts ar DRM, un šajā lietotnē to nevar atskaņot.</string>
     <string name="msg_refused_on_every_client">YouTube noraidīja šo video visos izmēģinātajos klientos: %s. Mēģiniet vēlāk vēlreiz.</string>
     <string name="msg_servers_unreachable">Šī video serveri pašlaik nav sasniedzami no šī tīkla. Mēģina vēlreiz…</string>
     <string name="msg_too_slow_for_format">Savienojums (%s) ir pārāk lēns izvēlētajai kvalitātei. Izvēlieties zemāku, lai to atskaņotu.</string>
     <string name="msg_too_slow_for_minimum">Savienojums (%1$s) ir pārāk lēns minimālajai izšķirtspējai (%2$s). Samaziniet to atskaņotāja video iestatījumos, lai atskaņotu šo video.</string>
+    <string name="msg_drops_at_minimum">%1$s ar %2$s šajā ierīcē izlaiž kadrus. %3$s tiktu atskaņots vienmērīgi, bet tas ir zem minimālās izšķirtspējas (%4$s): samaziniet to atskaņotāja video iestatījumos vai samaziniet ātrumu.</string>
     <string name="msg_drops_at_pick">Izvēlētā kvalitāte šajā ierīcē zaudē kadrus (%s): tās vietā tiek atskaņota zemāka. Izvēlieties to vēlreiz, lai to paturētu.</string>
     <string name="msg_server_unreachable">Video serveris nav sasniedzams: %s. Pats YouTube atbild, tāpēc to var bloķēt jūsu tīkls, starpniekserveris vai VPN. Mēģina vēlreiz…</string>
     <string name="msg_attestation_wall">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Mēģiniet vēlāk vēlreiz.</string>
@@ -469,10 +474,15 @@
     <string name="key_tester_while_playing">%s, kamēr video tiek atskaņots ar paslēptām vadīklām</string>
     <string name="key_tester_unknown">Ierīce šim taustiņam nedod nosaukumu: lietotnes to saņem kā nezināmu taustiņu</string>
     <string name="key_tester_unknown_remapping">Neviena taustiņu pārkartēšana to nevar izmantot</string>
+    <string name="key_tester_read_as">pēc skenēšanas koda nolasīts kā %s</string>
     <string name="key_action_volume_up">Skaļāk</string>
     <string name="key_action_volume_down">Klusāk</string>
     <string name="key_action_speed_up">Ātrāk</string>
     <string name="key_action_speed_down">Lēnāk</string>
+    <string name="key_action_format_up">Video formāts uz augšu</string>
+    <string name="key_action_format_down">Video formāts uz leju</string>
+    <string name="video_format_none_higher">Augstāka %s formāta nav</string>
+    <string name="video_format_none_lower">Zemāka %s formāta nav</string>
     <string name="key_trace">Rādīt taustiņu nospiešanu</string>
     <string name="key_trace_desc">Līdz lietotnes restartēšanai katra ekrāna augšā redzami pēdējie nospiestie taustiņi un ko lietotne ar tiem izdarīja</string>
     <string name="key_trace_waiting">Taustiņu nospiešana parādās šeit</string>
@@ -609,7 +619,7 @@
     <string name="quick_toggle_watch_later">Paslēpt video no Skatīties vēlāk</string>
     <string name="quick_toggle_watch_later_on">Video no Skatīties vēlāk tiek slēpti</string>
     <string name="quick_toggle_watch_later_off">Video no Skatīties vēlāk tiek atzīmēti</string>
-    <string name="quick_toggle_ai">Paslēpt MI video (AiSList)</string>
+    <string name="quick_toggle_ai">Paslēpt MI video</string>
     <string name="quick_toggle_ai_on">MI video tiek slēpti</string>
     <string name="quick_toggle_ai_off">MI video tiek atzīmēti</string>
     <string name="quick_toggle_streamed">Paslēpt straumētos un tiešraides video</string>
@@ -734,6 +744,8 @@
     <string name="finish_on_disconnect">Aizvērt lietotni pēc tālruņa/planšetdatora atvienošanas</string>
     <string name="update_error">Atjaunināšanas kļūda</string>
     <string name="update_try_again_later">mēģiniet vēlreiz vēlāk</string>
+    <string name="update_not_enough_space">Atjauninājumam trūkst vietas: brīvi %1$s, vajag aptuveni %2$s. Atbrīvojiet vietu un mēģiniet vēlreiz.</string>
+    <string name="update_downloading">Lejupielādē atjauninājumu…</string>
     <string name="hide_shorts_from_search">Paslēpt Shorts no meklēšanas rezultātiem</string>
     <string name="hide_shorts_history">Paslēpt Shorts vēsturi</string>
     <string name="hide_shorts_from_sports">Paslēpt Shorts sadaļā Sports</string>
@@ -1012,6 +1024,10 @@
     <string name="aislist_report_as_account_name_desc">Katrā ziņojumā ir pierakstītā konta nosaukums, ko AiSList var rādīt savā publiskajā līderu sarakstā. Anonīmi, ja neesat pierakstījies.</string>
     <string name="aislist_block_on_report">Bloķēt kanālu, ziņojot</string>
     <string name="aislist_block_on_report_desc">Tiklīdz AiSList pieņem ziņojumu, tāpat kā Bloķēt kanālu</string>
+    <string name="ai_filtering">MI filtrēšana</string>
+    <string name="youtube_ai_label">YouTube MI iezīme</string>
+    <string name="youtube_ai_label_desc">Paslēpj vai atzīmē videoklipus, kurus YouTube iezīmē kā veidotus ar MI. Katrs video tiek pārbaudīts pirms rādīšanas.</string>
+    <string name="ai_label_notification">YouTube MI iezīmes īss paziņojums atskaņotājā</string>
     <string name="mute_censored_words">Izslēgt skaņu cenzētiem vārdiem</string>
     <string name="mute_censored_words_desc">Izslēdz skaņu vārdiem, ko YouTube automātiskie subtitri rāda kā [ __ ], ar ieslēgtiem vai izslēgtiem subtitriem. Tikai video ar automātiskiem subtitriem.</string>
     <string name="subtitle_sentences">Pa vienam teikumam</string>
@@ -1122,7 +1138,7 @@
     <string name="autogenerated">automātiski ģenerēts</string>
     <string name="player_auto_volume">Automātiska skaļuma regulēšana</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Sinhronizēt fokusu starp atskaņotāja pogu rindām</string>
+    <string name="player_global_focus">Sinhronizēt fokusu starp atskaņotāja pogu rindām (tikai klasiskais atskaņotājs)</string>
     <string name="auto_history">Automātiski (izmantot konta iestatījumus)</string>
     <string name="remember_position_subscriptions">Atcerēties pēdējo skatīto pozīciju Abonementos</string>
     <string name="remember_position_pinned">Atcerēties pēdējo skatīto pozīciju piespraustajos atskaņošanas sarakstos</string>
@@ -1180,6 +1196,7 @@
     <string name="hide_opened_videos_desc">Jebkurš video ar progresu, lai cik mazu, plūsmās. Ne meklēšanā, kanālos, sadaļās Vēsture, Skatīties vēlāk, Atskaņošanas saraksti vai Mani video.</string>
     <string name="hide_unwanted_content">Paslēpt saturu</string>
     <string name="hide_watched_from_home">Paslēpt skatītos video no sākuma</string>
+    <string name="remote_control_dial">Rādīt YouTube pārraides sarakstā (DIAL)</string>
     <string name="remote_control_permission">Tālvadībai fonā nepieciešama pārklājuma atļauja</string>
     <string name="login_from_browser">Pierakstīties no pārlūka</string>
     <string name="disable_remote_history">Atspējot vēsturi, izmantojot tālvadību</string>
@@ -1459,6 +1476,7 @@
     <string name="card_desc_hide_content">Paslēpj Shorts, miksus un skatītos, gaidāmos, dublētos, vecos vai atslēgvārdiem atbilstošos videoklipus</string>
     <string name="card_desc_sponsorblock">Izlaiž sponsorus, ievadus, pašreklāmu un citas videoklipu daļas, ko atzīmējusi kopiena</string>
     <string name="card_desc_aislist">Paslēpj vai atzīmē videoklipus no kanāliem, kurus kopienas saraksts norāda kā MI ģenerēta satura publicētājus</string>
+    <string name="card_desc_ai_filtering">Paslēpj vai atzīmē MI video: no kanāliem, kurus norāda kopienas saraksts, un tos, kurus YouTube iezīmē kā veidotus ar MI</string>
     <string name="card_desc_auto_frame_rate">Pārslēdz televizora atsvaidzes intensitāti atbilstoši videoklipam, lai ātras kameras kustības neraustītos</string>
     <string name="card_desc_network_engine">Izvēlas tīkla bibliotēku, kas ielādē videoklipus. Izmēģiniet citu, ja videoklipi buferējas vai neielādējas.</string>
     <string name="card_desc_client_order">Secība, kādā lietotne izmēģina YouTube klientus, lai iegūtu videoklipa straumes, līdz kāds to atskaņo</string>

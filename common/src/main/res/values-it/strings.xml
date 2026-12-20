@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Ordinamento sezioni dei canali</string>
     <string name="sorting_by_new_content">Nuovo contenuto</string>
     <string name="sorting_alphabetically">In ordine alfabetico</string>
-    <string name="sorting_last_viewed">Ultimo visto</string>
+    <string name="sorting_most_relevant">Più pertinenti</string>
     <string name="add_to_playlist_sorting">Ordinamento di Aggiungi/Rimuovi dalla playlist</string>
     <string name="playlists_section_sorting">Ordinamento sezione playlist</string>
     <string name="sorting_last_edited">Ultima modifica (come su YouTube)</string>
@@ -214,6 +214,7 @@
     <string name="msg_applying">Applicazione di %s…</string>
     <string name="msg_done">Fatto</string>
     <string name="msg_live_no_media">%s non ha nulla da riprodurre per questa diretta. Provo un altro client…</string>
+    <string name="msg_live_head_switch">Il server della diretta non ha risposto: %s. Provo un altro client…</string>
     <string name="msg_live_head_wait">La diretta non sta inviando video in questo momento. In attesa…</string>
     <string name="msg_live_no_rewind">Questa diretta non può essere riavvolta</string>
     <string name="msg_subtitles_original_for_video">I sottotitoli tradotti non sono stati caricati, quindi per questo video sono mostrati quelli originali.</string>
@@ -262,6 +263,8 @@
     <string name="submit_data_on_startup_desc">All\'avvio dell\'app, invia i dati in background se dall\'ultimo invio sono stati registrati errori del lettore</string>
     <string name="start_graph">Mostra gli avvii dei video</string>
     <string name="start_graph_desc">Il pulsante bug nel lettore mostra un grafico di come è stato speso il tempo durante l\'avvio del video</string>
+    <string name="super_logging">Super registrazione</string>
+    <string name="super_logging_desc">Ogni 2 secondi registra cosa fa l\'app e quanta memoria usa, così i dati mostrano gli ultimi secondi prima che l\'app si chiuda da sola. Un po\' più di lavoro per il dispositivo</string>
     <string name="start_graph_title">%1$d ms per avviare · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms e ancora non in riproduzione · %2$s</string>
     <string name="start_graph_title_never">Non in riproduzione dopo %1$d ms · %2$s</string>
@@ -373,10 +376,12 @@
     <string name="msg_player_error">Si è verificato un errore del lettore %s. Riavvio della riproduzione…</string>
     <string name="msg_device_refuses_audio">Il dispositivo si rifiuta di riprodurre l\'audio. Riavvia il dispositivo per risolvere.</string>
     <string name="msg_attestation_sign_in">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Accedi per riprodurlo.</string>
+    <string name="msg_protected_media">Questo video è protetto da DRM e non può essere riprodotto in questa app.</string>
     <string name="msg_refused_on_every_client">YouTube ha rifiutato questo video su tutti i client provati: %s. Riprova più tardi.</string>
     <string name="msg_servers_unreachable">I server di questo video non sono raggiungibili da questa rete in questo momento. Nuovo tentativo…</string>
     <string name="msg_too_slow_for_format">La connessione (%s) è troppo lenta per la qualità scelta. Scegline una più bassa per riprodurlo.</string>
     <string name="msg_too_slow_for_minimum">La connessione (%1$s) è troppo lenta per la risoluzione minima (%2$s). Abbassala nelle impostazioni video del lettore per riprodurre questo video.</string>
+    <string name="msg_drops_at_minimum">%1$s a %2$s perde fotogrammi su questo dispositivo. %3$s verrebbe riprodotto in modo fluido, ma è sotto la risoluzione minima (%4$s): abbassala nelle impostazioni video del lettore o abbassa la velocità.</string>
     <string name="msg_drops_at_pick">La qualità scelta perde fotogrammi su questo dispositivo (%s): ne viene riprodotta una inferiore. Sceglila di nuovo per mantenerla.</string>
     <string name="msg_server_unreachable">Il server del video non è raggiungibile: %s. YouTube stesso risponde, quindi la tua rete, un proxy o una VPN potrebbero bloccarlo. Nuovo tentativo…</string>
     <string name="msg_attestation_wall">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Riprova più tardi.</string>
@@ -467,10 +472,15 @@
     <string name="key_tester_while_playing">%s, mentre un video è in riproduzione con i controlli nascosti</string>
     <string name="key_tester_unknown">Il dispositivo non dà un nome a questo tasto: le app lo ricevono come tasto sconosciuto</string>
     <string name="key_tester_unknown_remapping">Nessuna rimappatura dei tasti può usarlo</string>
+    <string name="key_tester_read_as">letto come %s dal suo codice di scansione</string>
     <string name="key_action_volume_up">Volume su</string>
     <string name="key_action_volume_down">Volume giù</string>
     <string name="key_action_speed_up">Più veloce</string>
     <string name="key_action_speed_down">Più lento</string>
+    <string name="key_action_format_up">Formato video superiore</string>
+    <string name="key_action_format_down">Formato video inferiore</string>
+    <string name="video_format_none_higher">Nessun formato %s superiore</string>
+    <string name="video_format_none_lower">Nessun formato %s inferiore</string>
     <string name="key_trace">Mostra i tasti premuti</string>
     <string name="key_trace_desc">Finché l\'app non si riavvia, in cima a ogni schermata compaiono gli ultimi tasti premuti e cosa ne ha fatto l\'app</string>
     <string name="key_trace_waiting">I tasti premuti compaiono qui</string>
@@ -607,7 +617,7 @@
     <string name="quick_toggle_watch_later">Nascondi i video di Guarda più tardi</string>
     <string name="quick_toggle_watch_later_on">Video di Guarda più tardi nascosti</string>
     <string name="quick_toggle_watch_later_off">Video di Guarda più tardi contrassegnati</string>
-    <string name="quick_toggle_ai">Nascondi i video IA (AiSList)</string>
+    <string name="quick_toggle_ai">Nascondi i video IA</string>
     <string name="quick_toggle_ai_on">Video IA nascosti</string>
     <string name="quick_toggle_ai_off">Video IA contrassegnati</string>
     <string name="quick_toggle_streamed">Nascondi i video trasmessi e in diretta</string>
@@ -731,6 +741,8 @@
     <string name="finish_on_disconnect">Chiudi l\'app dopo aver scollegato il telefono/tablet</string>
     <string name="update_error">Errore di aggiornamento</string>
     <string name="update_try_again_later">riprova più tardi</string>
+    <string name="update_not_enough_space">Spazio insufficiente per l\'aggiornamento: %1$s liberi, servono circa %2$s. Libera spazio e riprova.</string>
+    <string name="update_downloading">Download dell\'aggiornamento in corso…</string>
     <string name="hide_shorts_from_search">Nascondi i video brevi dal risultato della ricerca</string>
     <string name="hide_shorts_history">Nascondi la cronologia dei video brevi</string>
     <string name="hide_shorts_from_sports">Nascondi i video brevi da Sport</string>
@@ -1057,7 +1069,7 @@
     <string name="autogenerated">generato automaticamente</string>
     <string name="player_auto_volume">Regolazione automatica del volume</string>
     <string name="header_shorts">Video brevi</string>
-    <string name="player_global_focus">Sincronizza lo stato attivo tra le file dei pulsanti del lettore</string>
+    <string name="player_global_focus">Sincronizza lo stato attivo tra le file dei pulsanti del lettore (solo lettore classico)</string>
     <string name="auto_history">Automatico (usa impostazioni dell\'account)</string>
     <string name="remember_position_subscriptions">Ricorda l\'ultima posizione visualizzata nelle Iscrizioni</string>
     <string name="remember_position_pinned">Ricorda l\'ultima posizione visualizzata nelle playlist appuntate</string>
@@ -1115,6 +1127,7 @@
     <string name="hide_opened_videos_desc">Qualsiasi video con un avanzamento, anche minimo, nei feed. Non nella ricerca, nei canali, Cronologia, Guarda più tardi, Playlist o I miei video.</string>
     <string name="hide_unwanted_content">Nascondi il contenuto</string>
     <string name="hide_watched_from_home">Nascondi i video già visti dalla Home</string>
+    <string name="remote_control_dial">Mostra nell\'elenco di trasmissione di YouTube (DIAL)</string>
     <string name="remote_control_permission">Il controllo remoto in background richiede l\'autorizzazione alla sovrapposizione</string>
     <string name="login_from_browser">Accedi dal browser</string>
     <string name="disable_remote_history">Disabilita la Cronologia quando si usa il controllo remoto</string>
@@ -1408,6 +1421,10 @@
     <string name="aislist_report_as_account_name_desc">Ogni segnalazione riporta il nome dell\'account con accesso, che AiSList può mostrare nella sua classifica pubblica. Anonimo se non hai effettuato l\'accesso.</string>
     <string name="aislist_block_on_report">Blocca il canale quando lo segnali</string>
     <string name="aislist_block_on_report_desc">Appena AiSList accetta la segnalazione, come fa \"Blocca il canale\"</string>
+    <string name="ai_filtering">Filtro IA</string>
+    <string name="youtube_ai_label">Etichetta IA di YouTube</string>
+    <string name="youtube_ai_label_desc">Nasconde o contrassegna i video che YouTube etichetta come creati con l\'IA. Ogni video viene verificato prima di essere mostrato.</string>
+    <string name="ai_label_notification">Toast dell\'etichetta IA di YouTube nel lettore</string>
     <string name="mute_censored_words">Silenzia le parole censurate</string>
     <string name="mute_censored_words_desc">Silenzia le parole che i sottotitoli automatici di YouTube mostrano come [ __ ], con i sottotitoli attivi o no. Solo sui video con sottotitoli automatici.</string>
     <string name="subtitle_sentences">Una frase alla volta</string>
@@ -1439,6 +1456,7 @@
     <string name="card_desc_hide_content">Nasconde i video brevi, i mix e i video già visti, in arrivo, duplicati, vecchi o corrispondenti a parole chiave</string>
     <string name="card_desc_sponsorblock">Salta sponsor, intro, autopromozione e altre parti dei video che la community ha segnalato</string>
     <string name="card_desc_aislist">Nasconde o contrassegna i video dei canali che un elenco della community segnala come autori di contenuti generati dall\'IA</string>
+    <string name="card_desc_ai_filtering">Nasconde o contrassegna i video IA: quelli dei canali segnalati da un elenco della community e quelli che YouTube etichetta come creati con l\'IA</string>
     <string name="card_desc_auto_frame_rate">Cambia la frequenza di aggiornamento del televisore in base al video, così i movimenti rapidi della telecamera non scattano</string>
     <string name="card_desc_network_engine">Sceglie la libreria di rete che carica i video. Provane un\'altra se i video vanno in buffering o non si caricano.</string>
     <string name="card_desc_client_order">L\'ordine in cui l\'app prova i client di YouTube per ottenere gli stream di un video, finché uno non lo riproduce</string>

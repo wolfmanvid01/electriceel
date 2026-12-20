@@ -145,7 +145,7 @@
   <string name="channels_section_sorting">فرز قسم القنوات</string>
   <string name="sorting_by_new_content">محتوى جديد</string>
   <string name="sorting_alphabetically">أبجديًا</string>
-  <string name="sorting_last_viewed">أخر ماتم مشاهدته</string>
+  <string name="sorting_most_relevant">الأكثر صلة</string>
   <string name="add_to_playlist_sorting">فرز إضافة/إزالة من قائمة التشغيل</string>
   <string name="playlists_section_sorting">فرز قسم قوائم التشغيل</string>
   <string name="sorting_last_edited">آخر تعديل (كما في YouTube)</string>
@@ -201,6 +201,7 @@
   <string name="msg_applying">جارٍ تطبيق %s</string>
   <string name="msg_done">تم</string>
   <string name="msg_live_no_media">لا يملك %s ما يشغّل به هذا البث المباشر. جارٍ تجربة عميل آخر…</string>
+  <string name="msg_live_head_switch">لم يستجب خادم البث المباشر: %s. جارٍ تجربة عميل آخر…</string>
   <string name="msg_live_head_wait">البث المباشر لا يرسل فيديو الآن. جارٍ الانتظار…</string>
   <string name="msg_live_no_rewind">لا يمكن إرجاع هذا البث المباشر للخلف</string>
   <string name="msg_subtitles_original_for_video">لم يتم تحميل الترجمة المترجمة، لذا تُعرض الترجمة الأصلية لهذا الفيديو.</string>
@@ -253,6 +254,8 @@
   <string name="submit_data_on_startup_desc">عند بدء التطبيق، يرسل البيانات في الخلفية إذا سُجّلت أعطال في المشغل منذ آخر إرسال</string>
   <string name="start_graph">عرض بدء تشغيل الفيديو</string>
   <string name="start_graph_desc">يعرض زر الأخطاء في المشغل رسمًا بيانيًا لأين ذهب الوقت أثناء بدء الفيديو</string>
+  <string name="super_logging">التسجيل الفائق</string>
+  <string name="super_logging_desc">يسجّل ما يفعله التطبيق والذاكرة التي يستخدمها كل ثانيتين، لتُظهر البيانات آخر الثواني قبل أن يُغلق التطبيق من تلقاء نفسه. يزيد العمل على الجهاز قليلًا</string>
   <string name="start_graph_title">%1$d م.ث حتى البدء · %2$s</string>
   <string name="start_graph_title_waiting">%1$d م.ث ولم يبدأ التشغيل بعد · %2$s</string>
   <string name="start_graph_title_never">لم يبدأ التشغيل بعد %1$d م.ث · %2$s</string>
@@ -366,10 +369,12 @@
   <string name="msg_player_error">حدث خطأ في المشغل %s. جارٍ إعادة التشغيل…</string>
   <string name="msg_device_refuses_audio">الجهاز يرفض تشغيل الصوت. أعد تشغيل الجهاز لإصلاح ذلك.</string>
   <string name="msg_attestation_sign_in">أوقف YouTube هذا الفيديو على كل العملاء للتحقق من أنك لست روبوتًا. سجّل الدخول لتشغيله.</string>
+  <string name="msg_protected_media">هذا الفيديو محمي بتقنية DRM ولا يمكن تشغيله في هذا التطبيق.</string>
   <string name="msg_refused_on_every_client">رفض YouTube هذا الفيديو على كل العملاء الذين تمت تجربتهم: %s. حاول مرة أخرى لاحقًا.</string>
   <string name="msg_servers_unreachable">لا يمكن الوصول إلى خوادم هذا الفيديو من هذه الشبكة الآن. جارٍ إعادة المحاولة…</string>
   <string name="msg_too_slow_for_format">الاتصال (%s) بطيء جدًا للجودة المختارة. اختر جودة أقل لتشغيله.</string>
   <string name="msg_too_slow_for_minimum">الاتصال (%1$s) بطيء جدًا للحد الأدنى للدقة (%2$s). اخفضه في إعدادات الفيديو في المشغل لتشغيل هذا الفيديو.</string>
+  <string name="msg_drops_at_minimum">%1$s بسرعة %2$s يُسقط إطارات على هذا الجهاز. سيُعرض %3$s بسلاسة، لكنه أقل من الحد الأدنى للدقة (%4$s): اخفضه في إعدادات الفيديو في المشغل، أو اخفض السرعة.</string>
   <string name="msg_drops_at_pick">الجودة المختارة تُسقط إطارات على هذا الجهاز (%s): تُشغَّل جودة أقل بدلًا منها. اخترها مرة أخرى للإبقاء عليها.</string>
   <string name="msg_server_unreachable">لا يمكن الوصول إلى خادم الفيديو: %s. يوتيوب نفسه يستجيب، لذا قد تحجبه شبكتك أو وكيل أو VPN. تجري المحاولة مجددًا…</string>
   <string name="msg_attestation_wall">أوقف YouTube هذا الفيديو على كل العملاء للتحقق من أنك لست روبوتًا. حاول مرة أخرى لاحقًا.</string>
@@ -449,10 +454,15 @@
   <string name="key_tester_while_playing">%s، أثناء تشغيل فيديو وعناصر التحكم مخفية</string>
   <string name="key_tester_unknown">لا يعطي جهازك هذا الزر اسمًا: تستلمه التطبيقات كزر غير معروف</string>
   <string name="key_tester_unknown_remapping">لا يمكن لأي إعادة ترتيب للأزرار استخدامه</string>
+  <string name="key_tester_read_as">يُقرأ كـ %s من رمز المسح</string>
   <string name="key_action_volume_up">رفع الصوت</string>
   <string name="key_action_volume_down">خفض الصوت</string>
   <string name="key_action_speed_up">أسرع</string>
   <string name="key_action_speed_down">أبطأ</string>
+  <string name="key_action_format_up">جودة فيديو أعلى</string>
+  <string name="key_action_format_down">جودة فيديو أدنى</string>
+  <string name="video_format_none_higher">لا توجد صيغة %s أعلى</string>
+  <string name="video_format_none_lower">لا توجد صيغة %s أدنى</string>
   <string name="key_trace">إظهار ضغطات الأزرار</string>
   <string name="key_trace_desc">حتى إعادة تشغيل التطبيق، يعرض أعلى كل شاشة آخر الأزرار التي ضغطتها وما فعله التطبيق بها</string>
   <string name="key_trace_waiting">تظهر ضغطات الأزرار هنا</string>
@@ -578,7 +588,7 @@
   <string name="quick_toggle_watch_later">إخفاء فيديوهات المشاهدة لاحقًا</string>
   <string name="quick_toggle_watch_later_on">جارٍ إخفاء فيديوهات المشاهدة لاحقًا</string>
   <string name="quick_toggle_watch_later_off">جارٍ تمييز فيديوهات المشاهدة لاحقًا</string>
-  <string name="quick_toggle_ai">إخفاء فيديوهات الذكاء الاصطناعي (AiSList)</string>
+  <string name="quick_toggle_ai">إخفاء فيديوهات الذكاء الاصطناعي</string>
   <string name="quick_toggle_ai_on">جارٍ إخفاء فيديوهات الذكاء الاصطناعي</string>
   <string name="quick_toggle_ai_off">جارٍ تمييز فيديوهات الذكاء الاصطناعي</string>
   <string name="quick_toggle_streamed">إخفاء الفيديوهات المبثوثة والمباشرة</string>
@@ -706,6 +716,8 @@
   <string name="finish_on_disconnect">أغلق التطبيق بعد فصل الجوّال/الجهاز اللوحي</string>
   <string name="update_error">خطأ في التحديث</string>
   <string name="update_try_again_later">حاول مرة أخرى لاحقًا</string>
+  <string name="update_not_enough_space">لا توجد مساحة كافية للتحديث: %1$s متاحة، والمطلوب نحو %2$s. أفرغ بعض المساحة وحاول مرة أخرى.</string>
+  <string name="update_downloading">جارٍ تنزيل التحديث…</string>
   <string name="disable_screensaver">تعطيل شاشة التوقف</string>
   <string name="player_ok_button_behavior">وظيفة زر OK</string>
   <string name="content_block_notify_toast">الإشعار</string>
@@ -1035,7 +1047,7 @@
   <string name="autogenerated">يتم إنشاؤها تلقائيًا</string>
   <string name="player_auto_volume">تعديل مستوى الصوت تلقائيًا</string>
   <string name="header_shorts">Shorts</string>
-  <string name="player_global_focus">مزامنة التركيز بين صفوف أزرار المشغل</string>
+  <string name="player_global_focus">مزامنة التركيز بين صفوف أزرار المشغل (مشغل كلاسيكي فقط)</string>
   <string name="auto_history">تلقائي (استخدام إعدادات الحساب)</string>
   <string name="remember_position_subscriptions">تذكر آخر موضع تم عرضه في الاشتراكات</string>
   <string name="msg_player_unknown_error">خطأ غير معروف</string>
@@ -1092,6 +1104,7 @@
   <string name="hide_opened_videos_desc">أي فيديو فيه تقدّم مشاهدة، مهما كان قليلًا، في الخلاصات. ليس في البحث أو القنوات أو السجلّ أو المشاهدة لاحقًا أو قوائم التشغيل أو فيديوهاتي.</string>
   <string name="hide_unwanted_content">إخفاء المحتوى غير المرغوب فيه</string>
   <string name="hide_watched_from_home">إخفاء الفيديوهات التي تمت مشاهدتها من الصفحة الرئيسية</string>
+  <string name="remote_control_dial">عرض في قائمة البث في يوتيوب (DIAL)</string>
   <string name="remote_control_permission">يتطلب التحكم عن بعد في الخلفية إذن السماح بعرض التراكب على التطبيقات الأخرى</string>
   <string name="login_from_browser">تسجيل الدخول من المتصفح</string>
   <string name="disable_remote_history">تعطيل السجلّ عند استخدام التحكم بالهاتف</string>
@@ -1498,6 +1511,10 @@
     <string name="aislist_report_as_account_name_desc">يحمل كل بلاغ اسم الحساب المسجّل الدخول، وقد يعرضه AiSList في لوحة المتصدرين العامة. مجهول عند تسجيل الخروج.</string>
     <string name="aislist_block_on_report">حظر القناة عند الإبلاغ</string>
     <string name="aislist_block_on_report_desc">بمجرد أن يقبل AiSList البلاغ، كما يفعل حظر القناة</string>
+    <string name="ai_filtering">تصفية فيديوهات الذكاء الاصطناعي</string>
+    <string name="youtube_ai_label">تصنيف YouTube للذكاء الاصطناعي</string>
+    <string name="youtube_ai_label_desc">يخفي أو يميّز الفيديوهات التي يصنّفها YouTube بأنها من إنشاء الذكاء الاصطناعي. يُبحث عن كل فيديو قبل عرضه.</string>
+    <string name="ai_label_notification">إشعار منبثق لتصنيف YouTube للذكاء الاصطناعي في المشغل</string>
     <string name="mute_censored_words">كتم الكلمات المحجوبة</string>
     <string name="mute_censored_words_desc">يكتم الكلمات التي تعرضها الترجمة التلقائية في YouTube بالشكل [ __ ]، سواء كانت الترجمة مفعّلة أم لا. فقط في الفيديوهات ذات الترجمة التلقائية.</string>
     <string name="subtitle_sentences">جملة واحدة في كل مرة</string>
@@ -1523,6 +1540,7 @@
     <string name="card_desc_hide_content">يخفي Shorts والمزيجات والفيديوهات التي تمت مشاهدتها أو القادمة أو المكرّرة أو القديمة أو المطابقة لكلمات مفتاحية</string>
     <string name="card_desc_sponsorblock">يتخطى الرعايات والمقدمات والترويج الذاتي وأجزاء أخرى من الفيديوهات حدّدها المجتمع</string>
     <string name="card_desc_aislist">يخفي أو يميّز فيديوهات القنوات التي تصنّفها قائمة مجتمعية بأنها تنشر محتوى مولَّدًا بالذكاء الاصطناعي</string>
+    <string name="card_desc_ai_filtering">يخفي أو يميّز فيديوهات الذكاء الاصطناعي: فيديوهات القنوات التي تصنّفها قائمة مجتمعية، والفيديوهات التي يصنّفها YouTube بأنها من إنشاء الذكاء الاصطناعي</string>
     <string name="card_desc_auto_frame_rate">يغيّر معدل تحديث التلفزيون ليطابق الفيديو، فلا تتقطع حركات الكاميرا السريعة</string>
     <string name="card_desc_network_engine">يختار مكتبة الشبكة التي تحمّل الفيديوهات. جرّب أخرى إذا كانت الفيديوهات تتوقف للتحميل أو لا تعمل.</string>
     <string name="card_desc_client_order">الترتيب الذي يجرّب به التطبيق عملاء YouTube للحصول على بثوث الفيديو، حتى يعمل أحدها</string>

@@ -37,11 +37,13 @@ public class DebuggingData extends DataSaverBase {
     private static final int LAST_APP_EXIT_TS = 6;
     private static final int START_GRAPH = 7;
     private static final int LAST_SUBMITTED_START_TS = 8;
+    private static final int LAST_SUBMITTED_DATA_API_CALL_TS = 9;
+    private static final int SUPER_LOGGING = 10;
     /**
      * This install's history of submissions: never another install's (see #onBackupRestored)
      */
     private static final int[] HISTORY = {LAST_SUBMITTED_FAILURE_TS, LAST_SUBMISSION_ID, LAST_SUBMISSION_TIME, LAST_APP_EXIT_TS,
-            LAST_SUBMITTED_START_TS};
+            LAST_SUBMITTED_START_TS, LAST_SUBMITTED_DATA_API_CALL_TS};
     private static final String KEYS_DELIM = ",";
     private static DebuggingData sInstance;
 
@@ -95,6 +97,18 @@ public class DebuggingData extends DataSaverBase {
     }
 
     /**
+     * Super logging: the app's state and memory are recorded every 2 s, so an exit the next start finds tells its last seconds (see
+     * BlackBox)
+     */
+    public synchronized boolean isSuperLoggingEnabled() {
+        return getBoolean(SUPER_LOGGING, false);
+    }
+
+    public synchronized void setSuperLoggingEnabled(boolean enable) {
+        setBoolean(SUPER_LOGGING, enable);
+    }
+
+    /**
      * The time of the newest player failure submitted, 0 when none was
      */
     public synchronized long getLastSubmittedFailureTs() {
@@ -106,6 +120,17 @@ public class DebuggingData extends DataSaverBase {
      */
     public synchronized long getLastSubmittedStartTs() {
         return Helpers.parseLong(getString(LAST_SUBMITTED_START_TS, null), 0);
+    }
+
+    /**
+     * The time of the newest YouTube Data API request submitted (see DataApiCallLog), 0 when none was
+     */
+    public synchronized long getLastSubmittedDataApiCallTs() {
+        return Helpers.parseLong(getString(LAST_SUBMITTED_DATA_API_CALL_TS, null), 0);
+    }
+
+    public synchronized void setLastSubmittedDataApiCallTs(long ts) {
+        setString(LAST_SUBMITTED_DATA_API_CALL_TS, String.valueOf(ts));
     }
 
     /**

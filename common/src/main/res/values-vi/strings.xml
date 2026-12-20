@@ -137,7 +137,7 @@
   <string name="channels_section_sorting">Sắp xếp kênh</string>
   <string name="sorting_by_new_content">Nội dung mới</string>
   <string name="sorting_alphabetically">Theo bảng chữ cái</string>
-  <string name="sorting_last_viewed">Xem lần cuối</string>
+  <string name="sorting_most_relevant">Liên quan nhất</string>
   <string name="add_to_playlist_sorting">Sắp xếp Thêm vào/Xóa khỏi danh sách phát</string>
   <string name="playlists_section_sorting">Sắp xếp danh sách phát</string>
   <string name="sorting_last_edited">Chỉnh sửa gần nhất (như trên YouTube)</string>
@@ -192,6 +192,7 @@
   <string name="msg_applying">Đang thiết lập %s</string>
   <string name="msg_done">Hoàn thành</string>
   <string name="msg_live_no_media">%s không có gì để phát buổi phát trực tiếp này. Đang thử ứng dụng khách khác…</string>
+  <string name="msg_live_head_switch">Máy chủ của buổi phát trực tiếp không phản hồi: %s. Đang thử ứng dụng khách khác…</string>
   <string name="msg_live_head_wait">Buổi phát trực tiếp hiện không gửi video. Đang chờ…</string>
   <string name="msg_live_no_rewind">Không thể tua lại buổi phát trực tiếp này</string>
   <string name="msg_subtitles_original_for_video">Phụ đề đã dịch không tải được, nên phụ đề gốc được hiển thị cho video này.</string>
@@ -239,6 +240,8 @@
   <string name="submit_data_on_startup_desc">Khi ứng dụng khởi động, gửi dữ liệu ở chế độ nền nếu có lỗi trình phát được ghi lại kể từ lần gửi trước</string>
   <string name="start_graph">Hiện lượt khởi động video</string>
   <string name="start_graph_desc">Nút lỗi trong trình phát hiện biểu đồ thời gian đã dùng vào đâu trong lúc video khởi động</string>
+  <string name="super_logging">Ghi nhật ký siêu chi tiết</string>
+  <string name="super_logging_desc">Cứ 2 giây ghi lại ứng dụng đang làm gì và dùng bao nhiêu bộ nhớ, để dữ liệu cho thấy những giây cuối trước khi ứng dụng tự đóng. Thiết bị phải làm thêm một chút</string>
   <string name="start_graph_title">%1$d ms để bắt đầu · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms và vẫn chưa phát · %2$s</string>
   <string name="start_graph_title_never">Không phát sau %1$d ms · %2$s</string>
@@ -348,10 +351,12 @@
   <string name="msg_player_error">Đã xảy ra lỗi trình phát %s. Bắt đầu phát lại…</string>
   <string name="msg_device_refuses_audio">Thiết bị từ chối phát âm thanh. Khởi động lại thiết bị để khắc phục.</string>
   <string name="msg_attestation_sign_in">YouTube đã dừng video này trên mọi ứng dụng khách để kiểm tra bạn không phải là bot. Hãy đăng nhập để phát.</string>
+  <string name="msg_protected_media">Video này được bảo vệ bằng DRM và không thể phát trong ứng dụng này.</string>
   <string name="msg_refused_on_every_client">YouTube đã từ chối video này trên mọi ứng dụng khách đã thử: %s. Hãy thử lại sau.</string>
   <string name="msg_servers_unreachable">Hiện không thể kết nối tới máy chủ của video này từ mạng này. Đang thử lại…</string>
   <string name="msg_too_slow_for_format">Kết nối (%s) quá chậm cho chất lượng đã chọn. Hãy chọn mức thấp hơn để phát.</string>
   <string name="msg_too_slow_for_minimum">Kết nối (%1$s) quá chậm cho độ phân giải tối thiểu (%2$s). Hãy hạ mức này trong cài đặt video của trình phát để phát video này.</string>
+  <string name="msg_drops_at_minimum">%1$s ở tốc độ %2$s bị rớt khung hình trên thiết bị này. %3$s sẽ phát mượt mà, nhưng thấp hơn độ phân giải tối thiểu (%4$s): hãy hạ mức này trong cài đặt video của trình phát, hoặc giảm tốc độ.</string>
   <string name="msg_drops_at_pick">Chất lượng đã chọn bị rớt khung hình trên thiết bị này (%s): chất lượng thấp hơn được phát thay thế. Chọn lại để giữ nó.</string>
   <string name="msg_server_unreachable">Không thể kết nối tới máy chủ video: %s. Bản thân YouTube vẫn phản hồi, nên mạng của bạn, proxy hoặc VPN có thể đang chặn nó. Đang thử lại…</string>
   <string name="msg_attestation_wall">YouTube đã dừng video này trên mọi ứng dụng khách để kiểm tra bạn không phải là bot. Hãy thử lại sau.</string>
@@ -426,10 +431,15 @@
   <string name="key_tester_while_playing">%s, khi video đang phát với các nút điều khiển bị ẩn</string>
   <string name="key_tester_unknown">Thiết bị không đặt tên cho phím này: ứng dụng nhận nó là phím không xác định</string>
   <string name="key_tester_unknown_remapping">Không thay đổi nút nào có thể dùng nó</string>
+  <string name="key_tester_read_as">được đọc là %s từ mã quét</string>
   <string name="key_action_volume_up">Tăng âm lượng</string>
   <string name="key_action_volume_down">Giảm âm lượng</string>
   <string name="key_action_speed_up">Nhanh hơn</string>
   <string name="key_action_speed_down">Chậm hơn</string>
+  <string name="key_action_format_up">Định dạng video cao hơn</string>
+  <string name="key_action_format_down">Định dạng video thấp hơn</string>
+  <string name="video_format_none_higher">Không có định dạng %s cao hơn</string>
+  <string name="video_format_none_lower">Không có định dạng %s thấp hơn</string>
   <string name="key_trace">Hiện các lần nhấn phím</string>
   <string name="key_trace_desc">Cho đến khi ứng dụng khởi động lại, phía trên mỗi màn hình hiện các phím bạn vừa nhấn và ứng dụng đã làm gì với chúng</string>
   <string name="key_trace_waiting">Các lần nhấn phím hiện ở đây</string>
@@ -582,7 +592,7 @@
   <string name="quick_toggle_watch_later">Ẩn video trong Xem sau</string>
   <string name="quick_toggle_watch_later_on">Đang ẩn video trong Xem sau</string>
   <string name="quick_toggle_watch_later_off">Đang đánh dấu video trong Xem sau</string>
-  <string name="quick_toggle_ai">Ẩn video AI (AiSList)</string>
+  <string name="quick_toggle_ai">Ẩn video AI</string>
   <string name="quick_toggle_ai_on">Đang ẩn video AI</string>
   <string name="quick_toggle_ai_off">Đang đánh dấu video AI</string>
   <string name="quick_toggle_streamed">Ẩn video đã phát trực tiếp và đang trực tiếp</string>
@@ -704,6 +714,8 @@
   <string name="data_api_key_fails">Khóa YouTube Data API không hoạt động: %s</string>
   <string name="update_error">Lỗi cập nhật</string>
   <string name="update_try_again_later">hãy thử lại sau</string>
+  <string name="update_not_enough_space">Không đủ dung lượng để cập nhật: còn trống %1$s, cần khoảng %2$s. Giải phóng dung lượng rồi thử lại.</string>
+  <string name="update_downloading">Đang tải bản cập nhật…</string>
   <string name="disable_screensaver">Tắt màn hình chờ</string>
   <string name="description_not_found">Không tìm thấy mô tả</string>
   <string name="finish_on_disconnect">Đóng ứng dụng sau khi ngắt kết nối điện thoại/máy tính bảng</string>
@@ -1025,7 +1037,7 @@
   <string name="screensaver_timout">Thời gian chờ đến màn hình chờ</string>
   <string name="screensaver_dimming">Độ làm mờ màn hình chờ</string>
   <string name="autogenerated">Được tạo tự động</string>
-  <string name="player_global_focus">Điều hướng mượt mà giữa các hàng nút của trình phát</string>
+  <string name="player_global_focus">Điều hướng mượt mà giữa các hàng nút của trình phát (chỉ trình phát cổ điển)</string>
   <string name="auto_history">Tự động (sử dụng cài đặt của tài khoản)</string>
   <string name="remember_position_subscriptions">Ghi nhớ vị trí xem cuối cùng trong mục Kênh đăng ký</string>
   <string name="remember_position_pinned">Ghi nhớ vị trí xem cuối cùng trong danh sách phát được ghim</string>
@@ -1145,6 +1157,7 @@
   <string name="amazon_frame_drop_fix">Sửa lỗi giảm khung hình #2</string>
   <string name="amazon_frame_drop_fix_desc">Dành cho các thiết bị Amazon Stick. Cũng có thể hoạt động ở một số thiết bị khác.</string>
   <string name="header_shorts">Shorts</string>
+  <string name="remote_control_dial">Hiển thị trong danh sách truyền của YouTube (DIAL)</string>
   <string name="remote_control_permission">Điều khiển trong nền yêu cầu quyền Vẽ trên ứng dụng khác</string>
   <string name="keyboard_fix">Ngăn việc nút OK vô tình mở bàn phím (G20s và các thiết bị khác)</string>
   <string name="auto_frame_rate_desc">Tùy chọn này loại bỏ hiện tượng giật hình trong các cảnh có chuyển động nhanh, ví dụ như ở các video phát trực tiếp về thể thao</string>
@@ -1387,6 +1400,10 @@
     <string name="aislist_report_as_account_name_desc">Mỗi báo cáo kèm tên của tài khoản đã đăng nhập, AiSList có thể hiển thị tên này trên bảng xếp hạng công khai. Ẩn danh khi đã đăng xuất.</string>
     <string name="aislist_block_on_report">Chặn kênh khi báo cáo</string>
     <string name="aislist_block_on_report_desc">Ngay khi AiSList nhận báo cáo, như Chặn kênh vẫn làm</string>
+    <string name="ai_filtering">Lọc AI</string>
+    <string name="youtube_ai_label">Nhãn AI của YouTube</string>
+    <string name="youtube_ai_label_desc">Ẩn hoặc đánh dấu các video mà YouTube gắn nhãn là được tạo bằng AI. Mỗi video được kiểm tra trước khi hiển thị.</string>
+    <string name="ai_label_notification">Thông báo nhanh về nhãn AI của YouTube trong trình phát</string>
     <string name="mute_censored_words">Tắt tiếng từ bị kiểm duyệt</string>
     <string name="mute_censored_words_desc">Tắt tiếng những từ mà phụ đề tự động của YouTube hiển thị là [ __ ], dù bật hay tắt phụ đề. Chỉ với video có phụ đề tự động.</string>
     <string name="subtitle_sentences">Mỗi lần một câu</string>
@@ -1418,6 +1435,7 @@
     <string name="card_desc_hide_content">Ẩn Shorts, danh sách kết hợp và video đã xem, sắp ra mắt, trùng lặp, cũ hoặc khớp từ khóa</string>
     <string name="card_desc_sponsorblock">Bỏ qua nhà tài trợ, đoạn giới thiệu, tự quảng cáo và các phần khác của video mà cộng đồng đã đánh dấu</string>
     <string name="card_desc_aislist">Ẩn hoặc đánh dấu video từ các kênh mà một danh sách cộng đồng cho là đăng nội dung do AI tạo</string>
+    <string name="card_desc_ai_filtering">Ẩn hoặc đánh dấu video AI: video từ các kênh mà một danh sách cộng đồng chỉ ra, và video mà YouTube gắn nhãn là được tạo bằng AI</string>
     <string name="card_desc_auto_frame_rate">Chuyển tần số quét của TV cho khớp với video để các chuyển động máy quay nhanh không bị giật</string>
     <string name="card_desc_network_engine">Chọn thư viện mạng tải video. Hãy thử thư viện khác nếu video bị tải chậm hoặc không tải được.</string>
     <string name="card_desc_client_order">Thứ tự ứng dụng thử các client của YouTube để lấy luồng của video, cho đến khi một client phát được</string>

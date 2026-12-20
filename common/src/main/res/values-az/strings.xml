@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Kanallar bölməsinin çeşidlənməsi</string>
     <string name="sorting_by_new_content">Yeni məzmun</string>
     <string name="sorting_alphabetically">Əlifba sırası ilə</string>
-    <string name="sorting_last_viewed">Son baxılan</string>
+    <string name="sorting_most_relevant">Ən uyğun</string>
     <string name="add_to_playlist_sorting">Pleylistə əlavə et / sil çeşidlənməsi</string>
     <string name="playlists_section_sorting">Pleylistlər bölməsinin çeşidlənməsi</string>
     <string name="sorting_last_edited">Son redaktə edilən (YouTube-dakı kimi)</string>
@@ -214,6 +214,7 @@
     <string name="msg_applying">%s tətbiq edilir…</string>
     <string name="msg_done">Hazırdır</string>
     <string name="msg_live_no_media">%s bu canlı yayımı oynatmaq üçün heç nə tapmadı. Başqa müştəri yoxlanılır…</string>
+    <string name="msg_live_head_switch">Canlı yayımın serveri cavab vermədi: %s. Başqa müştəri yoxlanılır…</string>
     <string name="msg_live_head_wait">Canlı yayım hazırda video göndərmir. Gözlənilir…</string>
     <string name="msg_live_no_rewind">Bu canlı yayımı geri çəkmək olmur</string>
     <string name="msg_subtitles_original_for_video">Tərcümə olunmuş subtitrlər yüklənmədi, ona görə də bu video üçün orijinallar göstərilir.</string>
@@ -262,6 +263,8 @@
     <string name="submit_data_on_startup_desc">Tətbiq başlayanda, son göndərişdən bəri oynadıcı xətaları qeydə alınıbsa, məlumatları arxa fonda göndərir</string>
     <string name="start_graph">Video başlatmalarını göstər</string>
     <string name="start_graph_desc">Oynadıcıdakı xəta düyməsi video başlayarkən vaxtın hara getdiyini göstərən qrafik açır</string>
+    <string name="super_logging">Super qeydiyyat</string>
+    <string name="super_logging_desc">Hər 2 saniyədən bir tətbiqin nə etdiyini və istifadə etdiyi yaddaşı qeyd edir ki, məlumatlar tətbiq özbaşına bağlanmazdan əvvəlki son saniyələri göstərsin. Cihaza bir az əlavə iş düşür</string>
     <string name="start_graph_title">Başlamağa %1$d ms · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms və hələ oynamır · %2$s</string>
     <string name="start_graph_title_never">%1$d ms sonra da oynamır · %2$s</string>
@@ -373,10 +376,12 @@
     <string name="msg_player_error">Oynadıcı xətası baş verdi %s. Oynatma yenidən başladılır…</string>
     <string name="msg_device_refuses_audio">Cihaz səsi oxutmaqdan imtina edir. Düzəltmək üçün cihazı yenidən başladın.</string>
     <string name="msg_attestation_sign_in">YouTube bot olmadığınızı yoxlamaq üçün bu videonu bütün klientlərdə dayandırdı. Oynatmaq üçün daxil olun.</string>
+    <string name="msg_protected_media">Bu video DRM ilə qorunur və bu tətbiqdə oxudula bilməz.</string>
     <string name="msg_refused_on_every_client">YouTube bu videonu sınanan bütün klientlərdə rədd etdi: %s. Sonra yenidən cəhd edin.</string>
     <string name="msg_servers_unreachable">Bu videonun serverlərinə hazırda bu şəbəkədən çatmaq olmur. Yenidən cəhd edilir…</string>
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilən keyfiyyət üçün çox yavaşdır. Oynatmaq üçün daha aşağısını seçin.</string>
     <string name="msg_too_slow_for_minimum">Bağlantı (%1$s) minimum görüntü imkanı (%2$s) üçün çox yavaşdır. Bu videonu oynatmaq üçün onu oynadıcının video ayarlarında azaldın.</string>
+    <string name="msg_drops_at_minimum">%1$s %2$s sürətlə bu cihazda kadrları atlayır. %3$s rəvan oynayardı, lakin minimum görüntü imkanından (%4$s) aşağıdır: onu oynadıcının video ayarlarında azaldın və ya sürəti azaldın.</string>
     <string name="msg_drops_at_pick">Seçilmiş keyfiyyət bu cihazda kadrlar itirir (%s): əvəzinə daha aşağısı oynadılır. Saxlamaq üçün onu yenidən seçin.</string>
     <string name="msg_server_unreachable">Video serverinə çatmaq mümkün deyil: %s. YouTube özü cavab verir, ona görə də şəbəkəniz, proksi və ya VPN onu bloklaya bilər. Yenidən cəhd edilir…</string>
     <string name="msg_attestation_wall">YouTube bot olmadığınızı yoxlamaq üçün bu videonu bütün klientlərdə dayandırdı. Sonra yenidən cəhd edin.</string>
@@ -467,10 +472,15 @@
     <string name="key_tester_while_playing">%s, video idarəetmələr gizli halda oynayarkən</string>
     <string name="key_tester_unknown">Cihaz bu düyməyə ad vermir: tətbiqlər onu naməlum düymə kimi alır</string>
     <string name="key_tester_unknown_remapping">Heç bir düymə təyinatı ondan istifadə edə bilməz</string>
+    <string name="key_tester_read_as">skan kodundan %s kimi oxunur</string>
     <string name="key_action_volume_up">Səsi artır</string>
     <string name="key_action_volume_down">Səsi azalt</string>
     <string name="key_action_speed_up">Sürətləndir</string>
     <string name="key_action_speed_down">Yavaşlat</string>
+    <string name="key_action_format_up">Video formatı yuxarı</string>
+    <string name="key_action_format_down">Video formatı aşağı</string>
+    <string name="video_format_none_higher">Daha yüksək %s formatı yoxdur</string>
+    <string name="video_format_none_lower">Daha aşağı %s formatı yoxdur</string>
     <string name="key_trace">Düymə basışlarını göstər</string>
     <string name="key_trace_desc">Tətbiq yenidən başlayana qədər hər ekranın yuxarısında son basdığınız düymələr və tətbiqin onlarla nə etdiyi göstərilir</string>
     <string name="key_trace_waiting">Düymə basışları burada görünür</string>
@@ -607,7 +617,7 @@
     <string name="quick_toggle_watch_later">Sonra izlə videolarını gizlət</string>
     <string name="quick_toggle_watch_later_on">Sonra izlə videoları gizlədilir</string>
     <string name="quick_toggle_watch_later_off">Sonra izlə videoları işarələnir</string>
-    <string name="quick_toggle_ai">Sİ videolarını gizlət (AiSList)</string>
+    <string name="quick_toggle_ai">Sİ videolarını gizlət</string>
     <string name="quick_toggle_ai_on">Sİ videoları gizlədilir</string>
     <string name="quick_toggle_ai_off">Sİ videoları işarələnir</string>
     <string name="quick_toggle_streamed">Yayımlanmış və canlı videoları gizlət</string>
@@ -731,6 +741,8 @@
     <string name="finish_on_disconnect">Telefonun/planşetin bağlantısı kəsildikdən sonra tətbiqi bağla</string>
     <string name="update_error">Yeniləmə xətası</string>
     <string name="update_try_again_later">sonra yenidən cəhd edin</string>
+    <string name="update_not_enough_space">Yeniləmə üçün yaddaş çatmır: %1$s boşdur, təxminən %2$s lazımdır. Yer boşaldın və yenidən cəhd edin.</string>
+    <string name="update_downloading">Yeniləmə endirilir…</string>
     <string name="hide_shorts_from_search">Axtarış nəticələrindən Shortsları gizlət</string>
     <string name="hide_shorts_history">Shorts tarixçəsini gizlət</string>
     <string name="hide_shorts_from_sports">Shorts-ları İdman bölməsindən gizlət</string>
@@ -1057,7 +1069,7 @@
     <string name="autogenerated">avtomatik yaradılıb</string>
     <string name="player_auto_volume">Avtomatik səs tənzimlənməsi</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Oynadıcı düymə sətirləri arasında fokus sinxronizasiyası</string>
+    <string name="player_global_focus">Oynadıcı düymə sətirləri arasında fokus sinxronizasiyası (yalnız klassik oynadıcı)</string>
     <string name="auto_history">Avtomatik (hesab tənzimləmələrindən istifadə et)</string>
     <string name="remember_position_subscriptions">Abunəliklərdə son baxılan mövqeyi yadda saxla</string>
     <string name="remember_position_pinned">Bərkidilmiş pleylistlərdə son baxılan mövqeyi yadda saxla</string>
@@ -1115,6 +1127,7 @@
     <string name="hide_opened_videos_desc">Lentlərdə nə qədər az olsa da irəliləyişi olan istənilən video. Axtarış, kanallar, Tarixçə, Sonra izlə, Pleylistlər və Mənim videolarım bölmələrində yox.</string>
     <string name="hide_unwanted_content">Məzmunu gizlət</string>
     <string name="hide_watched_from_home">Əsas səhifədən izlənilmiş videoları gizlət</string>
+    <string name="remote_control_dial">YouTube yayım siyahısında göstər (DIAL)</string>
     <string name="remote_control_permission">Arxa fonda uzaqdan idarəetmə, Üzərində Göstərmə icazəsi tələb edir</string>
     <string name="login_from_browser">Bələdçidən daxil ol</string>
     <string name="disable_remote_history">Uzaqdan idarəetmədən istifadə edərkən tarixçəni söndür</string>
@@ -1290,6 +1303,10 @@
     <string name="aislist_report_as_account_name_desc">Hər bildiriş daxil olunmuş hesabın adını daşıyır, AiSList onu ictimai reytinq cədvəlində göstərə bilər. Hesabdan çıxdıqda anonim.</string>
     <string name="aislist_block_on_report">Bildirərkən kanalı blokla</string>
     <string name="aislist_block_on_report_desc">AiSList bildirişi qəbul edən kimi, Kanalı blokla funksiyasının etdiyi kimi</string>
+    <string name="ai_filtering">Sİ filtrləməsi</string>
+    <string name="youtube_ai_label">YouTube-un Sİ etiketi</string>
+    <string name="youtube_ai_label_desc">YouTube-un Sİ ilə yaradılmış kimi etiketlədiyi videoları gizlədir və ya işarələyir. Hər video göstərilməzdən əvvəl yoxlanılır.</string>
+    <string name="ai_label_notification">Oynadıcıda YouTube Sİ etiketi ani bildirişi</string>
     <string name="mute_censored_words">Senzuralı sözlərin səsini kəs</string>
     <string name="mute_censored_words_desc">YouTube-un avtomatik altyazılarının [ __ ] kimi göstərdiyi sözlərin səsini altyazılar açıq və ya bağlı olarkən kəsir. Yalnız avtomatik altyazılı videolarda.</string>
     <string name="subtitle_sentences">Bir dəfəyə bir cümlə</string>
@@ -1439,6 +1456,7 @@
     <string name="card_desc_hide_content">Shorts-ları, miksləri, həmçinin baxılmış, gələcək, təkrarlanan, köhnə və ya açar sözlərə uyğun gələn videoları gizlədir</string>
     <string name="card_desc_sponsorblock">Sponsorları, girişləri, özünütəbliği və icmanın işarələdiyi digər video hissələrini ötürür</string>
     <string name="card_desc_aislist">İcma siyahısının süni intellektlə yaradılmış məzmun paylaşan kimi qeyd etdiyi kanalların videolarını gizlədir və ya işarələyir</string>
+    <string name="card_desc_ai_filtering">Sİ videolarını gizlədir və ya işarələyir: icma siyahısının qeyd etdiyi kanalların videolarını və YouTube-un Sİ ilə yaradılmış kimi etiketlədiyi videoları</string>
     <string name="card_desc_auto_frame_rate">Televizorun yenilənmə tezliyini videoya uyğunlaşdırır ki, sürətli kamera hərəkətləri titrəməsin</string>
     <string name="card_desc_network_engine">Videoları yükləyən şəbəkə kitabxanasını seçir. Videolar buferlənirsə və ya açılmırsa, başqasını sınayın.</string>
     <string name="card_desc_client_order">Tətbiqin videonun axınlarını əldə etmək üçün YouTube müştərilərini sınadığı sıra, biri işləyənə qədər</string>

@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Сортировка раздела Каналы</string>
     <string name="sorting_by_new_content">Новый контент</string>
     <string name="sorting_alphabetically">По алфавиту</string>
-    <string name="sorting_last_viewed">Последние просмотренные</string>
+    <string name="sorting_most_relevant">Наиболее релевантные</string>
     <string name="add_to_playlist_sorting">Сортировка в «Добавить/Удалить из плейлиста»</string>
     <string name="playlists_section_sorting">Сортировка раздела Плейлисты</string>
     <string name="sorting_last_edited">Последние изменённые (как на YouTube)</string>
@@ -214,6 +214,7 @@
     <string name="msg_applying">Применяется %s…</string>
     <string name="msg_done">Готово</string>
     <string name="msg_live_no_media">У %s нет ничего для воспроизведения этой трансляции. Пробуем другой клиент…</string>
+    <string name="msg_live_head_switch">Сервер трансляции не ответил: %s. Пробуем другой клиент…</string>
     <string name="msg_live_head_wait">Трансляция сейчас не передаёт видео. Ожидание…</string>
     <string name="msg_live_no_rewind">Эту трансляцию нельзя перемотать назад</string>
     <string name="msg_subtitles_original_for_video">Переведённые субтитры не загрузились, поэтому для этого видео показаны оригинальные.</string>
@@ -264,6 +265,8 @@
     <string name="submit_data_on_startup_desc">При запуске приложения отправляет данные в фоне, если со времени последней отправки были записаны сбои плеера</string>
     <string name="start_graph">Показывать запуски видео</string>
     <string name="start_graph_desc">Кнопка с жуком в плеере показывает график того, на что ушло время при запуске видео</string>
+    <string name="super_logging">Суперлогирование</string>
+    <string name="super_logging_desc">Каждые 2 секунды записывает, что делает приложение и сколько памяти оно использует, чтобы данные показывали последние секунды перед тем, как приложение само закроется. Немного больше нагрузки на устройство</string>
     <string name="start_graph_title">%1$d мс до старта · %2$s</string>
     <string name="start_graph_title_waiting">%1$d мс, и ещё не играет · %2$s</string>
     <string name="start_graph_title_never">Не играет через %1$d мс · %2$s</string>
@@ -377,10 +380,12 @@
     <string name="msg_player_error">В плеере возникла ошибка %s. Перезапускаю воспроизведение…</string>
     <string name="msg_device_refuses_audio">Устройство отказывается воспроизводить звук. Перезагрузите устройство, чтобы это исправить.</string>
     <string name="msg_attestation_sign_in">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Войдите в аккаунт, чтобы его воспроизвести.</string>
+    <string name="msg_protected_media">Это видео защищено DRM и не может быть воспроизведено в этом приложении.</string>
     <string name="msg_refused_on_every_client">YouTube отклонил это видео на всех опробованных клиентах: %s. Попробуйте позже.</string>
     <string name="msg_servers_unreachable">Серверы этого видео сейчас недоступны из этой сети. Повторная попытка…</string>
     <string name="msg_too_slow_for_format">Соединение (%s) слишком медленное для выбранного качества. Выберите качество ниже, чтобы воспроизвести видео.</string>
     <string name="msg_too_slow_for_minimum">Соединение (%1$s) слишком медленное для минимального разрешения (%2$s). Понизьте его в настройках видео плеера, чтобы воспроизвести это видео.</string>
+    <string name="msg_drops_at_minimum">%1$s на скорости %2$s пропускает кадры на этом устройстве. %3$s воспроизводилось бы плавно, но оно ниже минимального разрешения (%4$s): понизьте его в настройках видео плеера или уменьшите скорость.</string>
     <string name="msg_drops_at_pick">Выбранное качество теряет кадры на этом устройстве (%s): вместо него воспроизводится качество ниже. Выберите его снова, чтобы оставить.</string>
     <string name="msg_server_unreachable">Сервер видео недоступен: %s. Сам YouTube отвечает, поэтому его может блокировать ваша сеть, прокси или VPN. Повторная попытка…</string>
     <string name="msg_attestation_wall">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Попробуйте позже.</string>
@@ -473,10 +478,15 @@
     <string name="key_tester_while_playing">%s, когда видео воспроизводится со скрытыми элементами управления</string>
     <string name="key_tester_unknown">Устройство не даёт этой клавише имени: приложения получают её как неизвестную клавишу</string>
     <string name="key_tester_unknown_remapping">Никакое переопределение клавиш не может её использовать</string>
+    <string name="key_tester_read_as">читается как %s по скан-коду</string>
     <string name="key_action_volume_up">Громче</string>
     <string name="key_action_volume_down">Тише</string>
     <string name="key_action_speed_up">Быстрее</string>
     <string name="key_action_speed_down">Медленнее</string>
+    <string name="key_action_format_up">Видеоформат выше</string>
+    <string name="key_action_format_down">Видеоформат ниже</string>
+    <string name="video_format_none_higher">Нет формата %s выше</string>
+    <string name="video_format_none_lower">Нет формата %s ниже</string>
     <string name="key_trace">Показывать нажатия клавиш</string>
     <string name="key_trace_desc">До перезапуска приложения вверху каждого экрана видны последние нажатые клавиши и что с ними сделало приложение</string>
     <string name="key_trace_waiting">Здесь появятся нажатия клавиш</string>
@@ -609,7 +619,7 @@
     <string name="quick_toggle_watch_later">Скрывать видео из «Смотреть позже»</string>
     <string name="quick_toggle_watch_later_on">Видео из «Смотреть позже» скрыты</string>
     <string name="quick_toggle_watch_later_off">Видео из «Смотреть позже» помечены</string>
-    <string name="quick_toggle_ai">Скрывать ИИ-видео (AiSList)</string>
+    <string name="quick_toggle_ai">Скрывать ИИ-видео</string>
     <string name="quick_toggle_ai_on">ИИ-видео скрыты</string>
     <string name="quick_toggle_ai_off">ИИ-видео помечены</string>
     <string name="quick_toggle_streamed">Скрывать прошедшие и текущие трансляции</string>
@@ -735,6 +745,8 @@
     <string name="finish_on_disconnect">Завершать приложение после отключения телефона/планшета</string>
     <string name="update_error">Ошибка обновления</string>
     <string name="update_try_again_later">попробуйте позже</string>
+    <string name="update_not_enough_space">Мало места для обновления: свободно %1$s, нужно около %2$s. Освободите место и попробуйте снова.</string>
+    <string name="update_downloading">Загрузка обновления…</string>
     <string name="hide_shorts_from_search">Скрывать shorts из Поиска</string>
     <string name="hide_shorts_history">Скрывать историю Shorts</string>
     <string name="hide_shorts_from_sports">Скрывать Shorts из Спорта</string>
@@ -1066,7 +1078,7 @@
     <string name="autogenerated">автоматически созданные</string>
     <string name="player_auto_volume">Автоматическое управление громкостью</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Синхронизировать фокус между рядами кнопок плеера</string>
+    <string name="player_global_focus">Синхронизировать фокус между рядами кнопок плеера (только классический плеер)</string>
     <string name="auto_history">Auto (использовать настройки аккаунта)</string>
     <string name="remember_position_subscriptions">Запоминать последнюю просмотренную позицию в Подписках</string>
     <string name="remember_position_pinned">Запоминать последнюю просмотренную позицию в закрепленных плейлистах</string>
@@ -1124,6 +1136,7 @@
     <string name="hide_opened_videos_desc">Любое видео с прогрессом просмотра, даже самым малым, в лентах. Не в поиске, каналах, Истории, «Смотреть позже», Плейлистах и Ваших видео.</string>
     <string name="hide_unwanted_content">Скрывать содержимое</string>
     <string name="hide_watched_from_home">Скрывать просмотренные видео из Домашнего раздела</string>
+    <string name="remote_control_dial">Показывать в списке трансляции YouTube (DIAL)</string>
     <string name="remote_control_permission">Фоновое Дистанционное управление требует разрешения Перекрывать другие окна</string>
     <string name="login_from_browser">Войти через браузер</string>
     <string name="disable_remote_history">Отключить историю во время дистанционного управления</string>
@@ -1453,6 +1466,10 @@
     <string name="aislist_report_as_account_name_desc">Каждая жалоба содержит имя аккаунта, в который выполнен вход; AiSList может показать его в своём публичном рейтинге. Анонимно, если вход не выполнен.</string>
     <string name="aislist_block_on_report">Блокировать канал при жалобе</string>
     <string name="aislist_block_on_report_desc">Как только AiSList примет жалобу — так же, как «Заблокировать канал»</string>
+    <string name="ai_filtering">Фильтрация ИИ</string>
+    <string name="youtube_ai_label">Метка ИИ от YouTube</string>
+    <string name="youtube_ai_label_desc">Скрывает или помечает видео, которые YouTube отмечает как созданные с помощью ИИ. Каждое видео проверяется перед показом.</string>
+    <string name="ai_label_notification">Всплывающее сообщение о метке ИИ от YouTube в плеере</string>
     <string name="mute_censored_words">Заглушать цензурированные слова</string>
     <string name="mute_censored_words_desc">Заглушает слова, которые автоматические субтитры YouTube показывают как [ __ ], с субтитрами и без. Только для видео с автоматическими субтитрами.</string>
     <string name="subtitle_sentences">По одному предложению</string>
@@ -1484,6 +1501,7 @@
     <string name="card_desc_hide_content">Скрывает Shorts, миксы, а также просмотренные, предстоящие, повторяющиеся, старые или подходящие под ключевые слова видео</string>
     <string name="card_desc_sponsorblock">Пропускает спонсоров, вступления, самопиар и другие части видео, отмеченные сообществом</string>
     <string name="card_desc_aislist">Скрывает или помечает видео с каналов, которые список сообщества отмечает как публикующие контент, созданный ИИ</string>
+    <string name="card_desc_ai_filtering">Скрывает или помечает ИИ-видео: с каналов, которые отмечает список сообщества, и те, которые YouTube отмечает как созданные с помощью ИИ</string>
     <string name="card_desc_auto_frame_rate">Переключает частоту обновления телевизора под видео, чтобы быстрые движения камеры не дёргались</string>
     <string name="card_desc_network_engine">Выбирает сетевую библиотеку, которая загружает видео. Попробуйте другую, если видео буферизуется или не загружается.</string>
     <string name="card_desc_client_order">Порядок, в котором приложение пробует клиенты YouTube, чтобы получить потоки видео, пока один из них не воспроизведёт его</string>

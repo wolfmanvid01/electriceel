@@ -353,7 +353,7 @@ public final class SyncedSettings {
 
         // Small settings groups, each synced as a whole
         section("Content filters", null, true);
-        whole("filters.aisList", AiSListFilterData.class.getSimpleName(), "AiSList filter");
+        whole("filters.aisList", AiSListFilterData.class.getSimpleName(), "AI filtering (AiSList, YouTube's AI label)");
         whole("filters.censoredWords", CensoredWordsData.class.getSimpleName(), "Censored words");
         whole("filters.channelGroups", ChannelGroupFilterData.class.getSimpleName(), "Channel group filter");
         whole("filters.deArrow", DeArrowData.class.getSimpleName(), "DeArrow");
@@ -391,7 +391,8 @@ public final class SyncedSettings {
         serviceWhole("content.searchHistory", ServiceProfileData.SEARCH_TAGS, "Search history");
 
         section("Remote control", RemoteControlData.DEVICE_LINK_DATA, false);
-        // Not: 2 device link (the device's), 6 last video, 7 connected before
+        // Not: 2 device link (the device's), 6 last video, 7 connected before, 8 the cast list (DIAL) and 9 its name there (the
+        // device's)
         add("remote.finishOnDisconnect", 3, Type.BOOL, "Close on disconnect");
         add("remote.connectMessages", 4, Type.BOOL, "Connection messages");
         add("remote.remoteHistoryDisabled", 5, Type.BOOL, "History off for remote videos");
@@ -437,7 +438,7 @@ public final class SyncedSettings {
                 37, "Citrus Sherbet", 38, "Retro Raincloud", 39, "Hanami", 40, "Sunrise", 41, "Cotton Candy", 42, "Lofi Vibes",
                 43, "Desert Khaki", 44, "Memory Lane", 45, "Custom");
         choices("ui.channelCategorySorting", MainUIData.CHANNEL_SORTING_NEW_CONTENT, "New content", MainUIData.CHANNEL_SORTING_NAME,
-                "Alphabetically", MainUIData.CHANNEL_SORTING_LAST_VIEWED, "Last viewed", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
+                "Alphabetically", MainUIData.CHANNEL_SORTING_MOST_RELEVANT, "Most relevant", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
         choices("ui.addToPlaylistSorting", MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, "Alphabetically",
                 MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, "Last edited");
         choices("ui.playlistsSorting", MainUIData.PLAYLISTS_SORTING_NAME, "Alphabetically", MainUIData.PLAYLISTS_SORTING_LAST_EDITED,

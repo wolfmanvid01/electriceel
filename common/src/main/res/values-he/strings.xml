@@ -159,7 +159,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="channels_section_sorting">מיון מדור ערוצים</string>
     <string name="sorting_by_new_content">תוכן חדש</string>
     <string name="sorting_alphabetically">בסדר אלפביתי</string>
-    <string name="sorting_last_viewed">נצפה לאחרונה</string>
+    <string name="sorting_most_relevant">הרלוונטיים ביותר</string>
     <string name="add_to_playlist_sorting">מיון הוספה/הסרה מפלייליסט</string>
     <string name="playlists_section_sorting">מיון מדור פלייליסטים</string>
     <string name="sorting_last_edited">נערך לאחרונה (כמו ב-YouTube)</string>
@@ -218,6 +218,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_applying">מתבצעת החלת %s…</string>
     <string name="msg_done">בוצע</string>
     <string name="msg_live_no_media">ל-%s אין במה להפעיל את השידור החי הזה. מתבצע ניסיון עם לקוח אחר…</string>
+    <string name="msg_live_head_switch">השרת של השידור החי לא ענה: %s. מתבצע ניסיון עם לקוח אחר…</string>
     <string name="msg_live_head_wait">השידור החי לא שולח וידאו כרגע. ממתין…</string>
     <string name="msg_live_no_rewind">לא ניתן להריץ אחורה את השידור החי הזה</string>
     <string name="msg_subtitles_original_for_video">הכתוביות המתורגמות לא נטענו, לכן מוצגות הכתוביות המקוריות בסרטון הזה.</string>
@@ -267,6 +268,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="submit_data_on_startup_desc">כשהאפליקציה מופעלת, שולח את הנתונים ברקע אם נרשמו תקלות נגן מאז השליחה האחרונה</string>
     <string name="start_graph">הצגת הפעלות סרטונים</string>
     <string name="start_graph_desc">כפתור הבאגים בנגן מציג גרף של לאן הלך הזמן בזמן שהסרטון התחיל</string>
+    <string name="super_logging">רישום־על</string>
+    <string name="super_logging_desc">מתעד כל 2 שניות מה האפליקציה עושה וכמה זיכרון היא משתמשת, כדי שהנתונים יראו את השניות האחרונות לפני שהאפליקציה נסגרת מעצמה. קצת יותר עבודה למכשיר</string>
     <string name="start_graph_title">%1$d אלפ׳ שנ׳ עד ההתחלה · %2$s</string>
     <string name="start_graph_title_waiting">%1$d אלפ׳ שנ׳ ועדיין לא מתנגן · %2$s</string>
     <string name="start_graph_title_never">לא מתנגן אחרי %1$d אלפ׳ שנ׳ · %2$s</string>
@@ -379,10 +382,12 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_player_error">אירעה שגיאת נגן %s. מתבצעת התחלה מחדש של ההפעלה…</string>
     <string name="msg_device_refuses_audio">המכשיר מסרב להשמיע צליל. הפעילו מחדש את המכשיר כדי לתקן זאת.</string>
     <string name="msg_attestation_sign_in">YouTube עצר את הסרטון הזה בכל הלקוחות כדי לוודא שאינכם בוט. היכנסו לחשבון כדי להפעיל אותו.</string>
+    <string name="msg_protected_media">הסרטון הזה מוגן ב-DRM ולא ניתן להפעיל אותו באפליקציה הזו.</string>
     <string name="msg_refused_on_every_client">YouTube דחה את הסרטון הזה בכל הלקוחות שנוסו: %s. נסו שוב מאוחר יותר.</string>
     <string name="msg_servers_unreachable">השרתים של הסרטון הזה לא נגישים מהרשת הזו כרגע. מנסה שוב…</string>
     <string name="msg_too_slow_for_format">החיבור (%s) איטי מדי לאיכות שנבחרה. בחרו איכות נמוכה יותר כדי להפעיל אותו.</string>
     <string name="msg_too_slow_for_minimum">החיבור (%1$s) איטי מדי לרזולוציה המינימלית (%2$s). הורידו אותה בהגדרות הווידאו של הנגן כדי להפעיל את הסרטון הזה.</string>
+    <string name="msg_drops_at_minimum">%1$s במהירות %2$s מפיל פריימים במכשיר הזה. %3$s היה מתנגן בצורה חלקה, אבל הוא מתחת לרזולוציה המינימלית (%4$s): הורידו אותה בהגדרות הווידאו של הנגן, או הורידו את המהירות.</string>
     <string name="msg_drops_at_pick">האיכות שנבחרה מאבדת פריימים במכשיר הזה (%s): במקומה מופעלת איכות נמוכה יותר. בחרו בה שוב כדי לשמור עליה.</string>
     <string name="msg_server_unreachable">אי אפשר להגיע לשרת הסרטון: %s. YouTube עצמו עונה, כך שייתכן שהרשת שלך, שרת proxy או VPN חוסמים אותו. מנסה שוב…</string>
     <string name="msg_attestation_wall">YouTube עצר את הסרטון הזה בכל הלקוחות כדי לוודא שאינכם בוט. נסו שוב מאוחר יותר.</string>
@@ -473,10 +478,15 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="key_tester_while_playing">%s, בזמן שסרטון מתנגן עם פקדים מוסתרים</string>
     <string name="key_tester_unknown">המכשיר לא נותן שם למקש הזה: אפליקציות מקבלות אותו כמקש לא ידוע</string>
     <string name="key_tester_unknown_remapping">אף מיפוי מקשים מחדש לא יכול להשתמש בו</string>
+    <string name="key_tester_read_as">נקרא כ-%s לפי קוד הסריקה</string>
     <string name="key_action_volume_up">הגברת עוצמה</string>
     <string name="key_action_volume_down">הנמכת עוצמה</string>
     <string name="key_action_speed_up">מהר יותר</string>
     <string name="key_action_speed_down">לאט יותר</string>
+    <string name="key_action_format_up">פורמט סרטון למעלה</string>
+    <string name="key_action_format_down">פורמט סרטון למטה</string>
+    <string name="video_format_none_higher">אין פורמט %s גבוה יותר</string>
+    <string name="video_format_none_lower">אין פורמט %s נמוך יותר</string>
     <string name="key_trace">הצגת לחיצות מקשים</string>
     <string name="key_trace_desc">עד שהאפליקציה מופעלת מחדש, בראש כל מסך מוצגים המקשים האחרונים שנלחצו ומה האפליקציה עשתה איתם</string>
     <string name="key_trace_waiting">לחיצות מקשים יופיעו כאן</string>
@@ -613,7 +623,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="quick_toggle_watch_later">הסתרת סרטוני לצפייה בהמשך</string>
     <string name="quick_toggle_watch_later_on">סרטוני לצפייה בהמשך מוסתרים</string>
     <string name="quick_toggle_watch_later_off">סרטוני לצפייה בהמשך מסומנים</string>
-    <string name="quick_toggle_ai">הסתרת סרטוני AI ‏(AiSList)</string>
+    <string name="quick_toggle_ai">הסתרת סרטוני AI</string>
     <string name="quick_toggle_ai_on">סרטוני AI מוסתרים</string>
     <string name="quick_toggle_ai_off">סרטוני AI מסומנים</string>
     <string name="quick_toggle_streamed">הסתרת סרטונים ששודרו ושידורים חיים</string>
@@ -738,6 +748,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="finish_on_disconnect">סגירת היישום לאחר ניתוק הטלפון/טאבלט</string>
     <string name="update_error">שגיאת עדכון</string>
     <string name="update_try_again_later">יש לנסות שוב מאוחר יותר</string>
+    <string name="update_not_enough_space">אין מספיק מקום לעדכון: %1$s פנויים, נדרשים בערך %2$s. יש לפנות מקום ולנסות שוב.</string>
+    <string name="update_downloading">העדכון בהורדה…</string>
     <string name="hide_shorts_from_search">הסתרת Shorts מתוצאת החיפוש</string>
     <string name="hide_shorts_history">הסתרת היסטוריית Shorts</string>
     <string name="hide_shorts_from_sports">הסתרת Shorts מספורט</string>
@@ -1062,7 +1074,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="autogenerated">נוצר אוטומטית</string>
     <string name="player_auto_volume">התאמת עוצמת קול אוטומטית</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">סנכרון מיקוד בין שורות הלחצנים של הנגן</string>
+    <string name="player_global_focus">סנכרון מיקוד בין שורות הלחצנים של הנגן (נגן קלאסי בלבד)</string>
     <string name="auto_history">אוטומטי (שימוש בהגדרות חשבון)</string>
     <string name="remember_position_subscriptions">זכירת המיקום האחרון שנצפה במינויים</string>
     <string name="remember_position_pinned">זכירת המיקום האחרון שנצפה בפלייליסטים המוצמדים</string>
@@ -1091,6 +1103,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="hide_opened_videos_desc">כל סרטון עם התקדמות צפייה, קטנה ככל שתהיה, בפידים. לא בחיפוש, בערוצים, בהיסטוריה, בלצפייה בהמשך, בפלייליסטים או בסרטונים שלי.</string>
     <string name="hide_unwanted_content">הסתרת תוכן</string>
     <string name="hide_watched_from_home">הסתרת סרטונים שנצפו מהבית</string>
+    <string name="remote_control_dial">הצג ברשימת ההעברה של YouTube (DIAL)</string>
     <string name="remote_control_permission">שליטה מרחוק ברקע דורשת הרשאת שכבת-על</string>
     <string name="login_from_browser">כניסה מדפדפן</string>
     <string name="disable_remote_history">השבתת היסטוריה בעת שימוש בשליטה מרחוק</string>
@@ -1433,6 +1446,10 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="aislist_report_as_account_name_desc">כל דיווח נושא את שם החשבון המחובר, ש-AiSList עשוי להציג בטבלת המובילים הציבורית שלו. אנונימי כשאין חשבון מחובר.</string>
     <string name="aislist_block_on_report">חסימת הערוץ בעת הדיווח</string>
     <string name="aislist_block_on_report_desc">ברגע ש-AiSList מקבל את הדיווח, כמו \"חסימת הערוץ\"</string>
+    <string name="ai_filtering">סינון AI</string>
+    <string name="youtube_ai_label">תווית ה-AI של YouTube</string>
+    <string name="youtube_ai_label_desc">מסתיר או מסמן סרטונים ש-YouTube מתייג כסרטונים שנוצרו באמצעות AI. כל סרטון נבדק לפני שהוא מוצג.</string>
+    <string name="ai_label_notification">הודעה קופצת על תווית ה-AI של YouTube בנגן</string>
     <string name="mute_censored_words">השתקת מילים מצונזרות</string>
     <string name="mute_censored_words_desc">משתיק את המילים שהכתוביות האוטומטיות של YouTube מציגות כ-[ __ ], עם כתוביות או בלעדיהן. רק בסרטונים עם כתוביות אוטומטיות.</string>
     <string name="subtitle_sentences">משפט אחד בכל פעם</string>
@@ -1464,6 +1481,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="card_desc_hide_content">מסתיר את Shorts, מיקסים וסרטונים שנצפו, עתידיים, כפולים, ישנים או כאלה שתואמים מילות מפתח</string>
     <string name="card_desc_sponsorblock">מדלג על חסויות, פתיחים, קידום עצמי וחלקים אחרים של סרטונים שהקהילה סימנה</string>
     <string name="card_desc_aislist">מסתיר או מסמן סרטונים מערוצים שרשימה קהילתית מסמנת כמפרסמים תוכן שנוצר בבינה מלאכותית</string>
+    <string name="card_desc_ai_filtering">מסתיר או מסמן סרטוני AI: סרטונים מערוצים שרשימה קהילתית מסמנת, וסרטונים ש-YouTube מתייג כסרטונים שנוצרו באמצעות AI</string>
     <string name="card_desc_auto_frame_rate">מחליף את קצב הרענון של הטלוויזיה כך שיתאים לסרטון, כדי שתנועות מצלמה מהירות לא יקפצו</string>
     <string name="card_desc_network_engine">בוחר את ספריית הרשת שטוענת את הסרטונים. נסה אחרת אם הסרטונים נתקעים בטעינה או לא נטענים.</string>
     <string name="card_desc_client_order">הסדר שבו האפליקציה מנסה את לקוחות YouTube כדי לקבל את הזרמים של סרטון, עד שאחד מהם מנגן</string>
